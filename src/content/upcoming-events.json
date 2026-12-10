@@ -36,6 +36,33 @@
         "/lovable-uploads/ormo-food.jpeg",
         "/lovable-uploads/images.jpeg"
       ]
+    },
+    {
+      "title": "Special One-Month Islamic Workshop",
+      "titleOromo": "Kutaa Barnoota Islaamaa Addaa Ji'a Tokkoo",
+      "tagline": "For Children and Women",
+      "greeting": "GREAT NEWS!",
+      "date": "25 December 2026 – 20 January 2027",
+      "time": "5–6 days per week — full timetable to be announced",
+      "location": "Oromo Resource Centre (ORC), 664–678 Downing St, Mount Cottrell VIC 3024",
+      "mapsUrl": "https://maps.google.com/?q=664+Downing+St+Mount+Cottrell+VIC+3024",
+      "startDateTime": "2026-12-25T09:00:00",
+      "endDateTime": "2027-01-20T17:00:00",
+      "posterImage": "/lovable-uploads/islamic-workshop-flyer.jpg",
+      "descriptionEnglish": "We are delighted to announce to the Oromo community in Melbourne and across Australia that our beloved Sheikh, Sheikh Abdi Hussen, will be visiting us from Canada for one month to deliver Islamic education in an engaging and inspiring way to our children and mothers. We warmly invite all members of the Melbourne community, as well as families from across Australia, to take advantage of these school holidays and benefit from this wonderful learning opportunity.",
+      "closingOromo": "Hawaasa Melbourne fi guutuu Australia jirtaniif, Sheekni keenya Sheekh Abdii Hussein Canada irraa ji'a tokkoof dhufee barnoota diin islaamaa bifa Ajaa'ibaatin Joollee teenyaa fi haawwan keenya barsiisuuf deema waan taheef hawaasni Melbourne akkasuma guutuu Australia keeysa jirtan School Holidays kana akka irraa fayyadamtan Jaalalaa fi Kabajaan afeerraa isiniif goona.",
+      "speakerName": "Sheikh Abdi Hussen",
+      "speakerNote": "Special Guest from Canada",
+      "topics": [
+        { "title": "Maratibu Diin", "description": "The Foundations and Order of the Religion" },
+        { "title": "Shurux Salat", "description": "Explanation of the Prayer" },
+        { "title": "Sifatu Salat Nabiy ﷺ", "description": "The Character and Description of the Prophet Muhammad ﷺ" }
+      ],
+      "certificateNote": "All participants will receive a Certificate of Participation.",
+      "awardsNote": "Special prizes will be awarded to the top three students.",
+      "registrationNote": "Registration is now open — register your child early, places are limited!",
+      "registrationPeriod": "Registration Period: Now – 24 December",
+      "registerUrl": "/enrollment"
     }
   ]
 }

@@ -523,7 +523,7 @@ const Azan = () => {
               </div>
 
               <div className="flex flex-wrap gap-2 mb-4">
-                {slide.event.activities.map((activity) => {
+                {slide.event.activities?.map((activity) => {
                   const Icon = ACTIVITY_ICONS[activity] ?? PartyPopper;
                   return (
                     <span

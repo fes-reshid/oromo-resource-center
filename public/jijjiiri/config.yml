@@ -287,7 +287,7 @@ collections:
               - { label: "Time", name: "time", widget: "string" }
               - { label: "Start Date & Time (for Add to Calendar)", name: "startDateTime", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm" }
               - { label: "End Date & Time (for Add to Calendar)", name: "endDateTime", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ss", date_format: "YYYY-MM-DD", time_format: "HH:mm" }
-              - { label: "Khutbah Time", name: "khutbahTime", widget: "string" }
+              - { label: "Khutbah Time (leave blank if not applicable)", name: "khutbahTime", widget: "string", required: false }
               - { label: "Location", name: "location", widget: "string" }
               - { label: "Google Maps Link (for Get Directions)", name: "mapsUrl", widget: "string" }
               - { label: "Poster Image (upload the event flyer here — shows instead of the text banner)", name: "posterImage", widget: "image", required: false }
@@ -296,22 +296,39 @@ collections:
                 widget: "list"
                 required: false
                 field: { label: "Video URL", name: "item", widget: "string" }
-              - label: "Activities"
+              - label: "Activities (leave empty if not applicable, e.g. for a workshop)"
                 name: "activities"
                 widget: "list"
+                required: false
                 field: { label: "Activity", name: "item", widget: "string" }
-              - { label: "Food Note", name: "foodNote", widget: "text" }
+              - { label: "Food Note (leave blank if not applicable)", name: "foodNote", widget: "text", required: false }
               - label: "Food Photos (upload real photos of the food here)"
                 name: "foodPhotos"
                 widget: "list"
                 required: false
                 field: { label: "Photo", name: "item", widget: "image" }
-              - label: "Highlights"
+              - label: "Highlights (leave empty if not applicable)"
                 name: "highlights"
                 widget: "list"
+                required: false
                 field: { label: "Highlight", name: "item", widget: "string" }
-              - { label: "Closing Message (Oromo)", name: "closingOromo", widget: "text" }
+              - { label: "Closing Message (Oromo)", name: "closingOromo", widget: "text", required: false }
               - { label: "Sponsor (leave blank if none)", name: "sponsor", widget: "string", required: false }
+              - { label: "Description (English — for a workshop/announcement-style event)", name: "descriptionEnglish", widget: "text", required: false }
+              - { label: "Speaker Name (for a workshop-style event)", name: "speakerName", widget: "string", required: false }
+              - { label: "Speaker Note (e.g. 'Special Guest from Canada')", name: "speakerNote", widget: "string", required: false }
+              - label: "Topics (for a workshop-style event)"
+                name: "topics"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "Topic", name: "title", widget: "string" }
+                  - { label: "Description", name: "description", widget: "string" }
+              - { label: "Certificate Note", name: "certificateNote", widget: "string", required: false }
+              - { label: "Awards Note", name: "awardsNote", widget: "string", required: false }
+              - { label: "Registration Note", name: "registrationNote", widget: "string", required: false }
+              - { label: "Registration Period", name: "registrationPeriod", widget: "string", required: false }
+              - { label: "Register Button Link (e.g. /enrollment for the Saturday School form)", name: "registerUrl", widget: "string", required: false }
 
   - name: "azan_settings"
     label: "Azan Display (TV Screen)"

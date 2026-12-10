@@ -15,8 +15,15 @@ import {
   CalendarPlus,
   Navigation,
   UtensilsCrossed,
+  BookOpen,
+  Award,
+  Trophy,
+  GraduationCap,
+  Megaphone,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import eventsContent from '@/content/upcoming-events.json';
 import { googleCalendarUrl } from '@/lib/calendarLink';
 import {
@@ -40,14 +47,35 @@ const ACTIVITY_ICONS: Record<string, typeof PartyPopper> = {
 
 const HIGHLIGHT_ICONS = [Users, Popcorn, Sparkles, PartyPopper];
 
+// Picks whichever event is soonest-but-not-over yet (comparing in Melbourne
+// local time, since that's what every event's date fields are written in);
+// falls back to the most recently finished event if nothing is upcoming, so
+// the page is never empty right after an event wraps up.
+function pickFeaturedEvent(events: typeof eventsContent.events) {
+  if (events.length === 0) return undefined;
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Australia/Melbourne',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const upcoming = events
+    .filter((event) => (event.endDateTime || event.startDateTime).slice(0, 10) >= today)
+    .sort((a, b) => a.startDateTime.localeCompare(b.startDateTime));
+  if (upcoming.length > 0) return upcoming[0];
+  return [...events].sort((a, b) => b.startDateTime.localeCompare(a.startDateTime))[0];
+}
+
 const Events = () => {
-  const featuredEvent = eventsContent.events[0];
+  const featuredEvent = pickFeaturedEvent(eventsContent.events);
   const ribbonDate = featuredEvent ? formatRibbonDate(featuredEvent.startDateTime) : '';
+  const hasActivities = !!featuredEvent?.activities?.length;
+  const hasTopics = !!featuredEvent?.topics?.length;
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
+
       {/* Hero Section */}
       <section className="relative py-20 bg-gradient-to-br from-primary/20 via-accent/10 to-background">
         <div className="container mx-auto px-4">
@@ -134,57 +162,146 @@ const Events = () => {
                   </div>
                 </div>
 
-                <div className="bg-primary/10 rounded-lg px-4 py-2 text-sm font-semibold text-primary inline-flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  {featuredEvent.khutbahTime}
-                </div>
+                {featuredEvent.khutbahTime && (
+                  <div className="bg-primary/10 rounded-lg px-4 py-2 text-sm font-semibold text-primary inline-flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    {featuredEvent.khutbahTime}
+                  </div>
+                )}
 
-                <div>
-                  <h3 className="font-semibold text-foreground mb-3 text-lg">What's on:</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                    {featuredEvent.activities.map((activity) => {
-                      const Icon = ACTIVITY_ICONS[activity] ?? Sparkles;
-                      return (
+                {featuredEvent.descriptionEnglish && (
+                  <p className="text-foreground/90 leading-relaxed">
+                    {featuredEvent.descriptionEnglish}
+                  </p>
+                )}
+
+                {featuredEvent.speakerName && (
+                  <div className="flex items-center gap-3 bg-secondary/40 rounded-lg px-4 py-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <GraduationCap className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground">With {featuredEvent.speakerName}</p>
+                      {featuredEvent.speakerNote && (
+                        <p className="text-sm text-muted-foreground">{featuredEvent.speakerNote}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {hasTopics && (
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-3 text-lg flex items-center gap-2">
+                      <BookOpen className="h-5 w-5 text-primary" />
+                      Workshop Topics
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                      {featuredEvent.topics!.map((topic) => (
                         <div
-                          key={activity}
-                          className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium shadow-sm ${
-                            ACTIVITY_COLORS[activity] ?? DEFAULT_ACTIVITY_COLOR
-                          }`}
+                          key={topic.title}
+                          className="rounded-lg px-4 py-3 bg-primary/10 border border-primary/20"
                         >
-                          <Icon className="h-4 w-4 flex-shrink-0" />
-                          {activity}
+                          <p className="font-semibold text-foreground text-sm">{topic.title}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{topic.description}</p>
                         </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {hasActivities && (
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-3 text-lg">What's on:</h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                      {featuredEvent.activities!.map((activity) => {
+                        const Icon = ACTIVITY_ICONS[activity] ?? Sparkles;
+                        return (
+                          <div
+                            key={activity}
+                            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium shadow-sm ${
+                              ACTIVITY_COLORS[activity] ?? DEFAULT_ACTIVITY_COLOR
+                            }`}
+                          >
+                            <Icon className="h-4 w-4 flex-shrink-0" />
+                            {activity}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {featuredEvent.foodNote && (
+                  <div className="bg-red-600 text-white rounded-lg px-4 py-3">
+                    <p className="text-xs font-bold uppercase tracking-wide mb-1">Oromo Cultural Food</p>
+                    <p className="text-sm">{featuredEvent.foodNote}</p>
+                  </div>
+                )}
+
+                {(featuredEvent.certificateNote || featuredEvent.awardsNote) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {featuredEvent.certificateNote && (
+                      <div className="flex items-start gap-3 bg-secondary/40 rounded-lg px-4 py-3">
+                        <Award className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                        <p className="text-sm font-medium text-foreground">{featuredEvent.certificateNote}</p>
+                      </div>
+                    )}
+                    {featuredEvent.awardsNote && (
+                      <div className="flex items-start gap-3 bg-secondary/40 rounded-lg px-4 py-3">
+                        <Trophy className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                        <p className="text-sm font-medium text-foreground">{featuredEvent.awardsNote}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!!featuredEvent.highlights?.length && (
+                  <div className="flex flex-wrap gap-2">
+                    {featuredEvent.highlights.map((highlight, i) => {
+                      const Icon = HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length];
+                      return (
+                        <span
+                          key={highlight}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium bg-accent/15 text-accent-foreground px-3 py-1.5 rounded-full"
+                        >
+                          <Icon className="h-3.5 w-3.5 text-primary" />
+                          {highlight}
+                        </span>
                       );
                     })}
                   </div>
-                </div>
+                )}
 
-                <div className="bg-red-600 text-white rounded-lg px-4 py-3">
-                  <p className="text-xs font-bold uppercase tracking-wide mb-1">Oromo Cultural Food</p>
-                  <p className="text-sm">{featuredEvent.foodNote}</p>
-                </div>
+                {featuredEvent.closingOromo && (
+                  <p className="text-primary font-medium leading-relaxed">
+                    {featuredEvent.closingOromo}
+                  </p>
+                )}
 
-                <div className="flex flex-wrap gap-2">
-                  {featuredEvent.highlights.map((highlight, i) => {
-                    const Icon = HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length];
-                    return (
-                      <span
-                        key={highlight}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium bg-accent/15 text-accent-foreground px-3 py-1.5 rounded-full"
-                      >
-                        <Icon className="h-3.5 w-3.5 text-primary" />
-                        {highlight}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                <p className="text-primary font-medium leading-relaxed">
-                  {featuredEvent.closingOromo}
-                </p>
+                {(featuredEvent.registrationNote || featuredEvent.registrationPeriod) && (
+                  <div className="bg-accent/15 border border-accent/30 rounded-lg px-4 py-3 flex items-start gap-3">
+                    <Megaphone className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="text-sm">
+                      {featuredEvent.registrationNote && (
+                        <p className="font-semibold text-foreground">{featuredEvent.registrationNote}</p>
+                      )}
+                      {featuredEvent.registrationPeriod && (
+                        <p className="text-muted-foreground mt-0.5">{featuredEvent.registrationPeriod}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <Button asChild size="lg" className="gap-2">
+                  {featuredEvent.registerUrl && (
+                    <Button asChild size="lg" className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90">
+                      <Link to={featuredEvent.registerUrl}>
+                        Register
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  )}
+                  <Button asChild size="lg" variant={featuredEvent.registerUrl ? 'outline' : 'default'} className="gap-2">
                     <a
                       href={googleCalendarUrl(
                         featuredEvent.title,
@@ -259,8 +376,8 @@ const Events = () => {
         </section>
       )}
 
-      {/* Activity Photo Gallery */}
-      {featuredEvent && (
+      {/* Activity Photo Gallery (Family Day-style events only) */}
+      {hasActivities && (
         <section className="py-20">
           <div className="container mx-auto px-4">
             <Reveal className="text-center mb-12">
@@ -273,7 +390,7 @@ const Events = () => {
             </Reveal>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
-              {featuredEvent.activities.map((activity, i) => {
+              {featuredEvent!.activities!.map((activity, i) => {
                 const Icon = ACTIVITY_ICONS[activity] ?? Sparkles;
                 const photo = ACTIVITY_PHOTOS[activity];
                 return (
@@ -302,8 +419,8 @@ const Events = () => {
                 );
               })}
 
-              {featuredEvent.foodPhotos?.map((photo, i) => (
-                <Reveal key={photo} delayMs={(featuredEvent.activities.length + i) * 100}>
+              {featuredEvent?.foodPhotos?.map((photo, i) => (
+                <Reveal key={photo} delayMs={(featuredEvent!.activities!.length + i) * 100}>
                   <div className="group relative aspect-[3/4] rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
                     <img
                       src={photo}
