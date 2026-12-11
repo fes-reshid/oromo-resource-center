@@ -6,7 +6,7 @@
     "sectionHeading": "Child's Information",
     "nameLabel": "Child's Full Name *",
     "namePlaceholder": "Enter child's full name",
-    "dobLabel": "Child's Date of Birth *"
+    "dobLabel": "Child's Date of Birth"
   },
   "parentInfo": {
     "sectionHeading": "Parent/Guardian Information",

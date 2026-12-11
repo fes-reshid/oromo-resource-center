@@ -33,7 +33,7 @@ const Enrollment = () => {
 
       const fields = {
         'Child Full Name': childName,
-        'Child Date of Birth': formData.get('childDob') as string,
+        'Child Date of Birth': (formData.get('childDob') as string) || 'N/A',
         'Parent/Guardian Name': formData.get('parentName') as string,
         'Parent Email': formData.get('parentEmail') as string,
         'Parent Phone': formData.get('parentPhone') as string,
@@ -126,7 +126,7 @@ const Enrollment = () => {
                     </div>
                     <div>
                       <Label htmlFor="childDob">{content.childInfo.dobLabel}</Label>
-                      <Input id="childDob" name="childDob" type="date" required />
+                      <Input id="childDob" name="childDob" type="date" />
                     </div>
                   </div>
                 </div>
