@@ -19,6 +19,7 @@ import SpiritualServices from "./pages/SpiritualServices";
 import Events from "./pages/Events";
 import Donate from "./pages/Donate";
 import Azan from "./pages/Azan";
+import TermsAndConditions from "./pages/TermsAndConditions";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/events" element={<Events />} />
             <Route path="/donate" element={<Donate />} />
             <Route path="/azan" element={<Azan />} />
+            <Route path="/terms" element={<TermsAndConditions />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

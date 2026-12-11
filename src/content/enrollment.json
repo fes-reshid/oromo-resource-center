@@ -32,12 +32,6 @@
     "label": "Additional Notes",
     "placeholder": "Anything else you'd like us to know"
   },
-  "consent": {
-    "heading": "Photo & Video Consent",
-    "text": "During Saturday School classes and ORC events, your child may be photographed or video recorded, and this content may be posted on social media, our website, or used in other promotional materials. Do you give permission for your child to be included?",
-    "yesLabel": "Yes, I consent",
-    "noLabel": "No, I don't consent"
-  },
   "submit": {
     "buttonText": "Submit Enrollment",
     "note": "We will contact you within 2-3 business days to confirm enrollment"

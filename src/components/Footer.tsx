@@ -78,9 +78,14 @@ const Footer = () => {
           <p className="text-primary-foreground/80 text-sm">
             {content.copyright}
           </p>
-          <div className="flex items-center gap-2 mt-4 md:mt-0">
-            <Heart className="h-4 w-4 text-accent" />
-            <span className="text-primary-foreground/80 text-sm">{content.loveNote}</span>
+          <div className="flex items-center gap-4 mt-4 md:mt-0">
+            <Link to="/terms" className="text-primary-foreground/80 hover:text-primary-foreground text-sm transition-colors">
+              Terms &amp; Conditions
+            </Link>
+            <div className="flex items-center gap-2">
+              <Heart className="h-4 w-4 text-accent" />
+              <span className="text-primary-foreground/80 text-sm">{content.loveNote}</span>
+            </div>
           </div>
         </div>
       </div>

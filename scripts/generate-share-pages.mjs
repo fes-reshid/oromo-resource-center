@@ -63,6 +63,7 @@ const ROUTES = [
   '/events',
   '/donate',
   '/azan',
+  '/terms',
 ];
 
 const OVERRIDES = featuredEvent

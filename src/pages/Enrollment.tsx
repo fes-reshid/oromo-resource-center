@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { ArrowLeft, GraduationCap, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
 import { submitToWeb3Forms } from '@/lib/web3forms';
 import { logSubmissionToSheet } from '@/lib/sheetsLog';
 import { useToast } from '@/hooks/use-toast';
@@ -21,10 +21,20 @@ const Enrollment = () => {
   const [searchParams] = useSearchParams();
   const isWorkshop = searchParams.get('event') === 'workshop';
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [photoConsent, setPhotoConsent] = useState('no');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!agreedToTerms) {
+      toast({
+        title: content.messages.errorTitle,
+        description: 'Please agree to the Terms and Conditions before submitting.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     const form = e.currentTarget;
@@ -42,7 +52,7 @@ const Enrollment = () => {
         'Emergency Contact Name': (formData.get('emergencyName') as string) || 'N/A',
         'Emergency Contact Phone': (formData.get('emergencyPhone') as string) || 'N/A',
         'Medical/Allergy Information': (formData.get('medical') as string) || 'N/A',
-        'Photo/Video Consent': photoConsent === 'yes' ? 'Yes' : 'No',
+        'Terms & Conditions Agreed': 'Yes',
         'Additional Notes': (formData.get('notes') as string) || 'N/A',
       };
       const subject = isWorkshop
@@ -57,7 +67,7 @@ const Enrollment = () => {
       });
 
       form.reset();
-      setPhotoConsent('no');
+      setAgreedToTerms(false);
     } catch (error) {
       console.error('Error submitting enrollment:', error);
       toast({
@@ -220,25 +230,29 @@ const Enrollment = () => {
                   />
                 </div>
 
-                <div className="bg-secondary/30 rounded-lg p-4">
-                  <Label className="text-base font-medium">{content.consent.heading}</Label>
-                  <p className="text-sm text-muted-foreground mt-1 mb-3">
-                    {content.consent.text}
-                  </p>
-                  <RadioGroup value={photoConsent} onValueChange={setPhotoConsent} className="flex gap-6">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="yes" id="photo-consent-yes" />
-                      <Label htmlFor="photo-consent-yes">{content.consent.yesLabel}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="no" id="photo-consent-no" />
-                      <Label htmlFor="photo-consent-no">{content.consent.noLabel}</Label>
-                    </div>
-                  </RadioGroup>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="agree-terms"
+                    checked={agreedToTerms}
+                    onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                    required
+                  />
+                  <Label htmlFor="agree-terms" className="text-sm">
+                    I agree to the{' '}
+                    <Link to="/terms" target="_blank" className="underline text-primary hover:text-primary/80">
+                      Terms and Conditions
+                    </Link>{' '}
+                    *
+                  </Label>
                 </div>
 
                 <div className="text-center pt-4">
-                  <Button type="submit" size="lg" className="w-full md:w-auto px-12" disabled={isSubmitting}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full md:w-auto px-12"
+                    disabled={isSubmitting || !agreedToTerms}
+                  >
                     {isSubmitting ? 'Submitting...' : content.submit.buttonText}
                   </Button>
                   <p className="text-sm text-muted-foreground mt-2">

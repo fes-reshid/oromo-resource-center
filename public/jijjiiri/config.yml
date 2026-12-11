@@ -317,14 +317,6 @@ collections:
             fields:
               - { label: "Label", name: "label", widget: "string" }
               - { label: "Placeholder", name: "placeholder", widget: "string" }
-          - label: "Photo & Video Consent"
-            name: "consent"
-            widget: "object"
-            fields:
-              - { label: "Heading", name: "heading", widget: "string" }
-              - { label: "Consent Text", name: "text", widget: "text" }
-              - { label: "'Yes' Option Label", name: "yesLabel", widget: "string" }
-              - { label: "'No' Option Label", name: "noLabel", widget: "string" }
           - label: "Submit Button"
             name: "submit"
             widget: "object"
@@ -339,6 +331,25 @@ collections:
               - { label: "Success Description", name: "successDescription", widget: "string" }
               - { label: "Error Title", name: "errorTitle", widget: "string" }
               - { label: "Error Description", name: "errorDescription", widget: "string" }
+
+  - name: "terms"
+    label: "Terms & Conditions Page"
+    description: "The full text shown at oromorc.org/terms, which every form submission that asks for agreement links to. Add a new section here any time there's a new policy to cover — no code change needed."
+    files:
+      - file: "src/content/terms.json"
+        label: "Terms & Conditions"
+        name: "terms"
+        fields:
+          - { label: "Heading", name: "heading", widget: "string" }
+          - { label: "Intro", name: "intro", widget: "text" }
+          - { label: "Last Updated (e.g. 'December 2026')", name: "lastUpdated", widget: "string", required: false }
+          - label: "Sections"
+            name: "sections"
+            widget: "list"
+            summary: "{{title}}"
+            fields:
+              - { label: "Section Title", name: "title", widget: "string" }
+              - { label: "Section Body", name: "body", widget: "text" }
 
   - name: "upcoming_events"
     label: "Upcoming Events (Home Page + Azan Display)"
