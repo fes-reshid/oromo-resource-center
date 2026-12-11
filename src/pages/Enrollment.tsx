@@ -180,9 +180,9 @@ const Enrollment = () => {
                 <div className="bg-secondary/30 rounded-lg p-4">
                   <Label className="text-base font-medium">Photo &amp; Video Consent</Label>
                   <p className="text-sm text-muted-foreground mt-1 mb-3">
-                    We sometimes take photos or videos during Saturday School classes and ORC events, which may
-                    be used on our website, social media, or other promotional materials. Do you give permission
-                    for your child to be included?
+                    During Saturday School classes and ORC events, your child may be photographed or video
+                    recorded, and this content may be posted on social media, our website, or used in other
+                    promotional materials. Do you give permission for your child to be included?
                   </p>
                   <RadioGroup value={photoConsent} onValueChange={setPhotoConsent} className="flex gap-6">
                     <div className="flex items-center space-x-2">
