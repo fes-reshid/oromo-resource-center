@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import schoolHero from '@/assets/school-hero.jpg';
+import content from '@/content/enrollment.json';
 
 const Enrollment = () => {
   const navigate = useNavigate();
@@ -46,8 +47,8 @@ const Enrollment = () => {
       await logSubmissionToSheet('Enrollment', fields);
 
       toast({
-        title: 'Enrollment Submitted!',
-        description: "Thank you — we'll be in touch to confirm your child's enrollment.",
+        title: content.messages.successTitle,
+        description: content.messages.successDescription,
       });
 
       form.reset();
@@ -55,8 +56,8 @@ const Enrollment = () => {
     } catch (error) {
       console.error('Error submitting enrollment:', error);
       toast({
-        title: 'Error',
-        description: 'There was an error submitting the enrollment. Please try again.',
+        title: content.messages.errorTitle,
+        description: content.messages.errorDescription,
         variant: 'destructive',
       });
     } finally {
@@ -88,10 +89,10 @@ const Enrollment = () => {
             </Button>
             <GraduationCap className="h-16 w-16 mx-auto mb-4" />
             <h1 className="text-4xl md:text-6xl font-bold mb-4">
-              Saturday School Enrollment
+              {content.heading}
             </h1>
             <p className="text-xl max-w-2xl mx-auto">
-              Join our comprehensive educational program for Oromo language, Islamic studies, and cultural heritage
+              {content.heroSubheading}
             </p>
           </div>
         </div>
@@ -103,105 +104,132 @@ const Enrollment = () => {
           <Card className="border-0 shadow-lg">
             <CardHeader className="text-center pb-8">
               <CardTitle className="text-3xl text-foreground mb-4">
-                Saturday School Enrollment
+                {content.heading}
               </CardTitle>
               <p className="text-muted-foreground text-lg">
-                Please fill out the form below to enroll your child in our Saturday school program
+                {content.formIntro}
               </p>
             </CardHeader>
             <CardContent>
               <form className="space-y-6" onSubmit={handleSubmit}>
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Child's Information</h3>
+                  <h3 className="text-lg font-semibold mb-4">{content.childInfo.sectionHeading}</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="childName">Child's Full Name *</Label>
-                      <Input id="childName" name="childName" placeholder="Enter child's full name" required />
+                      <Label htmlFor="childName">{content.childInfo.nameLabel}</Label>
+                      <Input
+                        id="childName"
+                        name="childName"
+                        placeholder={content.childInfo.namePlaceholder}
+                        required
+                      />
                     </div>
                     <div>
-                      <Label htmlFor="childDob">Child's Date of Birth *</Label>
+                      <Label htmlFor="childDob">{content.childInfo.dobLabel}</Label>
                       <Input id="childDob" name="childDob" type="date" required />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Parent/Guardian Information</h3>
+                  <h3 className="text-lg font-semibold mb-4">{content.parentInfo.sectionHeading}</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="parentName">Parent/Guardian Name *</Label>
-                      <Input id="parentName" name="parentName" placeholder="Enter your full name" required />
+                      <Label htmlFor="parentName">{content.parentInfo.nameLabel}</Label>
+                      <Input
+                        id="parentName"
+                        name="parentName"
+                        placeholder={content.parentInfo.namePlaceholder}
+                        required
+                      />
                     </div>
                     <div>
-                      <Label htmlFor="parentPhone">Phone Number *</Label>
-                      <Input id="parentPhone" name="parentPhone" placeholder="Enter your phone number" required />
+                      <Label htmlFor="parentPhone">{content.parentInfo.phoneLabel}</Label>
+                      <Input
+                        id="parentPhone"
+                        name="parentPhone"
+                        placeholder={content.parentInfo.phonePlaceholder}
+                        required
+                      />
                     </div>
                     <div className="md:col-span-2">
-                      <Label htmlFor="parentEmail">Email Address *</Label>
-                      <Input id="parentEmail" name="parentEmail" type="email" placeholder="Enter your email" required />
+                      <Label htmlFor="parentEmail">{content.parentInfo.emailLabel}</Label>
+                      <Input
+                        id="parentEmail"
+                        name="parentEmail"
+                        type="email"
+                        placeholder={content.parentInfo.emailPlaceholder}
+                        required
+                      />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Emergency Contact</h3>
+                  <h3 className="text-lg font-semibold mb-4">{content.emergencyContact.sectionHeading}</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="emergencyName">Emergency Contact Name</Label>
-                      <Input id="emergencyName" name="emergencyName" placeholder="Enter emergency contact name" />
+                      <Label htmlFor="emergencyName">{content.emergencyContact.nameLabel}</Label>
+                      <Input
+                        id="emergencyName"
+                        name="emergencyName"
+                        placeholder={content.emergencyContact.namePlaceholder}
+                      />
                     </div>
                     <div>
-                      <Label htmlFor="emergencyPhone">Emergency Contact Phone</Label>
-                      <Input id="emergencyPhone" name="emergencyPhone" placeholder="Enter emergency contact phone" />
+                      <Label htmlFor="emergencyPhone">{content.emergencyContact.phoneLabel}</Label>
+                      <Input
+                        id="emergencyPhone"
+                        name="emergencyPhone"
+                        placeholder={content.emergencyContact.phonePlaceholder}
+                      />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="medical">Medical / Allergy Information</Label>
+                  <Label htmlFor="medical">{content.medical.label}</Label>
                   <Textarea
                     id="medical"
                     name="medical"
-                    placeholder="Please list any medical conditions or allergies we should know about"
+                    placeholder={content.medical.placeholder}
                     rows={3}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="notes">Additional Notes</Label>
+                  <Label htmlFor="notes">{content.notes.label}</Label>
                   <Textarea
                     id="notes"
                     name="notes"
-                    placeholder="Anything else you'd like us to know"
+                    placeholder={content.notes.placeholder}
                     rows={3}
                   />
                 </div>
 
                 <div className="bg-secondary/30 rounded-lg p-4">
-                  <Label className="text-base font-medium">Photo &amp; Video Consent</Label>
+                  <Label className="text-base font-medium">{content.consent.heading}</Label>
                   <p className="text-sm text-muted-foreground mt-1 mb-3">
-                    During Saturday School classes and ORC events, your child may be photographed or video
-                    recorded, and this content may be posted on social media, our website, or used in other
-                    promotional materials. Do you give permission for your child to be included?
+                    {content.consent.text}
                   </p>
                   <RadioGroup value={photoConsent} onValueChange={setPhotoConsent} className="flex gap-6">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="yes" id="photo-consent-yes" />
-                      <Label htmlFor="photo-consent-yes">Yes, I consent</Label>
+                      <Label htmlFor="photo-consent-yes">{content.consent.yesLabel}</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="no" id="photo-consent-no" />
-                      <Label htmlFor="photo-consent-no">No, I don't consent</Label>
+                      <Label htmlFor="photo-consent-no">{content.consent.noLabel}</Label>
                     </div>
                   </RadioGroup>
                 </div>
 
                 <div className="text-center pt-4">
                   <Button type="submit" size="lg" className="w-full md:w-auto px-12" disabled={isSubmitting}>
-                    {isSubmitting ? 'Submitting...' : 'Submit Enrollment'}
+                    {isSubmitting ? 'Submitting...' : content.submit.buttonText}
                   </Button>
                   <p className="text-sm text-muted-foreground mt-2">
-                    We will contact you within 2-3 business days to confirm enrollment
+                    {content.submit.note}
                   </p>
                 </div>
               </form>

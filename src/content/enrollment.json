@@ -1,0 +1,51 @@
+{
+  "heading": "Saturday School Enrollment",
+  "heroSubheading": "Join our comprehensive educational program for Oromo language, Islamic studies, and cultural heritage",
+  "formIntro": "Please fill out the form below to enroll your child in our Saturday school program",
+  "childInfo": {
+    "sectionHeading": "Child's Information",
+    "nameLabel": "Child's Full Name *",
+    "namePlaceholder": "Enter child's full name",
+    "dobLabel": "Child's Date of Birth *"
+  },
+  "parentInfo": {
+    "sectionHeading": "Parent/Guardian Information",
+    "nameLabel": "Parent/Guardian Name *",
+    "namePlaceholder": "Enter your full name",
+    "phoneLabel": "Phone Number *",
+    "phonePlaceholder": "Enter your phone number",
+    "emailLabel": "Email Address *",
+    "emailPlaceholder": "Enter your email"
+  },
+  "emergencyContact": {
+    "sectionHeading": "Emergency Contact",
+    "nameLabel": "Emergency Contact Name",
+    "namePlaceholder": "Enter emergency contact name",
+    "phoneLabel": "Emergency Contact Phone",
+    "phonePlaceholder": "Enter emergency contact phone"
+  },
+  "medical": {
+    "label": "Medical / Allergy Information",
+    "placeholder": "Please list any medical conditions or allergies we should know about"
+  },
+  "notes": {
+    "label": "Additional Notes",
+    "placeholder": "Anything else you'd like us to know"
+  },
+  "consent": {
+    "heading": "Photo & Video Consent",
+    "text": "During Saturday School classes and ORC events, your child may be photographed or video recorded, and this content may be posted on social media, our website, or used in other promotional materials. Do you give permission for your child to be included?",
+    "yesLabel": "Yes, I consent",
+    "noLabel": "No, I don't consent"
+  },
+  "submit": {
+    "buttonText": "Submit Enrollment",
+    "note": "We will contact you within 2-3 business days to confirm enrollment"
+  },
+  "messages": {
+    "successTitle": "Enrollment Submitted!",
+    "successDescription": "Thank you — we'll be in touch to confirm your child's enrollment.",
+    "errorTitle": "Error",
+    "errorDescription": "There was an error submitting the enrollment. Please try again."
+  }
+}

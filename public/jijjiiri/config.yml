@@ -266,6 +266,80 @@ collections:
           - { label: "Copyright", name: "copyright", widget: "string" }
           - { label: "Love Note", name: "loveNote", widget: "string" }
 
+  - name: "enrollment"
+    label: "Saturday School Enrollment Form"
+    description: "All the text on oromorc.org/enrollment: headings, field labels/placeholders, the photo & video consent wording, and the submit button and confirmation messages. Submitted enrollments go to email and a private Google Sheet — never here."
+    files:
+      - file: "src/content/enrollment.json"
+        label: "Enrollment Form"
+        name: "enrollment"
+        fields:
+          - { label: "Heading (shown at the top and above the form)", name: "heading", widget: "string" }
+          - { label: "Hero Subheading", name: "heroSubheading", widget: "text" }
+          - { label: "Form Intro", name: "formIntro", widget: "text" }
+          - label: "Child's Information Section"
+            name: "childInfo"
+            widget: "object"
+            fields:
+              - { label: "Section Heading", name: "sectionHeading", widget: "string" }
+              - { label: "Child's Name — Label", name: "nameLabel", widget: "string" }
+              - { label: "Child's Name — Placeholder", name: "namePlaceholder", widget: "string" }
+              - { label: "Date of Birth — Label", name: "dobLabel", widget: "string" }
+          - label: "Parent/Guardian Information Section"
+            name: "parentInfo"
+            widget: "object"
+            fields:
+              - { label: "Section Heading", name: "sectionHeading", widget: "string" }
+              - { label: "Name — Label", name: "nameLabel", widget: "string" }
+              - { label: "Name — Placeholder", name: "namePlaceholder", widget: "string" }
+              - { label: "Phone — Label", name: "phoneLabel", widget: "string" }
+              - { label: "Phone — Placeholder", name: "phonePlaceholder", widget: "string" }
+              - { label: "Email — Label", name: "emailLabel", widget: "string" }
+              - { label: "Email — Placeholder", name: "emailPlaceholder", widget: "string" }
+          - label: "Emergency Contact Section"
+            name: "emergencyContact"
+            widget: "object"
+            fields:
+              - { label: "Section Heading", name: "sectionHeading", widget: "string" }
+              - { label: "Name — Label", name: "nameLabel", widget: "string" }
+              - { label: "Name — Placeholder", name: "namePlaceholder", widget: "string" }
+              - { label: "Phone — Label", name: "phoneLabel", widget: "string" }
+              - { label: "Phone — Placeholder", name: "phonePlaceholder", widget: "string" }
+          - label: "Medical / Allergy Field"
+            name: "medical"
+            widget: "object"
+            fields:
+              - { label: "Label", name: "label", widget: "string" }
+              - { label: "Placeholder", name: "placeholder", widget: "string" }
+          - label: "Additional Notes Field"
+            name: "notes"
+            widget: "object"
+            fields:
+              - { label: "Label", name: "label", widget: "string" }
+              - { label: "Placeholder", name: "placeholder", widget: "string" }
+          - label: "Photo & Video Consent"
+            name: "consent"
+            widget: "object"
+            fields:
+              - { label: "Heading", name: "heading", widget: "string" }
+              - { label: "Consent Text", name: "text", widget: "text" }
+              - { label: "'Yes' Option Label", name: "yesLabel", widget: "string" }
+              - { label: "'No' Option Label", name: "noLabel", widget: "string" }
+          - label: "Submit Button"
+            name: "submit"
+            widget: "object"
+            fields:
+              - { label: "Button Text", name: "buttonText", widget: "string" }
+              - { label: "Note Below Button", name: "note", widget: "string" }
+          - label: "Confirmation Messages"
+            name: "messages"
+            widget: "object"
+            fields:
+              - { label: "Success Title", name: "successTitle", widget: "string" }
+              - { label: "Success Description", name: "successDescription", widget: "string" }
+              - { label: "Error Title", name: "errorTitle", widget: "string" }
+              - { label: "Error Description", name: "errorDescription", widget: "string" }
+
   - name: "upcoming_events"
     label: "Upcoming Events (Home Page + Azan Display)"
     description: "Event cards shown on the homepage AND on the mosque TV screen. Add a new event here when something's coming up; remove it once it's passed."
