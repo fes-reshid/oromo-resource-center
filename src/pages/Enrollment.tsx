@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, GraduationCap } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, GraduationCap, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,8 @@ import content from '@/content/enrollment.json';
 const Enrollment = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const isWorkshop = searchParams.get('event') === 'workshop';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [photoConsent, setPhotoConsent] = useState('no');
 
@@ -43,8 +45,11 @@ const Enrollment = () => {
         'Photo/Video Consent': photoConsent === 'yes' ? 'Yes' : 'No',
         'Additional Notes': (formData.get('notes') as string) || 'N/A',
       };
-      await submitToWeb3Forms(`New Saturday School enrollment for ${childName}`, fields);
-      await logSubmissionToSheet('Enrollment', fields);
+      const subject = isWorkshop
+        ? `New Islamic Workshop registration for ${childName}`
+        : `New Saturday School enrollment for ${childName}`;
+      await submitToWeb3Forms(subject, fields);
+      await logSubmissionToSheet(isWorkshop ? 'Islamic Workshop Registration' : 'Enrollment', fields);
 
       toast({
         title: content.messages.successTitle,
@@ -103,6 +108,14 @@ const Enrollment = () => {
         <div className="container mx-auto px-4 max-w-4xl">
           <Card className="border-0 shadow-lg">
             <CardHeader className="text-center pb-8">
+              {isWorkshop && (
+                <div className="inline-flex items-center gap-2 bg-accent/15 text-accent-foreground px-4 py-2 rounded-full mx-auto mb-4">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold">
+                    Registering for: Special One-Month Islamic Workshop
+                  </span>
+                </div>
+              )}
               <CardTitle className="text-3xl text-foreground mb-4">
                 {content.heading}
               </CardTitle>

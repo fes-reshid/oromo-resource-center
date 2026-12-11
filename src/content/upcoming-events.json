@@ -62,7 +62,7 @@
       "awardsNote": "Special prizes will be awarded to the top three students.",
       "registrationNote": "Registration is now open — register your child early, places are limited!",
       "registrationPeriod": "Registration Period: Now – 24 December",
-      "registerUrl": "/enrollment"
+      "registerUrl": "/enrollment?event=workshop"
     }
   ]
 }
