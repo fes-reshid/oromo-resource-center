@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { submitToWeb3Forms } from '@/lib/web3forms';
 import { logSubmissionToSheet } from '@/lib/sheetsLog';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +18,7 @@ const Enrollment = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoConsent, setPhotoConsent] = useState('no');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,6 +39,7 @@ const Enrollment = () => {
         'Emergency Contact Name': (formData.get('emergencyName') as string) || 'N/A',
         'Emergency Contact Phone': (formData.get('emergencyPhone') as string) || 'N/A',
         'Medical/Allergy Information': (formData.get('medical') as string) || 'N/A',
+        'Photo/Video Consent': photoConsent === 'yes' ? 'Yes' : 'No',
         'Additional Notes': (formData.get('notes') as string) || 'N/A',
       };
       await submitToWeb3Forms(`New Saturday School enrollment for ${childName}`, fields);
@@ -48,6 +51,7 @@ const Enrollment = () => {
       });
 
       form.reset();
+      setPhotoConsent('no');
     } catch (error) {
       console.error('Error submitting enrollment:', error);
       toast({
@@ -171,6 +175,25 @@ const Enrollment = () => {
                     placeholder="Anything else you'd like us to know"
                     rows={3}
                   />
+                </div>
+
+                <div className="bg-secondary/30 rounded-lg p-4">
+                  <Label className="text-base font-medium">Photo &amp; Video Consent</Label>
+                  <p className="text-sm text-muted-foreground mt-1 mb-3">
+                    We sometimes take photos or videos during Saturday School classes and ORC events, which may
+                    be used on our website, social media, or other promotional materials. Do you give permission
+                    for your child to be included?
+                  </p>
+                  <RadioGroup value={photoConsent} onValueChange={setPhotoConsent} className="flex gap-6">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="yes" id="photo-consent-yes" />
+                      <Label htmlFor="photo-consent-yes">Yes, I consent</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="no" id="photo-consent-no" />
+                      <Label htmlFor="photo-consent-no">No, I don't consent</Label>
+                    </div>
+                  </RadioGroup>
                 </div>
 
                 <div className="text-center pt-4">
