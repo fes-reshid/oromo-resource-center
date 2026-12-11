@@ -112,9 +112,19 @@ const Events = () => {
                       {featuredEvent.title}
                     </h2>
                     <p className="text-xl font-semibold text-accent">{featuredEvent.titleOromo}</p>
-                    <span className="inline-block mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full">
-                      {featuredEvent.tagline}
-                    </span>
+                    {featuredEvent.registerUrl ? (
+                      <Link
+                        to={featuredEvent.registerUrl}
+                        className="inline-flex items-center gap-1.5 mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full hover:bg-accent/90 transition-colors"
+                      >
+                        Register
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : (
+                      <span className="inline-block mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full">
+                        {featuredEvent.tagline}
+                      </span>
+                    )}
                   </div>
                   <div className="order-1 md:order-2">
                     <EventFlyer
@@ -138,9 +148,19 @@ const Events = () => {
                       {featuredEvent.title}
                     </h2>
                     <p className="text-xl font-semibold text-accent">{featuredEvent.titleOromo}</p>
-                    <span className="inline-block mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full">
-                      {featuredEvent.tagline}
-                    </span>
+                    {featuredEvent.registerUrl ? (
+                      <Link
+                        to={featuredEvent.registerUrl}
+                        className="inline-flex items-center gap-1.5 mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full hover:bg-accent/90 transition-colors"
+                      >
+                        Register
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : (
+                      <span className="inline-block mt-3 bg-accent text-accent-foreground text-sm font-bold px-4 py-1.5 rounded-full">
+                        {featuredEvent.tagline}
+                      </span>
+                    )}
                   </div>
                   <div className={FESTIVE_STRIPE_CLASS} />
                 </div>
