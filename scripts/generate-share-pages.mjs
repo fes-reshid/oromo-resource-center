@@ -9,8 +9,8 @@
 // index.html (with its relative asset paths adjusted one level deeper)
 // so crawlers get valid <meta> tags immediately, while real visitors still
 // get the exact same SPA — React Router takes over from there as normal.
-// Routes with route-specific content (currently just the ORC Family Day
-// event) get their own tailored title/description/image.
+// Routes with route-specific content (currently just /events) get their own
+// tailored title/description/image, built from whichever event is current.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,29 @@ const distIndexPath = path.join(distDir, 'index.html');
 const eventsContent = JSON.parse(
   readFileSync(path.join(rootDir, 'src/content/upcoming-events.json'), 'utf8'),
 );
-const featuredEvent = eventsContent.events[0];
+
+// Must match pickFeaturedEvent() in src/pages/Events.tsx and the equivalent
+// logic in src/components/UpcomingEvents.tsx: picks whichever event is
+// soonest-but-not-over yet (Melbourne local date), else the most recently
+// finished one. Without this, the link-preview (and this generated page)
+// would keep showing the first event in the file forever, even after a
+// newer one is added or the old one has passed.
+function pickFeaturedEvent(events) {
+  if (events.length === 0) return undefined;
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Australia/Melbourne',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  const upcoming = events
+    .filter((event) => (event.endDateTime || event.startDateTime).slice(0, 10) >= today)
+    .sort((a, b) => a.startDateTime.localeCompare(b.startDateTime));
+  if (upcoming.length > 0) return upcoming[0];
+  return [...events].sort((a, b) => b.startDateTime.localeCompare(a.startDateTime))[0];
+}
+
+const featuredEvent = pickFeaturedEvent(eventsContent.events);
 
 const SITE_URL = 'https://oromorc.org';
 
