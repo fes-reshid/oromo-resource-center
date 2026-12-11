@@ -4,8 +4,32 @@
   "lastUpdated": "December 2026",
   "sections": [
     {
+      "title": "Code of Conduct",
+      "body": "All students are expected to behave respectfully towards teachers, staff, volunteers, and fellow students. If a child's behaviour is disruptive or inappropriate, parents/guardians will first receive a warning so the issue can be addressed. If the behaviour continues, the Centre reserves the right to terminate the child's enrollment in the program."
+    },
+    {
+      "title": "Attendance",
+      "body": "Regular attendance helps your child get the most out of the program. If your child will be absent, please let the Centre know in advance where possible."
+    },
+    {
+      "title": "Parent/Guardian Responsibility",
+      "body": "Parents/guardians are responsible for the safe drop-off and pick-up of their child at the start and end of each session, unless other arrangements have been agreed with the Centre. Please keep your contact details and emergency contact details up to date."
+    },
+    {
+      "title": "Health & Medical Information",
+      "body": "Parents/guardians must disclose any medical conditions, allergies, or special needs on the enrollment form so our staff can provide appropriate care for your child."
+    },
+    {
       "title": "Photo & Video Consent",
       "body": "During Saturday School classes and ORC events, your child may be photographed or video recorded, and this content may be posted on social media, our website, or used in other promotional materials. By agreeing to these Terms & Conditions when submitting an enrollment, you consent to your child being included in this way."
+    },
+    {
+      "title": "Changes to the Program",
+      "body": "The Centre may need to make reasonable changes to class times, locations, or staff from time to time. Parents/guardians will be notified of any significant changes as soon as possible."
+    },
+    {
+      "title": "Acceptance of These Terms",
+      "body": "By submitting the enrollment form, you confirm that you have read, understood, and agree to these Terms & Conditions on behalf of your child."
     }
   ]
 }
