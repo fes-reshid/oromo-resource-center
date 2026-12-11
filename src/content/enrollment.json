@@ -4,8 +4,10 @@
   "formIntro": "Please fill out the form below to enroll your child in our Saturday school program",
   "childInfo": {
     "sectionHeading": "Child's Information",
-    "nameLabel": "Child's Full Name *",
-    "namePlaceholder": "Enter child's full name",
+    "firstNameLabel": "Child's First Name *",
+    "firstNamePlaceholder": "Enter child's first name",
+    "lastNameLabel": "Child's Last Name *",
+    "lastNamePlaceholder": "Enter child's last name",
     "dobLabel": "Child's Date of Birth"
   },
   "parentInfo": {

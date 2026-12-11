@@ -282,8 +282,10 @@ collections:
             widget: "object"
             fields:
               - { label: "Section Heading", name: "sectionHeading", widget: "string" }
-              - { label: "Child's Name — Label", name: "nameLabel", widget: "string" }
-              - { label: "Child's Name — Placeholder", name: "namePlaceholder", widget: "string" }
+              - { label: "Child's First Name — Label", name: "firstNameLabel", widget: "string" }
+              - { label: "Child's First Name — Placeholder", name: "firstNamePlaceholder", widget: "string" }
+              - { label: "Child's Last Name — Label", name: "lastNameLabel", widget: "string" }
+              - { label: "Child's Last Name — Placeholder", name: "lastNamePlaceholder", widget: "string" }
               - { label: "Date of Birth — Label", name: "dobLabel", widget: "string" }
           - label: "Parent/Guardian Information Section"
             name: "parentInfo"

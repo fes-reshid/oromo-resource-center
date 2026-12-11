@@ -41,10 +41,13 @@ const Enrollment = () => {
     const formData = new FormData(form);
 
     try {
-      const childName = formData.get('childName') as string;
+      const childFirstName = formData.get('childFirstName') as string;
+      const childLastName = formData.get('childLastName') as string;
+      const childName = `${childFirstName} ${childLastName}`;
 
       const fields = {
-        'Child Full Name': childName,
+        'Child First Name': childFirstName,
+        'Child Last Name': childLastName,
         'Child Date of Birth': (formData.get('childDob') as string) || 'N/A',
         'Parent/Guardian Name': formData.get('parentName') as string,
         'Parent Email': formData.get('parentEmail') as string,
@@ -139,15 +142,24 @@ const Enrollment = () => {
                   <h3 className="text-lg font-semibold mb-4">{content.childInfo.sectionHeading}</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="childName">{content.childInfo.nameLabel}</Label>
+                      <Label htmlFor="childFirstName">{content.childInfo.firstNameLabel}</Label>
                       <Input
-                        id="childName"
-                        name="childName"
-                        placeholder={content.childInfo.namePlaceholder}
+                        id="childFirstName"
+                        name="childFirstName"
+                        placeholder={content.childInfo.firstNamePlaceholder}
                         required
                       />
                     </div>
                     <div>
+                      <Label htmlFor="childLastName">{content.childInfo.lastNameLabel}</Label>
+                      <Input
+                        id="childLastName"
+                        name="childLastName"
+                        placeholder={content.childInfo.lastNamePlaceholder}
+                        required
+                      />
+                    </div>
+                    <div className="md:col-span-2">
                       <Label htmlFor="childDob">{content.childInfo.dobLabel}</Label>
                       <Input id="childDob" name="childDob" type="date" />
                     </div>
