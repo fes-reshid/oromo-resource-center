@@ -36,6 +36,7 @@ import {
 } from '@/lib/eventStyle';
 import EventFlyer from '@/components/EventFlyer';
 import Reveal from '@/components/Reveal';
+import FloatingAlphabetBackground from '@/components/FloatingAlphabetBackground';
 
 const ACTIVITY_ICONS: Record<string, typeof PartyPopper> = {
   'Jumping Castle': PartyPopper,
@@ -77,8 +78,9 @@ const Events = () => {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary/20 via-accent/10 to-background">
-        <div className="container mx-auto px-4">
+      <section className="relative py-20 bg-gradient-to-br from-primary/20 via-accent/10 to-background overflow-hidden">
+        <FloatingAlphabetBackground />
+        <div className="container relative z-10 mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full mb-6">
               <PartyPopper className="h-5 w-5 text-primary" />

@@ -176,6 +176,23 @@
   .animate-spark-twinkle {
     animation: spark-twinkle 3s ease-in-out infinite;
   }
+
+  @keyframes orc-drift-1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(18px, -26px) rotate(10deg); }
+  }
+  @keyframes orc-drift-2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-22px, 20px) rotate(-12deg); }
+  }
+  @keyframes orc-drift-3 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(14px, 18px) rotate(8deg); }
+    66% { transform: translate(-16px, -14px) rotate(-8deg); }
+  }
+  .orc-drift-1 { animation-name: orc-drift-1; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .orc-drift-2 { animation-name: orc-drift-2; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .orc-drift-3 { animation-name: orc-drift-3; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 }
 /* ORC community refresh: warm paper, forest green and restrained gold. */
 @layer base {
