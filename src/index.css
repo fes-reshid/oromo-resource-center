@@ -179,20 +179,20 @@
 
   @keyframes orc-drift-1 {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(32px, -38px) rotate(14deg); }
-    50% { transform: translate(8px, -58px) rotate(-6deg); }
-    75% { transform: translate(-28px, -22px) rotate(10deg); }
+    25% { transform: translate(26px, -30px) rotate(12deg); }
+    50% { transform: translate(4px, 4px) rotate(-4deg); }
+    75% { transform: translate(-24px, -26px) rotate(-12deg); }
   }
   @keyframes orc-drift-2 {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(-38px, 30px) rotate(-16deg); }
-    50% { transform: translate(-14px, 54px) rotate(8deg); }
-    75% { transform: translate(30px, 22px) rotate(-10deg); }
+    25% { transform: translate(-28px, -24px) rotate(-14deg); }
+    50% { transform: translate(-6px, 6px) rotate(6deg); }
+    75% { transform: translate(24px, -28px) rotate(10deg); }
   }
   @keyframes orc-drift-3 {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    33% { transform: translate(34px, 36px) rotate(16deg); }
-    66% { transform: translate(-36px, -30px) rotate(-16deg); }
+    33% { transform: translate(28px, -32px) rotate(14deg); }
+    66% { transform: translate(-30px, -8px) rotate(-14deg); }
   }
   .orc-drift-1 { animation-name: orc-drift-1; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
   .orc-drift-2 { animation-name: orc-drift-2; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
