@@ -25,6 +25,15 @@ function seededRandom(seed: number) {
   return x - Math.floor(x);
 }
 
+// Written out as literal strings (not built with a template literal) so
+// Tailwind's content scanner can see them and won't purge the matching
+// .orc-drift-N rules from the production CSS.
+const DRIFT_CLASS: Record<1 | 2 | 3, string> = {
+  1: 'orc-drift-1',
+  2: 'orc-drift-2',
+  3: 'orc-drift-3',
+};
+
 const RAW_ITEMS: Array<{ kind: FloatKind; char?: string }> = [
   ...Array.from({ length: 4 }, () => ({ kind: 'pen' as const })),
   ...Array.from({ length: 4 }, () => ({ kind: 'book' as const })),
@@ -45,10 +54,10 @@ const FLOAT_ITEMS: FloatItem[] = RAW_ITEMS.map((item, i) => {
     top: `${(r1 * 88).toFixed(1)}%`,
     left: `${(r2 * 92).toFixed(1)}%`,
     size: item.kind === 'pen' || item.kind === 'book' ? 20 + Math.floor(r3 * 22) : 22 + Math.floor(r3 * 26),
-    duration: 16 + r4 * 16,
+    duration: 9 + r4 * 9,
     delay: -(r5 * 18),
     drift: ((i % 3) + 1) as 1 | 2 | 3,
-    opacity: 0.08 + r3 * 0.14,
+    opacity: 0.14 + r3 * 0.22,
   };
 });
 
@@ -62,7 +71,7 @@ const FloatingAlphabetBackground = () => (
     {FLOAT_ITEMS.map((item) => (
       <span
         key={item.key}
-        className={`absolute text-primary orc-drift-${item.drift}`}
+        className={`absolute text-primary ${DRIFT_CLASS[item.drift]}`}
         style={{
           top: item.top,
           left: item.left,
