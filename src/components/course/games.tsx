@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, RotateCcw, Star, Timer, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, Medal, RotateCcw, Sparkles, Star, Timer, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { Game, QuizQuestion } from '@/content/course-january-2027';
-import { speedStars } from './useCourseProgress';
+import { COURSE, type Game, type QuizQuestion } from '@/content/course-january-2027';
+import { scoreStars } from './useCourseProgress';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -569,6 +569,208 @@ function SpeedRound({ game, round, onEnd }: { game: Extract<Game, { kind: 'speed
 }
 
 // ---------------------------------------------------------------------------
+// Memory flip: find the matching pairs
+// ---------------------------------------------------------------------------
+
+function MemoryGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'memory' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const cards = useMemo(() => {
+    const seed = `${game.id}:${round}:${Date.now()}`;
+    const pairs = shuffled(game.pairs, seed).slice(0, game.show);
+    const deck = pairs.flatMap((p, i) => [
+      { key: `${i}a`, pair: i, text: p.left, arabic: true },
+      { key: `${i}b`, pair: i, text: p.right, arabic: false },
+    ]);
+    return shuffled(deck, `${seed}:deck`);
+  }, [game, round]);
+  const [open, setOpen] = useState<string[]>([]);
+  const [found, setFound] = useState<number[]>([]);
+  const [misses, setMisses] = useState(0);
+  const [burst, setBurst] = useState(0);
+  const busy = open.length === 2;
+
+  const flip = (key: string) => {
+    if (busy || open.includes(key)) return;
+    const card = cards.find((c) => c.key === key)!;
+    if (found.includes(card.pair)) return;
+    const next = [...open, key];
+    setOpen(next);
+    if (next.length < 2) return;
+    const [a, b] = next.map((k) => cards.find((c) => c.key === k)!);
+    if (a.pair === b.pair) {
+      const nowFound = [...found, a.pair];
+      window.setTimeout(() => {
+        setFound(nowFound);
+        setOpen([]);
+        if (nowFound.length === game.show) {
+          setBurst((x) => x + 1);
+          const stars = misses <= 3 ? 3 : misses <= 7 ? 2 : 1;
+          onEnd(stars, misses);
+        }
+      }, 450);
+    } else {
+      setMisses((m) => m + 1);
+      window.setTimeout(() => setOpen([]), 1100);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Confetti burst={burst} />
+      <div className="flex justify-between text-sm font-semibold text-muted-foreground">
+        <span>Pairs found: {found.length} of {game.show}</span>
+        <span>Misses: {misses}</span>
+      </div>
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        {cards.map((c) => {
+          const isFound = found.includes(c.pair);
+          const isOpen = isFound || open.includes(c.key);
+          return (
+            <button
+              key={c.key}
+              type="button"
+              onClick={() => flip(c.key)}
+              aria-label={isOpen ? c.text : 'Hidden card'}
+              className={`aspect-[4/5] rounded-2xl p-2 text-sm md:text-base font-bold shadow-md grid place-items-center text-center transition active:scale-95 ${
+                isFound ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-300' : isOpen ? (c.arabic ? 'bg-violet-600 text-white' : 'bg-amber-100 text-amber-900') : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white'
+              }`}
+            >
+              {isOpen ? <span className="motion-safe:animate-pop">{c.text}</span> : <Sparkles className="h-8 w-8 opacity-80" />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Fill the gap: pick the missing word
+// ---------------------------------------------------------------------------
+
+function BlanksGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'blanks' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const items = useMemo(() => shuffled(game.items, `${game.id}:${round}`), [game, round]);
+  const [index, setIndex] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [solved, setSolved] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const item = items[index];
+  const options = useMemo(() => shuffled(item.options, `${game.id}:${round}:${index}`), [item, game.id, round, index]);
+  const [before, after] = item.text.split('___');
+
+  const pick = (option: string) => {
+    if (solved) return;
+    if (option === item.answer) {
+      setSolved(true);
+      setWrong(null);
+      window.setTimeout(() => {
+        if (index + 1 === items.length) {
+          setBurst((b) => b + 1);
+          onEnd(mistakeStars(mistakes), mistakes);
+        } else {
+          setIndex(index + 1);
+          setSolved(false);
+        }
+      }, 800);
+    } else {
+      setMistakes((m) => m + 1);
+      setWrong(option);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Confetti burst={burst} />
+      <p className="font-semibold text-muted-foreground">{index + 1} of {items.length}</p>
+      <p key={index} className="text-2xl md:text-3xl font-extrabold leading-relaxed text-center motion-safe:animate-pop">
+        {before}
+        <span className={`inline-block min-w-[5rem] mx-1 px-3 rounded-xl border-b-4 ${solved ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : 'bg-slate-100 border-slate-400 text-slate-400'}`}>
+          {solved ? item.answer : '?'}
+        </span>
+        {after}
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        {options.map((o, i) => (
+          <button
+            key={o}
+            type="button"
+            onClick={() => pick(o)}
+            disabled={solved}
+            className={`rounded-2xl px-6 py-3 text-xl font-extrabold text-white shadow-md active:scale-95 ${wrong === o ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[i % TILE_COLOURS.length]}`}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+      {wrong && !solved && <p className="text-center text-rose-700 font-semibold">Not that one. Try again!</p>}
+      {solved && <p className="text-center text-emerald-700 font-bold">{cheer(index)}</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Big challenge: mixed questions from every lesson
+// ---------------------------------------------------------------------------
+
+function ChallengeGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'challenge' }>; round: number; onEnd: (score: number) => void }) {
+  const questions = useMemo(() => {
+    const pool = COURSE.flatMap((m) => m.lessons.flatMap((l) => l.quiz.map((q, i) => ({ q, key: `${l.id}:${i}` }))));
+    return shuffled(pool, `${game.id}:${round}:${Date.now()}`).slice(0, game.count);
+  }, [game, round]);
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const current = questions[index];
+  const order = useMemo(() => shuffled(current.q.options.map((_, i) => i), `${current.key}:${round}:c`), [current, round]);
+
+  const choose = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    if (i === current.q.answer) setScore((s) => s + 1);
+  };
+  const next = () => {
+    if (index + 1 === questions.length) {
+      onEnd(score);
+      return;
+    }
+    setIndex(index + 1);
+    setPicked(null);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between font-extrabold">
+        <span className="inline-flex items-center gap-2"><Medal className="h-5 w-5 text-amber-500" /> {index + 1} / {questions.length}</span>
+        <span className="inline-flex items-center gap-2 text-amber-600"><Zap className="h-5 w-5" /> {score}</span>
+      </div>
+      <div className="h-3 rounded-full bg-slate-200 overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all" style={{ width: `${(index / questions.length) * 100}%` }} />
+      </div>
+      <h3 key={index} className="text-2xl md:text-3xl font-extrabold leading-snug motion-safe:animate-pop">{current.q.question}</h3>
+      <div className="grid gap-3">
+        {order.map((oi, pos) => {
+          const isAnswer = oi === current.q.answer;
+          let cls = `${TILE_COLOURS[pos % TILE_COLOURS.length]} text-white`;
+          if (picked !== null) cls = isAnswer ? 'bg-emerald-500 text-white' : oi === picked ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-500';
+          return (
+            <button key={oi} type="button" disabled={picked !== null} onClick={() => choose(oi)} className={`w-full text-left rounded-2xl px-5 py-4 text-lg font-bold shadow-md active:scale-95 ${cls}`}>
+              {current.q.options[oi]}
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <div className="flex justify-end">
+          <Button size="lg" className="rounded-full" onClick={next}>
+            {index + 1 === questions.length ? 'See my score' : 'Next'} <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Game wrapper
 // ---------------------------------------------------------------------------
 
@@ -589,9 +791,9 @@ export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (
     );
   };
 
-  const endSpeed = (score: number) => {
+  const endScore = (score: number) => {
     onResult(score);
-    setResult({ stars: speedStars(score), detail: `You got ${score} right. Each one is worth 3 XP.` });
+    setResult({ stars: scoreStars(game.id, score), detail: `You got ${score} right. Each one is worth 3 XP.` });
   };
 
   if (result) {
@@ -615,6 +817,12 @@ export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (
     case 'sort':
       return <SortGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
     case 'speed':
-      return <SpeedRound key={round} game={game} round={round} onEnd={endSpeed} />;
+      return <SpeedRound key={round} game={game} round={round} onEnd={endScore} />;
+    case 'memory':
+      return <MemoryGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'blanks':
+      return <BlanksGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'challenge':
+      return <ChallengeGame key={round} game={game} round={round} onEnd={endScore} />;
   }
 }

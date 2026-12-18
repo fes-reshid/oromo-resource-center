@@ -203,7 +203,7 @@ const Parents = () => {
           {[
             { icon: CalendarDays, label: 'Dates', value: WORKSHOP.dates },
             { icon: Clock, label: 'When', value: WORKSHOP.schedule },
-            { icon: GraduationCap, label: 'Teacher', value: `${WORKSHOP.teacher} (${WORKSHOP.teacherNote.toLowerCase()})` },
+            { icon: GraduationCap, label: 'Teacher', value: `${WORKSHOP.teacher} (${WORKSHOP.teacherNote})` },
             { icon: MapPin, label: 'Where', value: WORKSHOP.location },
             ...(workshopEvent?.certificateNote ? [{ icon: Award, label: 'Certificate', value: workshopEvent.certificateNote }] : []),
             ...(workshopEvent?.awardsNote ? [{ icon: Trophy, label: 'Prizes', value: workshopEvent.awardsNote }] : []),

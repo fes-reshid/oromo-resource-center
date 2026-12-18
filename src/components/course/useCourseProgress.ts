@@ -37,15 +37,25 @@ export const LEVELS = [
   { name: 'Explorer', min: 500 },
   { name: 'Scholar', min: 700 },
   { name: 'Star Scholar', min: 900 },
+  { name: 'Shining Star', min: 1100 },
+  { name: 'Champion', min: 1300 },
 ] as const;
 
 export const SPEED_ID = 'speed-round';
+export const CHALLENGE_ID = 'big-challenge';
+
+/** Games saved as a best score (number right) rather than as stars. */
+export const isScoreGame = (id: string) => id === SPEED_ID || id === CHALLENGE_ID;
+
+export function scoreStars(id: string, score: number) {
+  return id === CHALLENGE_ID ? challengeStars(score) : speedStars(score);
+}
 
 export function totalXp(p: GameProgress) {
   let xp = p.correct.length * XP.correct + p.done.length * XP.lessonDone;
   for (const stars of Object.values(p.quizBest)) xp += stars * XP.perStar;
   for (const [id, best] of Object.entries(p.games)) {
-    xp += id === SPEED_ID ? best * XP.speedPoint : best * XP.perStar;
+    xp += isScoreGame(id) ? best * XP.speedPoint : best * XP.perStar;
   }
   return xp;
 }
@@ -68,9 +78,16 @@ export function speedStars(score: number) {
   return 0;
 }
 
+export function challengeStars(score: number) {
+  if (score >= 14) return 3;
+  if (score >= 11) return 2;
+  if (score >= 8) return 1;
+  return 0;
+}
+
 export function totalStars(p: GameProgress) {
   let stars = Object.values(p.quizBest).reduce((a, b) => a + b, 0);
-  for (const [id, best] of Object.entries(p.games)) stars += id === SPEED_ID ? speedStars(best) : best;
+  for (const [id, best] of Object.entries(p.games)) stars += isScoreGame(id) ? scoreStars(id, best) : best;
   return stars;
 }
 
@@ -96,6 +113,8 @@ export function badgesFor(p: GameProgress): BadgeInfo[] {
     { id: 'perfect', title: 'Perfect Score', how: 'Get 3 stars in a lesson quiz', earned: anyPerfect },
     { id: 'gamer', title: 'Game Player', how: 'Play every game', earned: playedAll },
     { id: 'speedy', title: 'Speed Champion', how: 'Score 10 or more in the Speed Round', earned: (p.games[SPEED_ID] ?? 0) >= 10 },
+    { id: 'memory', title: 'Memory Master', how: 'Get 3 stars in Memory Flip', earned: (p.games['memory-words'] ?? 0) >= 3 },
+    { id: 'challenger', title: 'Challenge Champion', how: 'Score 12 or more in the Big Challenge', earned: (p.games[CHALLENGE_ID] ?? 0) >= 12 },
     { id: 'complete', title: 'Course Complete', how: 'Finish every lesson', earned: allIn(ALL_LESSON_IDS) },
   ];
 }

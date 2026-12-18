@@ -757,7 +757,10 @@ export type Game =
   | { id: string; kind: 'order'; title: string; intro: string; module: string; items: string[] }
   | { id: string; kind: 'match'; title: string; intro: string; module: string; pairs: { left: string; right: string }[] }
   | { id: string; kind: 'sort'; title: string; intro: string; module: string; buckets: [string, string]; items: { text: string; bucket: 0 | 1 }[] }
-  | { id: string; kind: 'speed'; title: string; intro: string; module: string; seconds: number; statements: { text: string; isTrue: boolean }[] };
+  | { id: string; kind: 'speed'; title: string; intro: string; module: string; seconds: number; statements: { text: string; isTrue: boolean }[] }
+  | { id: string; kind: 'memory'; title: string; intro: string; module: string; show: number; pairs: { left: string; right: string }[] }
+  | { id: string; kind: 'blanks'; title: string; intro: string; module: string; items: { text: string; answer: string; options: string[] }[] }
+  | { id: string; kind: 'challenge'; title: string; intro: string; module: string; count: number };
 
 export const GAMES: Game[] = [
   {
@@ -855,6 +858,98 @@ export const GAMES: Game[] = [
       { text: 'Zakah is a pillar of Iman.', isTrue: false },
       { text: 'We face the Ka‘bah when we pray.', isTrue: true },
       { text: 'Between the two sujud we say Rabbighfir li.', isTrue: true },
+      { text: 'Fajr has two rak‘ahs.', isTrue: true },
+      { text: 'The Tawrah was given to Prophet Musa.', isTrue: true },
+      { text: 'The angels were created from clay.', isTrue: false },
+      { text: 'We say Amin after al-Fatihah.', isTrue: true },
+      { text: 'In ruku‘ our hands rest on our knees.', isTrue: true },
+      { text: 'The salam starts by turning to the left.', isTrue: false },
+      { text: 'Khushu‘ means praying as fast as we can.', isTrue: false },
+      { text: 'The Shahadah is the first pillar of Islam.', isTrue: true },
     ],
+  },
+  {
+    id: 'memory-words',
+    kind: 'memory',
+    module: 'sifat-salah',
+    title: 'Memory Flip',
+    intro: 'Flip two cards at a time. Find each Arabic phrase and its meaning.',
+    show: 6,
+    pairs: [
+      { left: 'Allahu akbar', right: 'Allah is the Greatest' },
+      { left: 'Subhana rabbiyal-‘adhim', right: 'Glory be to my Lord, the Most Great' },
+      { left: 'Subhana rabbiyal-a‘la', right: 'Glory be to my Lord, the Most High' },
+      { left: 'Sami‘allahu liman hamidah', right: 'Allah hears the one who praises Him' },
+      { left: 'Rabbana wa lakal-hamd', right: 'Our Lord, and all praise is Yours' },
+      { left: 'Rabbighfir li', right: 'My Lord, forgive me' },
+      { left: 'As-salamu ‘alaykum wa rahmatullah', right: 'Peace and the mercy of Allah be upon you' },
+      { left: 'Amin', right: 'O Allah, answer our du‘a' },
+    ],
+  },
+  {
+    id: 'blanks-hadith',
+    kind: 'blanks',
+    module: 'all',
+    title: 'Fill the Gap',
+    intro: 'Pick the missing word to finish each sentence.',
+    items: [
+      { text: '“Pray as you have seen me ___.” (Bukhari)', answer: 'praying', options: ['praying', 'sleeping', 'eating'] },
+      { text: 'Ihsan is to worship Allah as if you ___ Him.', answer: 'see', options: ['see', 'forget', 'hear'] },
+      { text: 'And if you do not see Him, then truly He ___ you.', answer: 'sees', options: ['sees', 'calls', 'follows'] },
+      { text: 'Islam is built on ___ pillars.', answer: 'five', options: ['five', 'six', 'seven'] },
+      { text: 'Iman has ___ pillars.', answer: 'six', options: ['six', 'five', 'three'] },
+      { text: 'In sujud, ___ parts of the body touch the ground.', answer: 'seven', options: ['seven', 'four', 'two'] },
+      { text: 'We face the ___ when we pray.', answer: 'qiblah', options: ['qiblah', 'door', 'sun'] },
+      { text: 'Before salah, we make ___ to be clean.', answer: 'wudu', options: ['wudu', 'du‘a', 'hajj'] },
+      { text: 'The angel who came to teach the religion was ___.', answer: 'Jibril', options: ['Jibril', 'Mika’il', 'Israfil'] },
+    ],
+  },
+  {
+    id: 'count-rakahs',
+    kind: 'blanks',
+    module: 'sifat-salah',
+    title: 'Rak‘ah Counter',
+    intro: 'How many fard rak‘ahs does each prayer have?',
+    items: [
+      { text: 'Fajr has ___ rak‘ahs.', answer: '2', options: ['2', '3', '4'] },
+      { text: 'Dhuhr has ___ rak‘ahs.', answer: '4', options: ['2', '3', '4'] },
+      { text: '‘Asr has ___ rak‘ahs.', answer: '4', options: ['2', '3', '4'] },
+      { text: 'Maghrib has ___ rak‘ahs.', answer: '3', options: ['2', '3', '4'] },
+      { text: '‘Isha has ___ rak‘ahs.', answer: '4', options: ['2', '3', '4'] },
+    ],
+  },
+  {
+    id: 'order-wudu',
+    kind: 'order',
+    module: 'sifat-salah',
+    title: 'Wudu Steps',
+    intro: 'Put the steps of wudu in the right order.',
+    items: ['Say Bismillah', 'Wash the hands', 'Rinse the mouth and nose', 'Wash the face', 'Wash the arms up to the elbows', 'Wipe the head and ears', 'Wash the feet up to the ankles'],
+  },
+  {
+    id: 'sort-salah-manners',
+    kind: 'sort',
+    module: 'sifat-salah',
+    title: 'Good Prayer Habits',
+    intro: 'Is it something we do in salah, or something we avoid?',
+    buckets: ['We do this', 'We avoid this'],
+    items: [
+      { text: 'Look at the place of sujud', bucket: 0 },
+      { text: 'Look around the room', bucket: 1 },
+      { text: 'Stay calm in each position', bucket: 0 },
+      { text: 'Rush through ruku‘', bucket: 1 },
+      { text: 'Follow the imam', bucket: 0 },
+      { text: 'Move before the imam', bucket: 1 },
+      { text: 'Face the qiblah', bucket: 0 },
+      { text: 'Chat with a friend', bucket: 1 },
+    ],
+  },
+  {
+    id: 'big-challenge',
+    kind: 'challenge',
+    module: 'all',
+    title: 'The Big Challenge',
+    intro: '15 mixed questions from every lesson. How many can you get right?',
+    count: 15,
   },
 ];

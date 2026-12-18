@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
   GraduationCap, Layers, Leaf, Lightbulb, ListOrdered, Lock, LogOut, MapPin, Moon, Puzzle, ScrollText,
   Sparkles, Sprout, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
@@ -12,7 +12,7 @@ import {
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import {
-  XP, badgesFor, levelFor, speedStars, totalStars, totalXp, useCourseProgress,
+  XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
 } from './useCourseProgress';
 
@@ -43,7 +43,7 @@ const THEME: Record<string, { grad: string; soft: string; text: string; node: st
   akhlaq: { grad: 'from-rose-500 to-pink-600', soft: 'bg-rose-50', text: 'text-rose-700', node: 'bg-rose-500', ring: 'ring-rose-200' },
 };
 
-const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Crown];
+const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Star, Sparkles, Crown];
 
 const BADGE_ICONS: Record<string, LucideIcon> = {
   'first-step': Footprints,
@@ -53,11 +53,13 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
   perfect: Target,
   gamer: Gamepad2,
   speedy: Timer,
+  memory: Brain,
+  challenger: Medal,
   complete: Trophy,
 };
 
-const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer };
-const GAME_GRADS = ['from-sky-500 to-indigo-600', 'from-violet-500 to-purple-700', 'from-pink-500 to-rose-600', 'from-cyan-500 to-sky-700', 'from-lime-500 to-emerald-600', 'from-orange-500 to-amber-600', 'from-rose-500 to-fuchsia-600'];
+const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal };
+const GAME_GRADS = ['from-sky-500 to-indigo-600', 'from-violet-500 to-purple-700', 'from-pink-500 to-rose-600', 'from-cyan-500 to-sky-700', 'from-lime-500 to-emerald-600', 'from-orange-500 to-amber-600', 'from-rose-500 to-fuchsia-600', 'from-teal-500 to-cyan-700', 'from-indigo-500 to-blue-700', 'from-amber-500 to-red-500'];
 
 const moduleOf = (lessonId: string) => COURSE.find((m) => m.lessons.some((l) => l.id === lessonId));
 
@@ -225,8 +227,8 @@ const GameCard = ({ game, index, best, onPlay }: { game: Game; index: number; be
       <p className="text-xl font-extrabold leading-tight">{game.title}</p>
       <p className="text-sm text-white/85 mt-1 line-clamp-2">{game.intro}</p>
       <div className="mt-3 flex items-center justify-between">
-        {game.kind === 'speed' ? (
-          <span className="text-sm font-bold">{played ? `Best: ${best}` : 'New!'}</span>
+        {isScoreGame(game.id) ? (
+          <span className="text-sm font-bold">{played ? `Best: ${best} right` : 'New!'}</span>
         ) : played ? (
           <span className="rounded-full bg-white/90 px-2 py-0.5"><Stars count={best ?? 0} size="h-4 w-4" /></span>
         ) : (
@@ -256,7 +258,7 @@ const WorkshopInfo = () => (
     {[
       { icon: CalendarDays, label: 'Dates', value: WORKSHOP.dates, colour: 'bg-sky-100 text-sky-700' },
       { icon: Clock, label: 'When', value: WORKSHOP.schedule, colour: 'bg-violet-100 text-violet-700' },
-      { icon: GraduationCap, label: 'Teacher', value: `${WORKSHOP.teacher} (${WORKSHOP.teacherNote.toLowerCase()})`, colour: 'bg-emerald-100 text-emerald-700' },
+      { icon: GraduationCap, label: 'Teacher', value: `${WORKSHOP.teacher} (${WORKSHOP.teacherNote})`, colour: 'bg-emerald-100 text-emerald-700' },
       { icon: MapPin, label: 'Where', value: WORKSHOP.location, colour: 'bg-amber-100 text-amber-700' },
     ].map(({ icon: Icon, label, value, colour }) => (
       <div key={label} className="flex gap-3">
@@ -422,7 +424,7 @@ const GameView = ({ game, best, onResult, onBack }: { game: Game; best: number |
             {best !== undefined && (
               <p className="text-sm font-bold mt-1 flex items-center gap-2">
                 Your best:{' '}
-                {game.kind === 'speed' ? `${best} right (${speedStars(best)} stars)` : <span className="rounded-full bg-white/90 px-2 py-0.5"><Stars count={best} size="h-4 w-4" /></span>}
+                {isScoreGame(game.id) ? `${best} right (${scoreStars(game.id, best)} stars)` : <span className="rounded-full bg-white/90 px-2 py-0.5"><Stars count={best} size="h-4 w-4" /></span>}
               </p>
             )}
           </div>
@@ -538,7 +540,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
 
         <section id="badges" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Trophy} colour="text-amber-500">My badges</SectionTitle>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
           </div>
         </section>
