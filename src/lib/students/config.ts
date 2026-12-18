@@ -8,8 +8,8 @@
 // While apiKey or projectId is empty, /students shows a "being set up" notice
 // and makes no network calls.
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  projectId: '',
+  apiKey: 'AIzaSyBm2zMku9ZXn5f8_6tRoyuxk-ZyCveHkjk',
+  projectId: 'oromorc-students',
 };
 
 // Student usernames are turned into this made-up email domain for Firebase
