@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Download, FileUp, GraduationCap, Inbox, LogOut, RefreshCw, Search, UserCheck, Users, X } from 'lucide-react';
+import { BookOpen, Download, FileUp, GraduationCap, Inbox, KeyRound, LogOut, RefreshCw, Search, UserCheck, Users, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,7 @@ import {
 import type { Doc } from '@/lib/students/firestore';
 import { parsePastedRows, personKey } from '@/lib/students/importRows';
 import { baseUsername, nextFreeUsername } from '@/lib/students/username';
+import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
 import StudentSheet from './StudentSheet';
 import { formatDate } from './progressUi';
@@ -43,6 +44,11 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse }: Props) => {
   const [newLogin, setNewLogin] = useState<NewLogin | null>(null);
   const [openStudent, setOpenStudent] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkClass, setBulkClass] = useState('');
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+  const [bulkLogins, setBulkLogins] = useState<NewLogin[] | null>(null);
+  const [bulkFailed, setBulkFailed] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,6 +97,35 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse }: Props) => {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Registrations that look like the same child sent twice are left for the
+  // admin to check one by one.
+  const bulkReady = pending.filter((r) => (dupes.get(personKey(r.data)) ?? 0) < 2);
+  const bulkSkipped = pending.length - bulkReady.length;
+
+  const giveAllLogins = async () => {
+    const list = bulkReady;
+    setBusy(true);
+    setBulkOpen(false);
+    setBulkProgress({ done: 0, total: list.length });
+    const made: NewLogin[] = [];
+    const failed: string[] = [];
+    const takenNow = new Set(taken);
+    for (const r of list) {
+      try {
+        made.push(await approveAndCreateLogin(session, r, bulkClass.trim(), takenNow));
+      } catch {
+        failed.push(`${r.data.firstName} ${r.data.lastName}`);
+      }
+      setBulkProgress({ done: made.length + failed.length, total: list.length });
+    }
+    setBulkProgress(null);
+    setBusy(false);
+    setBulkClass('');
+    setBulkFailed(failed);
+    setBulkLogins(made);
+    load();
   };
 
   const decline = async (r: Doc<Registration>) => {
@@ -184,7 +219,15 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse }: Props) => {
                 <CardTitle>Registrations</CardTitle>
                 <CardDescription>Check each one, then give the student a login.</CardDescription>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show waiting only' : 'Show all'}</Button>
+              <div className="flex flex-wrap gap-2 justify-end">
+                {bulkReady.length > 0 && (
+                  <Button size="sm" onClick={() => setBulkOpen(true)} disabled={busy}>
+                    <KeyRound className="h-4 w-4 mr-1" />
+                    {bulkProgress ? `Making ${bulkProgress.done} of ${bulkProgress.total}…` : `Give all logins (${bulkReady.length})`}
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show waiting only' : 'Show all'}</Button>
+              </div>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
@@ -313,6 +356,28 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse }: Props) => {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={bulkOpen} onOpenChange={(o) => !o && setBulkOpen(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Give all {bulkReady.length} students a login?</DialogTitle>
+            <DialogDescription>
+              Each gets a username (five letters of the last name and the first letter of the first name) and a first password.
+              You will see them all at the end, once only, to print or copy.
+              {bulkSkipped > 0 && ` ${bulkSkipped} marked as a possible duplicate are left for you to check one by one.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="bulk-class">Class for all of them (optional)</Label>
+            <Input id="bulk-class" value={bulkClass} onChange={(e) => setBulkClass(e.target.value)} placeholder="e.g. January workshop" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
+            <Button onClick={giveAllLogins} disabled={busy}>Make {bulkReady.length} logins</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <BulkCredentialsDialog logins={bulkLogins} failed={bulkFailed} onClose={() => { setBulkLogins(null); setBulkFailed([]); }} />
       <CredentialsDialog login={newLogin} onClose={() => setNewLogin(null)} />
       <StudentSheet
         session={session}
