@@ -73,6 +73,9 @@ const Header = () => {
                   <DropdownMenuItem asChild>
                     <Link to="/gallery" className="w-full">{t('gallery')}</Link>
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/students" className="w-full">Student Portal</Link>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               {/* <Link to="/#support" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{t('supportUs')}</Link> */}
@@ -110,6 +113,7 @@ const Header = () => {
               <Link to="/services" className={`py-2 text-sm font-semibold transition-colors ${isActive('/services') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>{t('servicesLink')}</Link>
               <Link to="/venue-booking" className={`py-2 text-sm font-semibold transition-colors ${isActive('/venue-booking') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>Venue Booking</Link>
               <Link to="/gallery" className={`py-2 text-sm font-semibold transition-colors ${isActive('/gallery') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>{t('gallery')}</Link>
+              <Link to="/students" className={`py-2 text-sm font-semibold transition-colors ${isActive('/students') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>Student Portal</Link>
               {/* <Link to="/#support" className="py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors">{t('supportUs')}</Link> */}
               <Link to="/volunteer" className={`py-2 text-sm font-semibold transition-colors ${isActive('/volunteer') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>{t('getInvolved')}</Link>
               <Link to="/donate" className="block mt-2">

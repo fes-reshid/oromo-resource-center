@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Security rules for the student portal at oromorc.org/students.
+// Publish these in Firebase console -> Firestore Database -> Rules.
+//
+// Who can do what:
+//  - Anyone: send a new registration (cannot read any back), and look up which
+//    sign-in belongs to a username (logins/{username}, one at a time, no list).
+//  - A student: read only their own record and their own progress, and mark
+//    their own password as changed. Nothing else.
+//  - An admin (a document admins/{their uid} exists): everything.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function ownsStudent(username) {
+      return signedIn()
+        && get(/databases/$(database)/documents/students/$(username)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/students/$(username)).data.active == true;
+    }
+    function shortText(field, max) {
+      return request.resource.data[field] is string && request.resource.data[field].size() <= max;
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false; // add admins by hand in the console
+    }
+
+    match /logins/{username} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    match /registrations/{id} {
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly([
+          'firstName', 'lastName', 'dob', 'program', 'parentName', 'parentPhone',
+          'parentEmail', 'emergencyName', 'emergencyPhone', 'medical', 'notes',
+          'status', 'source', 'submittedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.source == 'website'
+        && shortText('firstName', 60) && request.resource.data.firstName.size() > 0
+        && shortText('lastName', 60) && request.resource.data.lastName.size() > 0
+        && shortText('parentName', 120) && shortText('parentPhone', 40)
+        && shortText('parentEmail', 160) && shortText('dob', 20)
+        && shortText('program', 120) && shortText('emergencyName', 120)
+        && shortText('emergencyPhone', 40) && shortText('medical', 1000)
+        && shortText('notes', 1000) && shortText('submittedAt', 40)
+      );
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /students/{username} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.active == true);
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn() && resource.data.uid == request.auth.uid && resource.data.active == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['mustChangePassword', 'lastLoginAt'])
+      );
+
+      match /progress/{entryId} {
+        allow read: if isAdmin() || ownsStudent(username);
+        allow write: if isAdmin();
+      }
+    }
+  }
+}

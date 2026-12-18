@@ -1,0 +1,326 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, FileUp, GraduationCap, Inbox, LogOut, RefreshCw, Search, UserCheck, Users, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import type { Session } from '@/lib/students/auth';
+import {
+  approveAndCreateLogin, importRegistrations, listRegistrations, listStudents, setRegistrationStatus,
+  type NewLogin, type Registration, type Student,
+} from '@/lib/students/api';
+import type { Doc } from '@/lib/students/firestore';
+import { parsePastedRows, personKey } from '@/lib/students/importRows';
+import { baseUsername, nextFreeUsername } from '@/lib/students/username';
+import CredentialsDialog from './CredentialsDialog';
+import StudentSheet from './StudentSheet';
+import { formatDate } from './progressUi';
+
+interface Props {
+  session: Session;
+  onSignOut: () => void;
+}
+
+const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+const AdminDashboard = ({ session, onSignOut }: Props) => {
+  const { toast } = useToast();
+  const [regs, setRegs] = useState<Doc<Registration>[]>([]);
+  const [students, setStudents] = useState<Doc<Student>[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+  const [search, setSearch] = useState('');
+  const [approving, setApproving] = useState<Doc<Registration> | null>(null);
+  const [className, setClassName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [newLogin, setNewLogin] = useState<NewLogin | null>(null);
+  const [openStudent, setOpenStudent] = useState<string | null>(null);
+  const [pasted, setPasted] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [r, s] = await Promise.all([listRegistrations(session), listStudents(session)]);
+      setRegs(r);
+      setStudents(s);
+    } catch (err) {
+      toast({ title: 'Could not load', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  }, [session, toast]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const taken = useMemo(() => new Set(students.map((s) => s.id)), [students]);
+  const pending = regs.filter((r) => r.data.status === 'pending');
+  const shownRegs = showAll ? regs : pending;
+
+  // Same child + same parent mobile registered more than once.
+  const dupes = useMemo(() => {
+    const seen = new Map<string, number>();
+    regs.forEach((r) => seen.set(personKey(r.data), (seen.get(personKey(r.data)) ?? 0) + 1));
+    return seen;
+  }, [regs]);
+
+  const shownStudents = students.filter((s) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    const d = s.data;
+    return [d.firstName, d.lastName, d.username, d.className, d.parentName, d.parentPhone].some((v) => (v ?? '').toLowerCase().includes(q));
+  });
+
+  const approve = async () => {
+    if (!approving) return;
+    setBusy(true);
+    try {
+      const login = await approveAndCreateLogin(session, approving, className.trim(), new Set(taken));
+      setApproving(null);
+      setClassName('');
+      setNewLogin(login);
+      await load();
+    } catch (err) {
+      toast({ title: 'Login not made', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const decline = async (r: Doc<Registration>) => {
+    if (!window.confirm(`Mark ${r.data.firstName} ${r.data.lastName}'s registration as declined (for example a duplicate)?`)) return;
+    await setRegistrationStatus(session, r.id, 'declined').catch((e) => toast({ title: 'Not saved', description: e.message, variant: 'destructive' }));
+    load();
+  };
+
+  const parsed = useMemo(() => parsePastedRows(pasted), [pasted]);
+  const existingKeys = useMemo(() => new Set(regs.map((r) => personKey(r.data))), [regs]);
+  const freshRows = useMemo(() => {
+    const keys = new Set(existingKeys);
+    return parsed.rows.filter((r) => {
+      const k = personKey(r);
+      if (keys.has(k)) return false;
+      keys.add(k);
+      return true;
+    });
+  }, [parsed.rows, existingKeys]);
+
+  const runImport = async () => {
+    setBusy(true);
+    try {
+      await importRegistrations(session, freshRows);
+      toast({ title: `${freshRows.length} registrations added`, description: 'They are waiting in Registrations for you to give logins.' });
+      setPasted('');
+      await load();
+    } catch (err) {
+      toast({ title: 'Import stopped', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportCsv = () => {
+    const cols: (keyof Student)[] = ['username', 'firstName', 'lastName', 'dob', 'program', 'className', 'parentName', 'parentPhone', 'parentEmail', 'emergencyName', 'emergencyPhone', 'medical', 'active', 'lastLoginAt'];
+    const lines = [cols.join(','), ...students.map((s) => cols.map((c) => csvCell(s.data[c])).join(','))];
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `orc-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const proposed = approving
+    ? nextFreeUsername(baseUsername(approving.data.firstName, approving.data.lastName), taken)
+    : '';
+  const open = students.find((s) => s.id === openStudent)?.data ?? null;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p className="text-primary font-semibold">Teacher & admin</p>
+          <h2 className="text-3xl md:text-4xl font-bold">Student management</h2>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh</Button>
+          <Button variant="ghost" onClick={onSignOut}><LogOut className="h-4 w-4 mr-2" />Sign out</Button>
+        </div>
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-4">
+        {[
+          { icon: Inbox, label: 'Waiting for a login', value: pending.length },
+          { icon: Users, label: 'Students with a login', value: students.filter((s) => s.data.active).length },
+          { icon: UserCheck, label: 'Have signed in', value: students.filter((s) => s.data.lastLoginAt).length },
+        ].map(({ icon: Icon, label, value }) => (
+          <Card key={label} className="border-0 shadow-md">
+            <CardContent className="p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center"><Icon className="h-6 w-6 text-primary" /></div>
+              <div><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{value}</p></div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Tabs defaultValue="registrations">
+        <TabsList className="h-auto flex-wrap">
+          <TabsTrigger value="registrations">Registrations {pending.length > 0 && <Badge className="ml-2">{pending.length}</Badge>}</TabsTrigger>
+          <TabsTrigger value="students">Students</TabsTrigger>
+          <TabsTrigger value="import">Import from sheet</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="registrations">
+          <Card className="border-0 shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Registrations</CardTitle>
+                <CardDescription>Check each one, then give the student a login.</CardDescription>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show waiting only' : 'Show all'}</Button>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Parent</TableHead>
+                    <TableHead className="hidden md:table-cell">Program</TableHead>
+                    <TableHead className="hidden md:table-cell">Sent</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {shownRegs.length === 0 && (
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'Nothing waiting.'}</TableCell></TableRow>
+                  )}
+                  {shownRegs.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell>
+                        <p className="font-medium">{r.data.firstName} {r.data.lastName}</p>
+                        <div className="flex gap-1 mt-1">
+                          {(dupes.get(personKey(r.data)) ?? 0) > 1 && <Badge variant="outline" className="text-earth-brown border-accent">Possible duplicate</Badge>}
+                          {r.data.medical && <Badge variant="outline" className="text-destructive border-destructive/40">Medical note</Badge>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm">{r.data.parentName}<br /><span className="text-muted-foreground">{r.data.parentPhone}</span></TableCell>
+                      <TableCell className="hidden md:table-cell text-sm">{r.data.program}</TableCell>
+                      <TableCell className="hidden md:table-cell text-sm">{formatDate(r.data.submittedAt)}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap">
+                        {r.data.status === 'pending' ? (
+                          <>
+                            <Button size="sm" onClick={() => setApproving(r)}><GraduationCap className="h-4 w-4 mr-1" />Give login</Button>
+                            <Button size="icon" variant="ghost" aria-label="Decline" onClick={() => decline(r)}><X className="h-4 w-4" /></Button>
+                          </>
+                        ) : (
+                          <Badge variant={r.data.status === 'approved' ? 'secondary' : 'outline'} className="capitalize">
+                            {r.data.status === 'approved' ? `Login: ${r.data.username}` : r.data.status}
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="students">
+          <Card className="border-0 shadow-md">
+            <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div className="relative md:w-80">
+                <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input className="pl-9" placeholder="Search name, username, class, parent" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </div>
+              <Button variant="outline" onClick={exportCsv} disabled={!students.length}><Download className="h-4 w-4 mr-2" />Download list</Button>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Username</TableHead>
+                    <TableHead className="hidden md:table-cell">Class</TableHead>
+                    <TableHead className="hidden md:table-cell">Last sign-in</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {shownStudents.length === 0 && (
+                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'No students yet. Give a login from Registrations.'}</TableCell></TableRow>
+                  )}
+                  {shownStudents.map(({ id, data: s }) => (
+                    <TableRow key={id} className="cursor-pointer" onClick={() => setOpenStudent(id)}>
+                      <TableCell className="font-medium">{s.firstName} {s.lastName}{!s.active && <Badge variant="destructive" className="ml-2">Off</Badge>}</TableCell>
+                      <TableCell className="font-mono">{s.username}</TableCell>
+                      <TableCell className="hidden md:table-cell">{s.className || '–'}</TableCell>
+                      <TableCell className="hidden md:table-cell text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : 'Not yet'}</TableCell>
+                      <TableCell className="text-right"><Button size="sm" variant="outline">Open</Button></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="import">
+          <Card className="border-0 shadow-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5 text-primary" />Import registrations from a sheet</CardTitle>
+              <CardDescription>
+                In Google Sheets, select the rows with their headings, copy, and paste here. Children already listed (same name and parent mobile) are skipped.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Textarea rows={8} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={'Child First Name\tChild Last Name\tParent/Guardian Name\tParent Phone\t…'} className="font-mono text-xs" />
+              {pasted && (
+                <div className="text-sm space-y-1">
+                  <p>Found <b>{parsed.rows.length}</b> rows; <b>{freshRows.length}</b> are new.</p>
+                  {parsed.unknownHeadings.length > 0 && <p className="text-muted-foreground">Columns left out: {parsed.unknownHeadings.join(', ')}</p>}
+                </div>
+              )}
+              <Button disabled={busy || freshRows.length === 0} onClick={runImport}>Add {freshRows.length || ''} registrations</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <Dialog open={Boolean(approving)} onOpenChange={(o) => !o && setApproving(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Give {approving?.data.firstName} a login</DialogTitle>
+            <DialogDescription>
+              Username will be <span className="font-mono font-semibold text-foreground">{proposed}</span> (five letters of the last name and the first letter of the first name).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="approve-class">Class (optional)</Label>
+            <Input id="approve-class" value={className} onChange={(e) => setClassName(e.target.value)} placeholder="e.g. Level 1 girls" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setApproving(null)}>Cancel</Button>
+            <Button onClick={approve} disabled={busy}>{busy ? 'Making login…' : 'Make login'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <CredentialsDialog login={newLogin} onClose={() => setNewLogin(null)} />
+      <StudentSheet
+        session={session}
+        student={open}
+        onClose={() => setOpenStudent(null)}
+        onChanged={load}
+        onNewLogin={setNewLogin}
+      />
+    </div>
+  );
+};
+
+export default AdminDashboard;
