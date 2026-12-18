@@ -338,6 +338,10 @@ h1,h2,h3,.fd{font-family:Fredoka,Nunito,Arial,sans-serif}
 .dmlist li{display:flex;justify-content:space-between;gap:12px;font-size:23px;font-weight:800;border-bottom:2px dashed var(--line);padding:6px 0;animation:pop .35s both}
 .dmlist li .ar{font-size:24px;color:var(--green2);font-weight:400}
 
+.regstats{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;margin:50px auto 0;max-width:1200px}
+.regstats .card{text-align:center;padding:50px 30px;border-radius:40px}
+.regstats .big{font-family:Fredoka;font-weight:700;font-size:200px;line-height:1}
+.regstats p{font-size:34px;font-weight:800;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -428,6 +432,17 @@ h1,h2,h3,.fd{font-family:Fredoka,Nunito,Arial,sans-serif}
       <p class="sample" style="text-align:center;margin-top:12px">Sample details, for this demonstration only</p>
     </div>
   </div>
+</section>
+
+<!-- registrations so far -->
+<section class="slide" data-title="Registered so far" data-group="Register and log in">
+  <p class="kick">Registration so far</p>
+  <h2>Alhamdulillah, families are signing up</h2>
+  <div class="regstats">
+    <div class="card" style="background:#e3f7ee"><div class="big" style="color:#0b7a5c" data-count="27">0</div><p>students registered</p></div>
+    <div class="card" style="background:#fff3d6"><div class="big" style="color:#a26a00" data-count="12">0</div><p>families</p></div>
+  </div>
+  <p class="lead" style="text-align:center;margin:40px auto 0">Counted on 18 December 2026. Registration is open until 24 December.</p>
 </section>
 
 <!-- 5 login -->
@@ -1188,6 +1203,17 @@ function dm(i) {
 }
 $('#dmgrid').addEventListener('click', (e) => { const b = e.target.closest('.dmg'); if (b) { dm(+b.dataset.i); tone('step'); } });
 dm(1);
+
+/* ---------- registration counters ---------- */
+onEnter[idx('Registered so far')] = () => {
+  const els = $$('[data-count]', slides[idx('Registered so far')]);
+  els.forEach((el) => {
+    const end = +el.dataset.count; let n = 0; el.textContent = '0';
+    if (reduce) { el.textContent = end; return; }
+    const t = setInterval(() => { n++; el.textContent = n; if (n >= end) { clearInterval(t); } }, 1200 / end);
+  });
+  setTimeout(() => { tone('win'); confetti(90); }, 1300);
+};
 
 /* start */
 const start = parseInt(location.hash.slice(1), 10);
