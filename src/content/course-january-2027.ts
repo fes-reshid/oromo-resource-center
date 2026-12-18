@@ -588,3 +588,167 @@ export const COURSE: CourseModule[] = [
 ];
 
 export const ALL_LESSON_IDS = COURSE.flatMap((m) => m.lessons.map((l) => l.id));
+
+// ---------------------------------------------------------------------------
+// Extra quiz questions (two more per lesson). The right answer is written
+// first here; the course shuffles the options before showing them.
+// ---------------------------------------------------------------------------
+
+const EXTRA_QUIZ: Record<string, QuizQuestion[]> = {
+  'maratib-1': [
+    { question: 'What did the man say after the Prophet ﷺ answered each question?', options: ['“You have spoken the truth”', '“I did not know that”', '“Please say it again”'], answer: 0 },
+    { question: 'How did the man sit in front of the Prophet ﷺ?', options: ['Close to him, knee to knee', 'Far away at the door', 'Standing behind him'], answer: 0 },
+  ],
+  'maratib-2': [
+    { question: 'Which is the first pillar of Islam?', options: ['The Shahadah', 'Hajj', 'Zakah'], answer: 0 },
+    { question: 'In which month do Muslims fast?', options: ['Ramadan', 'Shawwal', 'Muharram'], answer: 0 },
+  ],
+  'maratib-3': [
+    { question: 'Which book was given to Prophet Musa (peace be upon him)?', options: ['The Tawrah', 'The Injil', 'The Zabur'], answer: 0 },
+    { question: 'What were the angels created from?', options: ['Light', 'Clay', 'Fire'], answer: 0 },
+  ],
+  'maratib-4': [
+    { question: 'Ihsan means doing things…', options: ['With excellence, in the best way', 'As fast as possible', 'Only when people are watching'], answer: 0 },
+    { question: 'Which is an example of Ihsan in salah?', options: ['Praying calmly and with focus', 'Rushing to finish', 'Looking around the room'], answer: 0 },
+  ],
+  'salah-1': [
+    { question: 'What do we make before salah to be clean?', options: ['Wudu', 'A snack', 'A phone call'], answer: 0 },
+    { question: 'Which way do we face when we pray?', options: ['Towards the Ka‘bah (the qiblah)', 'Any way we like', 'Towards the window'], answer: 0 },
+  ],
+  'salah-2': [
+    { question: 'What do we say after finishing al-Fatihah?', options: ['Amin', 'Allahu akbar', 'As-salamu ‘alaykum'], answer: 0 },
+    { question: 'Where do we look while standing in salah?', options: ['At the place of sujud', 'At the ceiling', 'At the person next to us'], answer: 0 },
+  ],
+  'salah-3': [
+    { question: 'Where do our hands go in ruku‘?', options: ['On our knees', 'On our head', 'Behind our back'], answer: 0 },
+    { question: 'What does “Subhana rabbiyal-‘adhim” mean?', options: ['Glory be to my Lord, the Most Great', 'Allah is the Greatest', 'Peace be upon you'], answer: 0 },
+  ],
+  'salah-4': [
+    { question: 'What do we say when sitting between the two sujud?', options: ['Rabbighfir li (My Lord, forgive me)', 'Amin', 'Sami‘allahu liman hamidah'], answer: 0 },
+    { question: 'How many sujud are in each rak‘ah?', options: ['Two', 'One', 'Four'], answer: 0 },
+  ],
+  'salah-5': [
+    { question: 'Which way do we turn first for the salam?', options: ['To the right', 'To the left', 'Down to the floor'], answer: 0 },
+    { question: 'How many rak‘ahs does Maghrib have?', options: ['Three', 'Two', 'Four'], answer: 0 },
+  ],
+  'salah-6': [
+    { question: 'What is khushu‘?', options: ['A humble heart that is present in the prayer', 'Praying very quickly', 'Praying with our eyes on the clock'], answer: 0 },
+    { question: 'When we pray behind an imam, we should…', options: ['Follow him and never move before him', 'Move before him to finish first', 'Do the moves in any order'], answer: 0 },
+  ],
+};
+
+for (const mod of COURSE) {
+  for (const lesson of mod.lessons) {
+    lesson.quiz.push(...(EXTRA_QUIZ[lesson.id] ?? []));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mini games
+// ---------------------------------------------------------------------------
+
+export type Game =
+  | { id: string; kind: 'order'; title: string; intro: string; module: string; items: string[] }
+  | { id: string; kind: 'match'; title: string; intro: string; module: string; pairs: { left: string; right: string }[] }
+  | { id: string; kind: 'sort'; title: string; intro: string; module: string; buckets: [string, string]; items: { text: string; bucket: 0 | 1 }[] }
+  | { id: string; kind: 'speed'; title: string; intro: string; module: string; seconds: number; statements: { text: string; isTrue: boolean }[] };
+
+export const GAMES: Game[] = [
+  {
+    id: 'order-pillars',
+    kind: 'order',
+    module: 'maratib',
+    title: 'Pillar Builder',
+    intro: 'Put the five pillars of Islam in the order the Prophet ﷺ said them in the Hadith of Jibril.',
+    items: ['The Shahadah', 'Salah', 'Zakah', 'Fasting in Ramadan', 'Hajj'],
+  },
+  {
+    id: 'match-maratib',
+    kind: 'match',
+    module: 'maratib',
+    title: 'Word Match: Maratib',
+    intro: 'Tap a word, then tap what it means.',
+    pairs: [
+      { left: 'Islam', right: 'The five pillars, what we do' },
+      { left: 'Iman', right: 'The six pillars, what we believe' },
+      { left: 'Ihsan', right: 'Worshipping Allah as if you see Him' },
+      { left: 'Shahadah', right: 'Bearing witness there is no god but Allah' },
+      { left: 'al-Qadar', right: 'The decree of Allah, good and bad' },
+    ],
+  },
+  {
+    id: 'sort-islam-iman',
+    kind: 'sort',
+    module: 'maratib',
+    title: 'Islam or Iman?',
+    intro: 'Is it a pillar of Islam or a pillar of Iman? Put each one in the right basket.',
+    buckets: ['Pillar of Islam', 'Pillar of Iman'],
+    items: [
+      { text: 'Praying salah', bucket: 0 },
+      { text: 'Belief in the angels', bucket: 1 },
+      { text: 'Giving zakah', bucket: 0 },
+      { text: 'Belief in the books', bucket: 1 },
+      { text: 'Fasting in Ramadan', bucket: 0 },
+      { text: 'Belief in the messengers', bucket: 1 },
+      { text: 'Hajj', bucket: 0 },
+      { text: 'Belief in the Last Day', bucket: 1 },
+      { text: 'Belief in al-Qadar', bucket: 1 },
+    ],
+  },
+  {
+    id: 'order-rakah',
+    kind: 'order',
+    module: 'sifat-salah',
+    title: 'Build a Rak‘ah',
+    intro: 'Put the steps of one rak‘ah in the right order.',
+    items: ['Allahu akbar', 'Recite al-Fatihah', 'Ruku‘', 'Stand up straight', 'First sujud', 'Sit between the two sujud', 'Second sujud'],
+  },
+  {
+    id: 'order-ending',
+    kind: 'order',
+    module: 'sifat-salah',
+    title: 'Finish the Prayer',
+    intro: 'Put the end of the prayer in the right order.',
+    items: ['Sit for the last tashahhud', 'Say the tashahhud', 'Send salah on the Prophet ﷺ', 'Make du‘a', 'Salam to the right, then to the left'],
+  },
+  {
+    id: 'match-salah',
+    kind: 'match',
+    module: 'sifat-salah',
+    title: 'Word Match: Salah',
+    intro: 'Match each position with what we say in it.',
+    pairs: [
+      { left: 'Ruku‘', right: 'Subhana rabbiyal-‘adhim' },
+      { left: 'Sujud', right: 'Subhana rabbiyal-a‘la' },
+      { left: 'Rising from ruku‘', right: 'Sami‘allahu liman hamidah' },
+      { left: 'Between the two sujud', right: 'Rabbighfir li' },
+      { left: 'The end', right: 'As-salamu ‘alaykum wa rahmatullah' },
+    ],
+  },
+  {
+    id: 'speed-round',
+    kind: 'speed',
+    module: 'all',
+    title: 'Speed Round',
+    intro: 'True or false? Answer as many as you can in 60 seconds.',
+    seconds: 60,
+    statements: [
+      { text: 'There are six pillars of Iman.', isTrue: true },
+      { text: 'Hajj is for whoever is able to go.', isTrue: true },
+      { text: 'We recite al-Fatihah only in the first rak‘ah.', isTrue: false },
+      { text: 'Seven parts of the body touch the ground in sujud.', isTrue: true },
+      { text: 'Ihsan is to worship Allah as if you see Him.', isTrue: true },
+      { text: 'The man in the Hadith of Jibril was a traveller everyone knew.', isTrue: false },
+      { text: 'We end the prayer by saying Allahu akbar.', isTrue: false },
+      { text: 'We need wudu before salah.', isTrue: true },
+      { text: 'In ruku‘ we say Subhana rabbiyal-a‘la.', isTrue: false },
+      { text: 'Belief in al-Qadar is a pillar of Iman.', isTrue: true },
+      { text: 'It is fine to move before the imam.', isTrue: false },
+      { text: 'Maghrib has three rak‘ahs.', isTrue: true },
+      { text: 'Iman is a level above Islam.', isTrue: true },
+      { text: 'Zakah is a pillar of Iman.', isTrue: false },
+      { text: 'We face the Ka‘bah when we pray.', isTrue: true },
+      { text: 'Between the two sujud we say Rabbighfir li.', isTrue: true },
+    ],
+  },
+];

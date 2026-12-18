@@ -21,6 +21,7 @@ import Donate from "./pages/Donate";
 import Azan from "./pages/Azan";
 import Students from "./pages/Students";
 import Course from "./pages/Course";
+import Parents from "./pages/Parents";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import NotFound from "./pages/NotFound";
 
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/terms" element={<TermsAndConditions />} />
             <Route path="/students" element={<Students />} />
             <Route path="/course" element={<Course />} />
+            <Route path="/parents" element={<Parents />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

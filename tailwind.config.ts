@@ -92,11 +92,38 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				pop: {
+					'0%': { transform: 'scale(0.6)', opacity: '0' },
+					'70%': { transform: 'scale(1.08)', opacity: '1' },
+					'100%': { transform: 'scale(1)' }
+				},
+				shake: {
+					'0%, 100%': { transform: 'translateX(0)' },
+					'20%, 60%': { transform: 'translateX(-6px)' },
+					'40%, 80%': { transform: 'translateX(6px)' }
+				},
+				'confetti-fall': {
+					'0%': { transform: 'translateY(-10vh) rotate(0deg)', opacity: '1' },
+					'100%': { transform: 'translateY(90vh) rotate(540deg)', opacity: '0' }
+				},
+				'float-up': {
+					'0%': { transform: 'translateY(0)', opacity: '1' },
+					'100%': { transform: 'translateY(-40px)', opacity: '0' }
+				},
+				'soft-bounce': {
+					'0%, 100%': { transform: 'translateY(0)' },
+					'50%': { transform: 'translateY(-6px)' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				pop: 'pop 0.35s ease-out',
+				shake: 'shake 0.4s ease-in-out',
+				'confetti-fall': 'confetti-fall 1.6s ease-in forwards',
+				'float-up': 'float-up 1s ease-out forwards',
+				'soft-bounce': 'soft-bounce 1.6s ease-in-out infinite'
 			}
 		}
 	},

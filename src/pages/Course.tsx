@@ -60,17 +60,17 @@ const Course = () => {
   const isOpen = view.kind === 'open';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen ${isOpen ? 'bg-gradient-to-b from-sky-50 via-violet-50 to-amber-50' : 'bg-background'}`}>
       <Header />
 
       <section className={`relative overflow-hidden ${isOpen ? 'h-44' : 'h-72'}`}>
         <img src={schoolHero} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-deep-forest/85" />
+        <div className="absolute inset-0 bg-gradient-to-r from-indigo-700/90 via-violet-700/85 to-fuchsia-700/80" />
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-primary-foreground max-w-3xl">
             <BookOpen className="h-10 w-10 mx-auto mb-2" />
-            <h1 className="text-3xl md:text-5xl font-bold">January Workshop Course</h1>
-            <p className="opacity-90 mt-1">Maratib ad-Din · Sifat Salat an-Nabi ﷺ</p>
+            <h1 className="text-3xl md:text-5xl font-extrabold">January Workshop Quest</h1>
+            <p className="opacity-90 mt-1">Learn, play and collect stars · Maratib ad-Din · Sifat Salat an-Nabi ﷺ</p>
           </div>
         </div>
       </section>
@@ -85,6 +85,7 @@ const Course = () => {
               <h2 className="text-2xl font-bold">Please sign in first</h2>
               <p className="text-muted-foreground">The workshop course is for registered students. Sign in on the Student Portal with your username and password, then open the course.</p>
               <Button asChild size="lg"><Link to="/students?next=course">Go to the Student Portal</Link></Button>
+              <p className="text-sm"><Link to="/parents" className="text-primary underline">Parents: see how the course works</Link></p>
             </CardContent>
           </Card>
         )}

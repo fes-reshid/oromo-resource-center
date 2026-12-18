@@ -1,0 +1,620 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, RotateCcw, Star, Timer, X, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Game, QuizQuestion } from '@/content/course-january-2027';
+import { speedStars } from './useCourseProgress';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function hash(text: string) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function rng(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Shuffle that gives the same order for the same seed text. */
+export function shuffled<T>(items: T[], seedText: string): T[] {
+  const out = [...items];
+  const rand = rng(hash(seedText));
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const mistakeStars = (mistakes: number) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+
+const CHEERS = ['Masha’Allah!', 'Great job!', 'Well done!', 'Brilliant!', 'Super!', 'Excellent!'];
+const cheer = (n: number) => CHEERS[n % CHEERS.length];
+
+const TILE_COLOURS = [
+  'bg-sky-500 hover:bg-sky-600',
+  'bg-violet-500 hover:bg-violet-600',
+  'bg-amber-500 hover:bg-amber-600',
+  'bg-rose-500 hover:bg-rose-600',
+];
+
+// ---------------------------------------------------------------------------
+// Confetti and stars
+// ---------------------------------------------------------------------------
+
+const CONFETTI_COLOURS = ['bg-amber-400', 'bg-emerald-400', 'bg-sky-400', 'bg-rose-400', 'bg-violet-400'];
+
+/** A short burst of falling shapes. Hidden for people who prefer less motion. */
+export function Confetti({ burst }: { burst: number }) {
+  const pieces = useMemo(() => {
+    const rand = rng(burst + 7);
+    return Array.from({ length: 28 }, (_, i) => ({
+      left: `${Math.round(rand() * 100)}%`,
+      delay: `${(rand() * 0.4).toFixed(2)}s`,
+      size: 6 + Math.round(rand() * 8),
+      colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+      round: rand() > 0.5,
+    }));
+  }, [burst]);
+  if (!burst) return null;
+  return (
+    <div key={burst} aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden motion-reduce:hidden">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className={`absolute top-0 ${p.colour} ${p.round ? 'rounded-full' : 'rounded-sm'} animate-confetti-fall`}
+          style={{ left: p.left, width: p.size, height: p.size, animationDelay: p.delay }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function Stars({ count, size = 'h-6 w-6' }: { count: number; size?: string }) {
+  return (
+    <span className="inline-flex gap-0.5" aria-label={`${count} out of 3 stars`}>
+      {[0, 1, 2].map((i) => (
+        <Star key={i} className={`${size} ${i < count ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+      ))}
+    </span>
+  );
+}
+
+function ResultScreen({
+  stars,
+  title,
+  detail,
+  onAgain,
+  onBack,
+  backLabel,
+}: {
+  stars: number;
+  title: string;
+  detail: string;
+  onAgain: () => void;
+  onBack: () => void;
+  backLabel: string;
+}) {
+  return (
+    <div className="text-center py-8 space-y-4 motion-safe:animate-pop">
+      <Stars count={stars} size="h-12 w-12" />
+      <h3 className="text-3xl font-extrabold">{title}</h3>
+      <p className="text-lg text-muted-foreground">{detail}</p>
+      <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <Button size="lg" variant="outline" className="rounded-full" onClick={onAgain}>
+          <RotateCcw className="h-4 w-4 mr-2" /> Play again
+        </Button>
+        <Button size="lg" className="rounded-full" onClick={onBack}>
+          {backLabel} <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lesson quiz: one question at a time
+// ---------------------------------------------------------------------------
+
+export function QuizRun({
+  lessonId,
+  questions,
+  onCorrect,
+  onFinish,
+  onBack,
+}: {
+  lessonId: string;
+  questions: QuizQuestion[];
+  onCorrect: (index: number) => void;
+  onFinish: (stars: number) => void;
+  onBack: () => void;
+}) {
+  const [round, setRound] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [burst, setBurst] = useState(0);
+
+  const q = questions[index];
+  const order = useMemo(
+    () => shuffled(q.options.map((_, i) => i), `${lessonId}:${index}:${round}`),
+    [lessonId, index, round, q.options],
+  );
+
+  const choose = (optionIndex: number) => {
+    if (picked !== null) return;
+    setPicked(optionIndex);
+    if (optionIndex === q.answer) {
+      setScore((s) => s + 1);
+      onCorrect(index);
+      setBurst((b) => b + 1);
+    }
+  };
+
+  const next = () => {
+    if (index + 1 < questions.length) {
+      setIndex(index + 1);
+      setPicked(null);
+      return;
+    }
+    const total = questions.length;
+    const stars = score === total ? 3 : score >= total - 1 ? 2 : score >= Math.ceil(total / 2) ? 1 : 0;
+    onFinish(stars);
+    setFinished(true);
+  };
+
+  const restart = () => {
+    setRound((r) => r + 1);
+    setIndex(0);
+    setPicked(null);
+    setScore(0);
+    setFinished(false);
+  };
+
+  if (finished) {
+    const total = questions.length;
+    const stars = score === total ? 3 : score >= total - 1 ? 2 : score >= Math.ceil(total / 2) ? 1 : 0;
+    return (
+      <ResultScreen
+        stars={stars}
+        title={stars === 3 ? 'Perfect score!' : stars > 0 ? cheer(score) : 'Good try!'}
+        detail={`You got ${score} out of ${total} right.${stars < 3 ? ' Play again to win more stars.' : ''}`}
+        onAgain={restart}
+        onBack={onBack}
+        backLabel="Back to the lesson"
+      />
+    );
+  }
+
+  const correct = picked !== null && picked === q.answer;
+  return (
+    <div className="space-y-5">
+      <Confetti burst={burst} />
+      <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+        <span>
+          Question {index + 1} of {questions.length}
+        </span>
+        <span className="inline-flex items-center gap-1 text-amber-600">
+          <Zap className="h-4 w-4" /> {score} right
+        </span>
+      </div>
+      <div className="h-3 rounded-full bg-slate-200 overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-emerald-400 to-sky-500 transition-all" style={{ width: `${(index / questions.length) * 100}%` }} />
+      </div>
+      <h3 key={index} className="text-2xl md:text-3xl font-extrabold leading-snug motion-safe:animate-pop">{q.question}</h3>
+      <div className="grid gap-3 sm:grid-cols-1">
+        {order.map((optionIndex, pos) => {
+          const isAnswer = optionIndex === q.answer;
+          const isPicked = optionIndex === picked;
+          let cls = `${TILE_COLOURS[pos % TILE_COLOURS.length]} text-white`;
+          if (picked !== null) {
+            if (isAnswer) cls = 'bg-emerald-500 text-white ring-4 ring-emerald-200';
+            else if (isPicked) cls = 'bg-rose-500 text-white motion-safe:animate-shake';
+            else cls = 'bg-slate-200 text-slate-500';
+          }
+          return (
+            <button
+              key={optionIndex}
+              type="button"
+              disabled={picked !== null}
+              onClick={() => choose(optionIndex)}
+              className={`w-full text-left rounded-2xl px-5 py-4 text-lg font-bold shadow-md transition-transform active:scale-95 ${cls}`}
+            >
+              <span className="inline-flex items-center gap-3">
+                {picked !== null && isAnswer && <Check className="h-6 w-6 shrink-0" />}
+                {picked !== null && isPicked && !isAnswer && <X className="h-6 w-6 shrink-0" />}
+                {q.options[optionIndex]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {picked !== null && (
+        <div className={`rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 motion-safe:animate-pop ${correct ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`}>
+          <p className="text-lg font-bold">
+            {correct ? `${cheer(score)} +10 XP` : `Not quite. The answer is: ${q.options[q.answer]}`}
+          </p>
+          <Button size="lg" className="rounded-full" onClick={next}>
+            {index + 1 < questions.length ? 'Next question' : 'See my stars'} <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Order game: tap the steps in the right order
+// ---------------------------------------------------------------------------
+
+function OrderGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'order' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const tiles = useMemo(() => shuffled(game.items, `${game.id}:${round}`), [game, round]);
+  const [placed, setPlaced] = useState<string[]>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
+
+  const tap = (item: string) => {
+    if (placed.includes(item)) return;
+    if (item === game.items[placed.length]) {
+      const next = [...placed, item];
+      setPlaced(next);
+      setWrong(null);
+      if (next.length === game.items.length) {
+        setBurst((b) => b + 1);
+        onEnd(mistakeStars(mistakes), mistakes);
+      }
+    } else {
+      setMistakes((m) => m + 1);
+      setWrong(item);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <Confetti burst={burst} />
+      <ol className="space-y-2">
+        {game.items.map((_, i) => (
+          <li
+            key={i}
+            className={`flex items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-3 min-h-[3.25rem] ${placed[i] ? 'border-emerald-400 bg-emerald-50' : 'border-slate-300'}`}
+          >
+            <span className={`h-8 w-8 shrink-0 rounded-full grid place-items-center font-extrabold ${placed[i] ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>{i + 1}</span>
+            {placed[i] && <span className="font-bold text-lg motion-safe:animate-pop">{placed[i]}</span>}
+          </li>
+        ))}
+      </ol>
+      <p className="font-semibold text-muted-foreground">Tap step {Math.min(placed.length + 1, game.items.length)}:</p>
+      <div className="flex flex-wrap gap-3">
+        {tiles.map((item, i) =>
+          placed.includes(item) ? null : (
+            <button
+              key={item}
+              type="button"
+              onClick={() => tap(item)}
+              className={`rounded-2xl px-4 py-3 text-lg font-bold text-white shadow-md active:scale-95 ${wrong === item ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[i % TILE_COLOURS.length]}`}
+            >
+              {item}
+            </button>
+          ),
+        )}
+      </div>
+      {wrong && <p className="text-rose-700 font-semibold">Not that one yet. Think about what comes next.</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Match game: tap a word, then its meaning
+// ---------------------------------------------------------------------------
+
+function MatchGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'match' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const lefts = useMemo(() => shuffled(game.pairs.map((p) => p.left), `${game.id}:L:${round}`), [game, round]);
+  const rights = useMemo(() => shuffled(game.pairs.map((p) => p.right), `${game.id}:R:${round}`), [game, round]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
+
+  const rightFor = (left: string) => game.pairs.find((p) => p.left === left)?.right;
+
+  const tapRight = (right: string) => {
+    if (!selected) return;
+    if (rightFor(selected) === right) {
+      const next = [...matched, selected];
+      setMatched(next);
+      setSelected(null);
+      setWrong(null);
+      if (next.length === game.pairs.length) {
+        setBurst((b) => b + 1);
+        onEnd(mistakeStars(mistakes), mistakes);
+      }
+    } else {
+      setMistakes((m) => m + 1);
+      setWrong(right);
+    }
+  };
+
+  const matchedRights = matched.map(rightFor);
+
+  return (
+    <div className="grid grid-cols-2 gap-3 md:gap-6">
+      <Confetti burst={burst} />
+      <div className="space-y-3">
+        {lefts.map((left) => {
+          const done = matched.includes(left);
+          return (
+            <button
+              key={left}
+              type="button"
+              disabled={done}
+              onClick={() => {
+                setSelected(left);
+                setWrong(null);
+              }}
+              className={`w-full rounded-2xl px-3 py-4 text-base md:text-lg font-extrabold shadow-md transition active:scale-95 ${
+                done ? 'bg-emerald-500 text-white' : selected === left ? 'bg-violet-600 text-white ring-4 ring-violet-200' : 'bg-white border-2 border-violet-300 text-violet-800'
+              }`}
+            >
+              {done && <Check className="inline h-5 w-5 mr-1" />}
+              {left}
+            </button>
+          );
+        })}
+      </div>
+      <div className="space-y-3">
+        {rights.map((right) => {
+          const done = matchedRights.includes(right);
+          return (
+            <button
+              key={right}
+              type="button"
+              disabled={done || !selected}
+              onClick={() => tapRight(right)}
+              className={`w-full rounded-2xl px-3 py-4 text-sm md:text-base font-bold shadow-md text-left transition active:scale-95 ${
+                done ? 'bg-emerald-100 text-emerald-800' : wrong === right ? 'bg-rose-500 text-white motion-safe:animate-shake' : 'bg-amber-50 border-2 border-amber-300 text-amber-900 disabled:opacity-70'
+              }`}
+            >
+              {right}
+            </button>
+          );
+        })}
+      </div>
+      <p className="col-span-2 text-center font-semibold text-muted-foreground">
+        {selected ? `Now tap what “${selected}” goes with.` : 'Tap a word on the left first.'}
+      </p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sort game: put each card in the right basket
+// ---------------------------------------------------------------------------
+
+function SortGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'sort' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const cards = useMemo(() => shuffled(game.items, `${game.id}:${round}`), [game, round]);
+  const [index, setIndex] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [feedback, setFeedback] = useState<'right' | 'wrong' | null>(null);
+  const [piles, setPiles] = useState<[string[], string[]]>([[], []]);
+  const [burst, setBurst] = useState(0);
+
+  const card = cards[index];
+
+  const drop = (bucket: 0 | 1) => {
+    if (!card || feedback === 'wrong') return;
+    if (bucket === card.bucket) {
+      const nextPiles: [string[], string[]] = [[...piles[0]], [...piles[1]]];
+      nextPiles[bucket].push(card.text);
+      setPiles(nextPiles);
+      setFeedback('right');
+      if (index + 1 === cards.length) {
+        setBurst((b) => b + 1);
+        onEnd(mistakeStars(mistakes), mistakes);
+      } else {
+        setIndex(index + 1);
+      }
+    } else {
+      setMistakes((m) => m + 1);
+      setFeedback('wrong');
+      window.setTimeout(() => setFeedback(null), 900);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <Confetti burst={burst} />
+      <p className="font-semibold text-muted-foreground">
+        Card {Math.min(index + 1, cards.length)} of {cards.length}
+      </p>
+      {card && (
+        <div
+          key={card.text}
+          className={`mx-auto max-w-md rounded-3xl px-6 py-8 text-center text-2xl font-extrabold shadow-lg motion-safe:animate-pop ${
+            feedback === 'wrong' ? 'bg-rose-100 text-rose-800 motion-safe:animate-shake' : 'bg-white border-2 border-sky-300 text-sky-900'
+          }`}
+        >
+          {card.text}
+        </div>
+      )}
+      {feedback === 'wrong' && card && <p className="text-center text-rose-700 font-semibold">That goes in “{game.buckets[card.bucket]}”.</p>}
+      <div className="grid grid-cols-2 gap-3 md:gap-6">
+        {game.buckets.map((name, b) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => drop(b as 0 | 1)}
+            className={`rounded-3xl p-4 min-h-[9rem] text-left text-white shadow-lg active:scale-95 ${b === 0 ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-violet-500 to-indigo-600'}`}
+          >
+            <span className="block text-xl font-extrabold mb-2">{name}</span>
+            <span className="flex flex-wrap gap-1">
+              {piles[b].map((t) => (
+                <span key={t} className="rounded-full bg-white/25 px-2 py-0.5 text-xs font-semibold">
+                  {t}
+                </span>
+              ))}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Speed round: true or false against the clock
+// ---------------------------------------------------------------------------
+
+function SpeedRound({ game, round, onEnd }: { game: Extract<Game, { kind: 'speed' }>; round: number; onEnd: (score: number) => void }) {
+  const deck = useMemo(() => shuffled(game.statements, `${game.id}:${round}:${Date.now()}`), [game, round]);
+  const [started, setStarted] = useState(false);
+  const [left, setLeft] = useState(game.seconds);
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
+  const ended = useRef(false);
+  const scoreRef = useRef(0);
+
+  const finish = () => {
+    if (ended.current) return;
+    ended.current = true;
+    onEnd(scoreRef.current);
+  };
+
+  useEffect(() => {
+    if (!started) return;
+    const t = window.setInterval(() => setLeft((s) => s - 1), 1000);
+    return () => window.clearInterval(t);
+  }, [started]);
+
+  useEffect(() => {
+    if (started && left <= 0) finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left, started]);
+
+  const answer = (value: boolean) => {
+    if (ended.current) return;
+    const s = deck[index];
+    if (s.isTrue === value) {
+      scoreRef.current += 1;
+      setScore(scoreRef.current);
+      setFlash('right');
+    } else {
+      setFlash('wrong');
+    }
+    window.setTimeout(() => setFlash(null), 350);
+    if (index + 1 >= deck.length) finish();
+    else setIndex(index + 1);
+  };
+
+  if (!started) {
+    return (
+      <div className="text-center space-y-4 py-6">
+        <Timer className="h-14 w-14 mx-auto text-rose-500" />
+        <p className="text-lg">You have {game.seconds} seconds. Tap True or False as fast as you can.</p>
+        <Button size="lg" className="rounded-full text-lg px-8 bg-rose-500 hover:bg-rose-600" onClick={() => setStarted(true)}>
+          Start!
+        </Button>
+      </div>
+    );
+  }
+
+  const s = deck[index];
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between font-extrabold text-xl">
+        <span className={`inline-flex items-center gap-2 ${left <= 10 ? 'text-rose-600' : ''}`}>
+          <Timer className="h-6 w-6" /> {Math.max(left, 0)}s
+        </span>
+        <span className="inline-flex items-center gap-2 text-amber-600">
+          <Zap className="h-6 w-6" /> {score}
+        </span>
+      </div>
+      <div className="h-3 rounded-full bg-slate-200 overflow-hidden">
+        <div className="h-full bg-gradient-to-r from-rose-400 to-amber-400 transition-all" style={{ width: `${(Math.max(left, 0) / game.seconds) * 100}%` }} />
+      </div>
+      <div
+        key={index}
+        className={`rounded-3xl px-6 py-10 text-center text-2xl md:text-3xl font-extrabold shadow-lg motion-safe:animate-pop ${
+          flash === 'right' ? 'bg-emerald-100' : flash === 'wrong' ? 'bg-rose-100' : 'bg-white border-2 border-slate-200'
+        }`}
+      >
+        {s?.text}
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <button type="button" onClick={() => answer(true)} className="rounded-3xl py-6 text-2xl font-extrabold text-white bg-emerald-500 hover:bg-emerald-600 shadow-lg active:scale-95">
+          <Check className="inline h-7 w-7 mr-1" /> True
+        </button>
+        <button type="button" onClick={() => answer(false)} className="rounded-3xl py-6 text-2xl font-extrabold text-white bg-rose-500 hover:bg-rose-600 shadow-lg active:scale-95">
+          <X className="inline h-7 w-7 mr-1" /> False
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Game wrapper
+// ---------------------------------------------------------------------------
+
+export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (best: number) => void; onBack: () => void }) {
+  const [round, setRound] = useState(0);
+  const [result, setResult] = useState<{ stars: number; detail: string } | null>(null);
+
+  const again = () => {
+    setResult(null);
+    setRound((r) => r + 1);
+  };
+
+  const endWithMistakes = (stars: number, mistakes: number) => {
+    onResult(stars);
+    window.setTimeout(
+      () => setResult({ stars, detail: mistakes === 0 ? 'No mistakes at all!' : `You finished with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.` }),
+      700,
+    );
+  };
+
+  const endSpeed = (score: number) => {
+    onResult(score);
+    setResult({ stars: speedStars(score), detail: `You got ${score} right. Each one is worth 3 XP.` });
+  };
+
+  if (result) {
+    return (
+      <ResultScreen
+        stars={result.stars}
+        title={result.stars === 3 ? 'Amazing!' : result.stars > 0 ? cheer(round) : 'Good try!'}
+        detail={result.detail}
+        onAgain={again}
+        onBack={onBack}
+        backLabel="More games"
+      />
+    );
+  }
+
+  switch (game.kind) {
+    case 'order':
+      return <OrderGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'match':
+      return <MatchGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'sort':
+      return <SortGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'speed':
+      return <SpeedRound key={round} game={game} round={round} onEnd={endSpeed} />;
+  }
+}

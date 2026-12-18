@@ -66,6 +66,7 @@ const ROUTES = [
   '/terms',
   '/students',
   '/course',
+  '/parents',
 ];
 
 const OVERRIDES = featuredEvent
@@ -77,6 +78,11 @@ const OVERRIDES = featuredEvent
       },
     }
   : {};
+
+OVERRIDES['/parents'] = {
+  title: 'For Parents: January Workshop Course | Oromo Resource Centre Inc',
+  description: 'How children use the January Islamic workshop course: lessons on Maratib ad-Din and the Prophet’s prayer ﷺ, quizzes, games and badges.',
+};
 
 function replaceMetaContent(html, property, newContent) {
   const attr = property.startsWith('og:') || property.startsWith('twitter:') ? 'property|name' : 'name';
