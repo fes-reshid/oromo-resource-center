@@ -1,0 +1,132 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BookOpen, KeyRound, Lock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import schoolHero from '@/assets/school-hero.jpg';
+import { isPortalConfigured } from '@/lib/students/config';
+import { loadSession, saveSession, validSession } from '@/lib/students/auth';
+import { findMyStudent, isAdmin } from '@/lib/students/api';
+
+// The lessons load only after the sign-in check below has passed.
+const CourseView = lazy(() => import('@/components/course/CourseView'));
+
+const USERNAME_KEY = 'orc-student-username';
+
+type View =
+  | { kind: 'loading' }
+  | { kind: 'signedOut' }
+  | { kind: 'mustChangePassword' }
+  | { kind: 'noAccess' }
+  | { kind: 'open'; progressKey: string; greetingName: string; admin: boolean };
+
+const Course = () => {
+  const navigate = useNavigate();
+  const [view, setView] = useState<View>({ kind: 'loading' });
+
+  useEffect(() => {
+    document.title = 'January Workshop Course | Oromo Resource Centre Inc';
+    const stored = loadSession();
+    if (!isPortalConfigured() || !stored) {
+      setView({ kind: 'signedOut' });
+      return;
+    }
+    (async () => {
+      try {
+        const session = await validSession(stored);
+        if (await isAdmin(session)) {
+          setView({ kind: 'open', progressKey: `admin-${session.uid}`, greetingName: '', admin: true });
+          return;
+        }
+        const username = localStorage.getItem(USERNAME_KEY);
+        const student = username ? await findMyStudent(session, username) : null;
+        if (!student || !student.active) return setView({ kind: 'noAccess' });
+        if (student.mustChangePassword) return setView({ kind: 'mustChangePassword' });
+        setView({ kind: 'open', progressKey: student.username, greetingName: student.firstName, admin: false });
+      } catch {
+        setView({ kind: 'signedOut' });
+      }
+    })();
+  }, []);
+
+  const signOut = () => {
+    saveSession(null);
+    localStorage.removeItem(USERNAME_KEY);
+    navigate('/students');
+  };
+
+  const isOpen = view.kind === 'open';
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <section className={`relative overflow-hidden ${isOpen ? 'h-44' : 'h-72'}`}>
+        <img src={schoolHero} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-deep-forest/85" />
+        <div className="absolute inset-0 flex items-center justify-center px-4">
+          <div className="text-center text-primary-foreground max-w-3xl">
+            <BookOpen className="h-10 w-10 mx-auto mb-2" />
+            <h1 className="text-3xl md:text-5xl font-bold">January Workshop Course</h1>
+            <p className="opacity-90 mt-1">Maratib ad-Din · Sifat Salat an-Nabi ﷺ</p>
+          </div>
+        </div>
+      </section>
+
+      <main id="main-content" className="container mx-auto px-4 py-12 md:py-16 max-w-6xl">
+        {view.kind === 'loading' && <p className="text-center text-muted-foreground py-20">Loading…</p>}
+
+        {view.kind === 'signedOut' && (
+          <Card className="border-0 shadow-xl max-w-lg mx-auto">
+            <CardContent className="py-12 text-center space-y-4">
+              <Lock className="h-10 w-10 text-primary mx-auto" />
+              <h2 className="text-2xl font-bold">Please sign in first</h2>
+              <p className="text-muted-foreground">The workshop course is for registered students. Sign in on the Student Portal with your username and password, then open the course.</p>
+              <Button asChild size="lg"><Link to="/students?next=course">Go to the Student Portal</Link></Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {view.kind === 'mustChangePassword' && (
+          <Card className="border-0 shadow-xl max-w-lg mx-auto">
+            <CardContent className="py-12 text-center space-y-4">
+              <KeyRound className="h-10 w-10 text-primary mx-auto" />
+              <h2 className="text-2xl font-bold">Choose your own password first</h2>
+              <p className="text-muted-foreground">Before you open the course, please set your own password on the Student Portal.</p>
+              <Button asChild size="lg"><Link to="/students?next=course">Set my password</Link></Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {view.kind === 'noAccess' && (
+          <Card className="border-0 shadow-xl max-w-lg mx-auto">
+            <CardContent className="py-12 text-center space-y-4">
+              <Lock className="h-10 w-10 text-primary mx-auto" />
+              <h2 className="text-xl font-bold">This login can't open the course</h2>
+              <p className="text-muted-foreground">It isn't linked to a student, or it has been turned off. Please speak to the centre.</p>
+              <Button variant="outline" onClick={signOut}>Sign out</Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {view.kind === 'open' && (
+          <Suspense fallback={<p className="text-center text-muted-foreground py-20">Loading the course…</p>}>
+            <CourseView
+              progressKey={view.progressKey}
+              greetingName={view.greetingName}
+              isAdmin={view.admin}
+              onSignOut={signOut}
+              onBackToPortal={() => navigate('/students')}
+            />
+          </Suspense>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Course;

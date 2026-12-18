@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, FileUp, GraduationCap, Inbox, LogOut, RefreshCw, Search, UserCheck, Users, X } from 'lucide-react';
+import { BookOpen, Download, FileUp, GraduationCap, Inbox, LogOut, RefreshCw, Search, UserCheck, Users, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,11 +25,12 @@ import { formatDate } from './progressUi';
 interface Props {
   session: Session;
   onSignOut: () => void;
+  onOpenCourse: () => void;
 }
 
 const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
-const AdminDashboard = ({ session, onSignOut }: Props) => {
+const AdminDashboard = ({ session, onSignOut, onOpenCourse }: Props) => {
   const { toast } = useToast();
   const [regs, setRegs] = useState<Doc<Registration>[]>([]);
   const [students, setStudents] = useState<Doc<Student>[]>([]);
@@ -148,6 +149,7 @@ const AdminDashboard = ({ session, onSignOut }: Props) => {
           <h2 className="text-3xl md:text-4xl font-bold">Student management</h2>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={onOpenCourse}><BookOpen className="h-4 w-4 mr-2" />Workshop course</Button>
           <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh</Button>
           <Button variant="ghost" onClick={onSignOut}><LogOut className="h-4 w-4 mr-2" />Sign out</Button>
         </div>

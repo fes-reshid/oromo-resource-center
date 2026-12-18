@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarCheck, KeyRound, LogOut, Star, TrendingUp } from 'lucide-react';
+import { BookOpen, CalendarCheck, GraduationCap, KeyRound, LogOut, Star, TrendingUp } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ interface Props {
   session: Session;
   student: Student;
   onChangePassword: () => void;
+  onOpenCourse: () => void;
   onSignOut: () => void;
 }
 
@@ -33,7 +34,7 @@ const Stat = ({ icon: Icon, label, value, hint }: { icon: typeof Star; label: st
   </Card>
 );
 
-const StudentDashboard = ({ session, student, onChangePassword, onSignOut }: Props) => {
+const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, onSignOut }: Props) => {
   const [entries, setEntries] = useState<Doc<ProgressEntry>[] | null>(null);
   const [error, setError] = useState('');
 
@@ -86,6 +87,19 @@ const StudentDashboard = ({ session, student, onChangePassword, onSignOut }: Pro
           <Button variant="ghost" onClick={onSignOut}><LogOut className="h-4 w-4 mr-2" />Sign out</Button>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={onOpenCourse}
+        className="w-full text-left rounded-2xl bg-gradient-to-r from-primary to-deep-forest text-primary-foreground p-5 md:p-6 flex items-center gap-4 shadow-lg hover:opacity-95 transition-opacity"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6" /></div>
+        <div className="flex-1">
+          <p className="text-sm opacity-90">January Islamic Workshop</p>
+          <p className="text-xl font-bold">Open the workshop course</p>
+          <p className="text-sm opacity-90">Maratib ad-Din and Sifat Salat an-Nabi ﷺ: lessons, hadith and quizzes</p>
+        </div>
+      </button>
 
       {error && <p className="text-destructive">{error}</p>}
 

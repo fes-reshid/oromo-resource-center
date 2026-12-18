@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpenCheck, GraduationCap, HeartHandshake, LineChart, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,15 +34,23 @@ const FEATURES = [
 const Students = () => {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const configured = isPortalConfigured();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Set when a student was sent here from the workshop course (/course).
+  const goToCourse = params.get('next') === 'course';
 
   const resolve = async (session: Session, username: string | null) => {
     try {
-      if (await isAdmin(session)) return setView({ kind: 'admin', session });
+      if (await isAdmin(session)) {
+        if (goToCourse) return navigate('/course');
+        return setView({ kind: 'admin', session });
+      }
       const name = username ?? localStorage.getItem(USERNAME_KEY);
       const student = name ? await findMyStudent(session, name) : null;
       if (!student) return setView({ kind: 'noAccess', session });
       localStorage.setItem(USERNAME_KEY, student.username);
       if (!student.mustChangePassword) recordLogin(session, student.username);
+      if (goToCourse && !student.mustChangePassword) return navigate('/course');
       setView({ kind: 'student', session, student, changingPassword: student.mustChangePassword });
     } catch {
       signOut();
@@ -123,14 +131,14 @@ const Students = () => {
           </div>
         )}
 
-        {view.kind === 'admin' && <AdminDashboard session={view.session} onSignOut={signOut} />}
+        {view.kind === 'admin' && <AdminDashboard session={view.session} onSignOut={signOut} onOpenCourse={() => navigate('/course')} />}
 
         {view.kind === 'student' && (view.changingPassword ? (
           <ChangePassword
             session={view.session}
             username={view.student.username}
             firstTime={view.student.mustChangePassword}
-            onDone={(s) => setView({ kind: 'student', session: s, student: { ...view.student, mustChangePassword: false }, changingPassword: false })}
+            onDone={(s) => goToCourse ? navigate('/course') : setView({ kind: 'student', session: s, student: { ...view.student, mustChangePassword: false }, changingPassword: false })}
             onCancel={view.student.mustChangePassword ? undefined : () => setView({ ...view, changingPassword: false })}
           />
         ) : (
@@ -138,6 +146,7 @@ const Students = () => {
             session={view.session}
             student={view.student}
             onChangePassword={() => setView({ ...view, changingPassword: true })}
+            onOpenCourse={() => navigate('/course')}
             onSignOut={signOut}
           />
         ))}
