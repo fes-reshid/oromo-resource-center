@@ -14,8 +14,15 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import content from '@/content/enrollment.json';
+import WorkshopRegistration from '@/components/WorkshopRegistration';
 
 const Enrollment = () => {
+  const [params] = useSearchParams();
+  if (params.get('event') === 'workshop') return <WorkshopRegistration />;
+  return <SchoolEnrollment />;
+};
+
+const SchoolEnrollment = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
