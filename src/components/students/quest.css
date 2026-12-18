@@ -1,0 +1,263 @@
+/* Student portal look, matched to the January Workshop presentation (oromorc.org/present1). */
+.quest {
+  --q-navy: #0f1f45;
+  --q-navy2: #1d3b78;
+  --q-cream: #fffdf6;
+  --q-ink: #14213d;
+  --q-soft: #4a5568;
+  --q-gold: #f2c46d;
+  --q-gold2: #d99a1e;
+  --q-green: #0f9d76;
+  --q-green2: #0b7a5c;
+  --q-line: #e5e9f2;
+  font-family: Nunito, Arial, sans-serif;
+}
+.quest .fd,
+.quest h1,
+.quest h2,
+.quest h3 {
+  font-family: Fredoka, Nunito, Arial, sans-serif;
+}
+
+.quest-night {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 30%, #24498f 0%, #16306a 45%, #0f1f45 100%);
+}
+.quest-moon {
+  position: absolute;
+  right: 6%;
+  top: 48px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  box-shadow: -22px 14px 0 0 var(--q-gold);
+  transform: rotate(-20deg);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.quest-star {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: quest-twinkle 3s infinite;
+  pointer-events: none;
+}
+@keyframes quest-twinkle {
+  50% {
+    opacity: 0.12;
+  }
+}
+.quest-bis {
+  font-family: Amiri, 'Times New Roman', serif;
+  color: var(--q-gold);
+  direction: rtl;
+}
+.quest-kick {
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--q-gold);
+}
+.quest-tag {
+  display: inline-block;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 4px 14px;
+  background: rgba(242, 196, 109, 0.18);
+  color: var(--q-gold);
+}
+.quest-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  flex: none;
+}
+.quest-card {
+  background: var(--q-cream);
+  color: var(--q-ink);
+  border-radius: 28px;
+  box-shadow: 0 30px 60px rgba(8, 19, 48, 0.45);
+}
+.quest-field {
+  height: 52px;
+  border-radius: 16px;
+  border: 2px solid var(--q-line);
+  background: #fff;
+  font-size: 1.05rem;
+}
+.quest-field:focus-visible {
+  outline: 4px solid var(--q-gold);
+  outline-offset: 2px;
+  border-color: var(--q-green);
+}
+.quest-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 30px;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  background: var(--q-green);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--q-green2);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.quest-btn:hover {
+  filter: brightness(1.05);
+}
+.quest-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--q-green2);
+}
+.quest-btn:disabled {
+  opacity: 0.7;
+}
+.quest-btn:focus-visible {
+  outline: 4px solid var(--q-gold);
+  outline-offset: 3px;
+}
+.quest-btn.gold {
+  background: var(--q-gold);
+  color: #3b2800;
+  box-shadow: 0 6px 0 var(--q-gold2);
+}
+.quest-btn.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+}
+.quest-help {
+  background: #fff3d6;
+  color: #5c3d00;
+  border-radius: 18px;
+}
+.quest-tabs {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 6px;
+}
+.quest-tabs button {
+  border-radius: 999px;
+  font-family: Fredoka, sans-serif;
+  font-weight: 600;
+  color: #cfdcf5;
+}
+.quest-tabs button[data-on='true'] {
+  background: var(--q-gold);
+  color: #3b2800;
+}
+.quest-shake {
+  animation: quest-shake 0.4s;
+}
+@keyframes quest-shake {
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+/* Welcome page after a successful sign-in */
+.quest-tick {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--q-green);
+  box-shadow: 0 0 0 14px rgba(15, 157, 118, 0.22), 0 18px 40px rgba(0, 0, 0, 0.35);
+  animation: quest-pop 0.7s ease-out both;
+}
+.quest-tick path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: quest-draw 0.5s 0.45s ease-out forwards;
+}
+@keyframes quest-pop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes quest-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.quest-rise {
+  animation: quest-rise 0.6s ease-out both;
+}
+@keyframes quest-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.quest-confetti {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0.9;
+  animation: quest-fall linear forwards;
+  pointer-events: none;
+}
+@keyframes quest-fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0.2;
+  }
+}
+.quest-floaty {
+  animation: quest-floaty 3s ease-in-out infinite;
+}
+@keyframes quest-floaty {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest *,
+  .quest {
+    animation: none !important;
+    transition: none !important;
+  }
+  .quest-tick path {
+    stroke-dashoffset: 0;
+  }
+  .quest-confetti {
+    display: none;
+  }
+}
