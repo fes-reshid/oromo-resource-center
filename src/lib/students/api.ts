@@ -97,8 +97,14 @@ export async function isAdmin(s: Session): Promise<boolean> {
 }
 
 export async function findMyStudent(s: Session, username: string): Promise<Student | null> {
-  const d = await getDoc<Student>(`students/${username}`, await token(s));
-  return d && d.data.uid === s.uid ? d.data : null;
+  try {
+    const d = await getDoc<Student>(`students/${username}`, await token(s));
+    return d && d.data.uid === s.uid ? d.data : null;
+  } catch (err) {
+    // 403 = not their record, or their login is turned off.
+    if ((err as { status?: number }).status === 403) return null;
+    throw err;
+  }
 }
 
 export async function markPasswordChanged(s: Session, username: string) {
