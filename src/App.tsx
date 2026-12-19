@@ -22,6 +22,7 @@ import Azan from "./pages/Azan";
 import Students from "./pages/Students";
 import Course from "./pages/Course";
 import Parents from "./pages/Parents";
+import Academy from "./pages/Academy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import NotFound from "./pages/NotFound";
 
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/school" element={<School />} />
+            <Route path="/academy" element={<Academy />} />
             <Route path="/spiritual-services" element={<SpiritualServices />} />
             <Route path="/events" element={<Events />} />
             <Route path="/donate" element={<Donate />} />
