@@ -310,7 +310,7 @@ const School = () => {
                   <Link to="/enrollment" className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 px-8 py-4 font-extrabold text-slate-950 transition hover:bg-amber-300">
                     {om ? 'Galmaa’i' : 'Start enrolment'} <ArrowRight className="h-5 w-5" />
                   </Link>
-                  <Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-8 py-4 font-bold text-white transition hover:bg-white/20">
+                  <Link to="/#contact" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/10 px-8 py-4 font-bold text-white transition hover:bg-white/20">
                     {om ? 'Nu qunnamaa' : 'Contact the centre'}
                   </Link>
                 </div>
