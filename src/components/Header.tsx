@@ -58,6 +58,8 @@ const Header = () => {
             {/* Desktop Navigation */}
             <nav className="hidden xl:flex items-center justify-end flex-wrap gap-x-5 gap-y-2">
               <Link to="/" className={`text-sm font-semibold transition-colors ${isActive('/') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>{t('home')}</Link>
+              <Link to="/academy" className={`text-sm font-semibold transition-colors ${isActive('/academy') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>Islamic Academy</Link>
+              <Link to="/academy" className={`py-2 text-sm font-semibold transition-colors ${isActive('/academy') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>Islamic Academy</Link>
               <a href="./#about" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">{t('aboutLink')}</a>
               <DropdownMenu>
                 <DropdownMenuTrigger className={`flex items-center gap-1 text-sm font-semibold transition-colors ${isActive('/services') || isActive('/gallery') ? 'text-primary' : 'text-foreground hover:text-primary'}`}>
