@@ -33,14 +33,6 @@ const THEME: Record<string, { grad: string; soft: string; text: string; node: st
   maratib: { grad: 'from-emerald-500 to-teal-600', soft: 'bg-emerald-50', text: 'text-emerald-700', node: 'bg-emerald-500', ring: 'ring-emerald-200' },
   'sifat-salah': { grad: 'from-amber-500 to-orange-600', soft: 'bg-amber-50', text: 'text-amber-700', node: 'bg-amber-500', ring: 'ring-amber-200' },
   all: { grad: 'from-rose-500 to-fuchsia-600', soft: 'bg-rose-50', text: 'text-rose-700', node: 'bg-rose-500', ring: 'ring-rose-200' },
-  aqeedah: { grad: 'from-indigo-500 to-violet-600', soft: 'bg-indigo-50', text: 'text-indigo-700', node: 'bg-indigo-500', ring: 'ring-indigo-200' },
-  worship: { grad: 'from-cyan-500 to-blue-600', soft: 'bg-cyan-50', text: 'text-cyan-700', node: 'bg-cyan-500', ring: 'ring-cyan-200' },
-  'tajweed-foundations': { grad: 'from-emerald-500 to-green-600', soft: 'bg-emerald-50', text: 'text-emerald-700', node: 'bg-emerald-500', ring: 'ring-emerald-200' },
-  'tajweed-noon': { grad: 'from-violet-500 to-purple-600', soft: 'bg-violet-50', text: 'text-violet-700', node: 'bg-violet-500', ring: 'ring-violet-200' },
-  'tajweed-meem': { grad: 'from-fuchsia-500 to-pink-600', soft: 'bg-fuchsia-50', text: 'text-fuchsia-700', node: 'bg-fuchsia-500', ring: 'ring-fuchsia-200' },
-  'tajweed-madd': { grad: 'from-sky-500 to-cyan-600', soft: 'bg-sky-50', text: 'text-sky-700', node: 'bg-sky-500', ring: 'ring-sky-200' },
-  seerah: { grad: 'from-amber-500 to-orange-600', soft: 'bg-amber-50', text: 'text-amber-700', node: 'bg-amber-500', ring: 'ring-amber-200' },
-  akhlaq: { grad: 'from-rose-500 to-pink-600', soft: 'bg-rose-50', text: 'text-rose-700', node: 'bg-rose-500', ring: 'ring-rose-200' },
 };
 
 const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Crown];
