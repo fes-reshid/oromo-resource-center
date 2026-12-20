@@ -10,7 +10,10 @@ import courses from '@/content/featured-courses.json';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
-import schoolHero from '@/assets/school-hero.jpg';
+import contact from '@/content/contact.json';
+
+// A real photo of ORC families and children at the centre (not a stock image).
+const schoolHero = '/lovable-uploads/gallery-1.jpg';
 
 type Program = {
   id: string;
@@ -142,7 +145,7 @@ const School = () => {
         <section className="relative isolate min-h-[600px] flex items-center overflow-hidden bg-slate-950">
           <img
             src={schoolHero}
-            alt={om ? 'Ijoollee mana barumsaa hawaasaa' : 'Children learning together at community school'}
+            alt={om ? 'Maatii fi ijoolleen Mana Barumsaa Sanbataa keenya' : 'Families and children at our Saturday School'}
             className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-emerald-950/35" />
@@ -179,8 +182,15 @@ const School = () => {
                 </a>
               </div>
               <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm font-medium text-white/80">
-                <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-amber-300" />{om ? 'Sanbata, yeroo barnootaa' : 'Saturdays during school term'}</span>
-                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-amber-300" />{om ? 'Victoria, Australia' : 'Victoria, Australia'}</span>
+                <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-amber-300" />{om ? 'Sanbata, 9:00 AM – 3:00 PM' : 'Saturdays, 9:00 AM – 3:00 PM'}</span>
+                <a
+                  href={contact.location.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-white"
+                >
+                  <MapPin className="h-4 w-4 text-amber-300" />{contact.location.address}
+                </a>
                 <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-amber-300" />{om ? 'Maatii fi ijoollee' : 'Children and families'}</span>
               </div>
             </div>

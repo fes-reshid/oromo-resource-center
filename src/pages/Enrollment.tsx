@@ -12,7 +12,7 @@ import { logSubmissionToSheet } from '@/lib/sheetsLog';
 import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import schoolHero from '@/assets/school-hero.jpg';
+const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import content from '@/content/enrollment.json';
 
 const Enrollment = () => {

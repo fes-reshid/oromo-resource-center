@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import schoolHero from '@/assets/school-hero.jpg';
+const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, validSession } from '@/lib/students/auth';
 import { findMyStudent, isAdmin } from '@/lib/students/api';

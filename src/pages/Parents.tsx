@@ -7,7 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import schoolHero from '@/assets/school-hero.jpg';
+const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import eventsContent from '@/content/upcoming-events.json';
 import { COURSE, GAMES, WORKSHOP } from '@/content/course-january-2027';
 
