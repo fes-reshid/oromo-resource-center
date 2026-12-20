@@ -60,12 +60,12 @@ const Course = () => {
   const isOpen = view.kind === 'open';
 
   return (
-    <div className={`min-h-screen ${isOpen ? 'bg-gradient-to-b from-sky-50 via-violet-50 to-amber-50' : 'bg-background'}`}>
+    <div className="min-h-screen bg-background">
       <Header />
 
       <section className={`relative overflow-hidden ${isOpen ? 'h-44' : 'h-72'}`}>
         <img src={schoolHero} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-700/90 via-violet-700/85 to-fuchsia-700/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-emerald-950/85 to-emerald-900/50" />
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-primary-foreground max-w-3xl">
             <BookOpen className="h-10 w-10 mx-auto mb-2" />

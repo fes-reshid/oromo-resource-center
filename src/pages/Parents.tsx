@@ -80,14 +80,14 @@ const Parents = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-violet-50 to-amber-50">
+    <div className="min-h-screen bg-background">
       <Header />
 
       <section className="relative h-72 overflow-hidden">
         <img src={schoolHero} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-700/90 via-violet-700/85 to-fuchsia-700/80" />
-        <Moon aria-hidden className="absolute right-6 top-6 h-24 w-24 text-white/15" />
-        <Star aria-hidden className="absolute left-10 top-10 h-5 w-5 fill-white/40 text-white/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-emerald-950/85 to-emerald-900/50" />
+        <Moon aria-hidden className="absolute right-6 top-6 h-24 w-24 text-amber-300/20" />
+        <Star aria-hidden className="absolute left-10 top-10 h-5 w-5 fill-amber-300/50 text-amber-300/50" />
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-white max-w-3xl">
             <HandHeart className="h-10 w-10 mx-auto mb-2" />
@@ -143,14 +143,14 @@ const Parents = () => {
 
         <section className="space-y-6">
           <h2 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2">
-            <Sparkles className="h-7 w-7 text-violet-600" /> How it works
+            <Sparkles className="h-7 w-7 text-emerald-600" /> How it works
           </h2>
           <ol className="grid sm:grid-cols-2 gap-4">
             {steps.map(({ icon: Icon, title, text, action }, i) => (
               <li key={title} className="rounded-3xl bg-white shadow-md p-5 flex gap-4">
-                <span className="relative h-12 w-12 shrink-0 rounded-2xl bg-violet-100 text-violet-700 grid place-items-center">
+                <span className="relative h-12 w-12 shrink-0 rounded-2xl bg-emerald-100 text-emerald-700 grid place-items-center">
                   <Icon className="h-6 w-6" />
-                  <span className="absolute -top-2 -left-2 h-6 w-6 rounded-full bg-violet-600 text-white text-xs font-extrabold grid place-items-center">{i + 1}</span>
+                  <span className="absolute -top-2 -left-2 h-6 w-6 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold grid place-items-center">{i + 1}</span>
                 </span>
                 <div className="space-y-2">
                   <p className="font-extrabold text-lg">{title}</p>
@@ -209,7 +209,7 @@ const Parents = () => {
             ...(workshopEvent?.awardsNote ? [{ icon: Trophy, label: 'Prizes', value: workshopEvent.awardsNote }] : []),
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex gap-3">
-              <span className="h-10 w-10 shrink-0 rounded-2xl bg-sky-100 text-sky-700 grid place-items-center"><Icon className="h-5 w-5" /></span>
+              <span className="h-10 w-10 shrink-0 rounded-2xl bg-amber-100 text-amber-700 grid place-items-center"><Icon className="h-5 w-5" /></span>
               <div><p className="text-muted-foreground text-sm">{label}</p><p className="font-semibold">{value}</p></div>
             </div>
           ))}
@@ -219,7 +219,7 @@ const Parents = () => {
           <p className="text-muted-foreground">Share this page with other parents:</p>
           <div className="inline-flex items-center gap-2 rounded-full bg-white shadow px-4 py-2 font-mono text-sm">
             {PAGE_URL}
-            <button type="button" onClick={share} className="text-violet-700 hover:text-violet-900" aria-label="Copy or share the link">
+            <button type="button" onClick={share} className="text-emerald-700 hover:text-emerald-900" aria-label="Copy or share the link">
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </button>
           </div>
