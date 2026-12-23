@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowDown, GraduationCap, HeartHandshake, Lock } from 'lucide-react';
+import { ArrowDown, HeartHandshake, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
@@ -15,18 +15,27 @@ import WelcomeAfterLogin from '@/components/students/WelcomeAfterLogin';
 import { WORKSHOP } from '@/content/course-january-2027';
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, type Session } from '@/lib/students/auth';
-import { findMyStudent, isAdmin, recordLogin, type Student } from '@/lib/students/api';
+import { findMyStudent, getStaff, recordLogin, type Staff, type Student } from '@/lib/students/api';
 
 const USERNAME_KEY = 'orc-student-username';
 
 type View =
   | { kind: 'loading' }
   | { kind: 'signedOut' }
-  | { kind: 'admin'; session: Session }
+  | { kind: 'admin'; session: Session; staff: Staff; changingPassword: boolean }
   | { kind: 'student'; session: Session; student: Student; changingPassword: boolean; welcome: boolean }
   | { kind: 'noAccess'; session: Session };
 
 // The same four steps the workshop presentation shows (oromorc.org/present1).
+const ORC_LOGO = '/lovable-uploads/b99f89fa-f302-4d77-8775-fb2f5e6a9ec1.png';
+
+/** The centre's own logo in a cream circle, for the night-sky bands. */
+const OrcBadge = ({ size = 'md' }: { size?: 'md' | 'lg' }) => (
+  <span className={`inline-flex items-center justify-center rounded-full bg-[#fffdf6] shadow-lg ring-4 ring-[#f2c46d]/60 ${size === 'lg' ? 'w-24 h-24' : 'w-16 h-16'}`}>
+    <img src={ORC_LOGO} alt="Oromo Resource Centre" className={size === 'lg' ? 'w-[4.5rem] h-[4.5rem] object-contain' : 'w-12 h-12 object-contain'} />
+  </span>
+);
+
 const STEPS = [
   { colour: '#0f9d76', title: 'Sign in', text: 'With the username and first password from the centre' },
   { colour: '#3b82f6', title: 'Choose a new password', text: 'On the first sign-in, so only you know it' },
@@ -45,9 +54,10 @@ const Students = () => {
   // fresh: the student has just typed their username and password (not a reload of a saved sign-in).
   const resolve = async (session: Session, username: string | null, fresh = false) => {
     try {
-      if (await isAdmin(session)) {
-        if (goToCourse) return navigate('/course');
-        return setView({ kind: 'admin', session });
+      const staff = await getStaff(session);
+      if (staff) {
+        if (goToCourse && !staff.mustChangePassword) return navigate('/course');
+        return setView({ kind: 'admin', session, staff, changingPassword: Boolean(staff.mustChangePassword) });
       }
       const name = username ?? localStorage.getItem(USERNAME_KEY);
       const student = name ? await findMyStudent(session, name) : null;
@@ -94,7 +104,10 @@ const Students = () => {
         <QuestNight className="py-14 md:py-20">
           <div className="container mx-auto px-4 max-w-6xl grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="quest-bis text-3xl mb-4">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              <div className="flex items-center gap-4 mb-5">
+                <OrcBadge size="lg" />
+                <p className="quest-bis text-3xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+              </div>
               <p className="quest-tag mb-4">January Workshop &middot; {WORKSHOP.dates}</p>
               <h1 className="text-5xl md:text-7xl font-bold leading-none mb-4">Student Portal</h1>
               <p className="text-lg md:text-2xl text-[#cfdcf5] max-w-xl">
@@ -125,8 +138,13 @@ const Students = () => {
       {!welcoming && !(configured && view.kind === 'signedOut') && (
         <QuestNight className="py-10" moon={false}>
           <div className="text-center px-4">
-            <GraduationCap className="h-10 w-10 mx-auto mb-2 text-[#f2c46d]" />
-            <h1 className="text-3xl md:text-4xl font-bold">Student Portal</h1>
+            <div className="flex items-center justify-center gap-4">
+              <OrcBadge />
+              <div className="text-left">
+                <p className="quest-kick text-sm">Oromo Resource Centre</p>
+                <h1 className="text-3xl md:text-4xl font-bold leading-tight">Student Portal</h1>
+              </div>
+            </div>
           </div>
         </QuestNight>
       )}
@@ -156,7 +174,25 @@ const Students = () => {
           </div>
         )}
 
-        {view.kind === 'admin' && <AdminDashboard session={view.session} onSignOut={signOut} onOpenCourse={() => navigate('/course')} />}
+        {view.kind === 'admin' && (view.changingPassword ? (
+          <ChangePassword
+            session={view.session}
+            username=""
+            staff
+            firstTime={Boolean(view.staff.mustChangePassword)}
+            onDone={(s) => setView({ kind: 'admin', session: s, staff: { ...view.staff, mustChangePassword: false }, changingPassword: false })}
+            onCancel={view.staff.mustChangePassword ? undefined : () => setView({ ...view, changingPassword: false })}
+          />
+        ) : (
+          <AdminDashboard
+            session={view.session}
+            role={view.staff.role}
+            name={view.staff.name}
+            onSignOut={signOut}
+            onOpenCourse={() => navigate('/course')}
+            onChangePassword={() => setView({ ...view, changingPassword: true })}
+          />
+        ))}
 
         {view.kind === 'student' && (view.changingPassword ? (
           <ChangePassword

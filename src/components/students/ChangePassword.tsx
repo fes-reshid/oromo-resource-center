@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { changeOwnPassword, type Session } from '@/lib/students/auth';
-import { markPasswordChanged } from '@/lib/students/api';
+import { markPasswordChanged, markStaffPasswordChanged } from '@/lib/students/api';
 
 interface Props {
   session: Session;
@@ -13,9 +13,11 @@ interface Props {
   firstTime: boolean;
   onDone: (s: Session) => void;
   onCancel?: () => void;
+  /** A teacher or admin, not a student. */
+  staff?: boolean;
 }
 
-const ChangePassword = ({ session, username, firstTime, onDone, onCancel }: Props) => {
+const ChangePassword = ({ session, username, firstTime, onDone, onCancel, staff = false }: Props) => {
   const [pw, setPw] = useState('');
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,7 +31,11 @@ const ChangePassword = ({ session, username, firstTime, onDone, onCancel }: Prop
     setError('');
     try {
       const s = await changeOwnPassword(session, pw);
-      await markPasswordChanged(s, username);
+      if (staff) {
+        if (firstTime) await markStaffPasswordChanged(s);
+      } else {
+        await markPasswordChanged(s, username);
+      }
       onDone(s);
     } catch (err) {
       setError((err as Error).message);

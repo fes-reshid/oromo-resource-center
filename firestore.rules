@@ -8,13 +8,20 @@ rules_version = '2';
 //    sign-in belongs to a username (logins/{username}, one at a time, no list).
 //  - A student: read only their own record and their own progress, and mark
 //    their own password as changed. Nothing else.
-//  - An admin (a document admins/{their uid} exists): everything.
+//  - A teacher or admin (a document admins/{their uid} exists): everything with
+//    students, registrations and logins.
+//  - Only the lead admin (admins/{uid} with role "admin") can add or remove
+//    teachers. A teacher can only mark their own first password as changed.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isLead() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
     }
     function ownsStudent(username) {
       return signedIn()
@@ -26,8 +33,17 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow list, write: if false; // add admins by hand in the console
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      // The lead admin adds and removes teachers; lead admins are added by hand in the console.
+      allow create: if isLead()
+        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'mustChangePassword', 'addedAt'])
+        && request.resource.data.role == 'teacher';
+      allow delete: if isLead() && resource.data.role == 'teacher';
+      // A teacher marks their own first password as changed, nothing else.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword'])
+        && request.resource.data.mustChangePassword == false;
     }
 
     match /logins/{username} {

@@ -89,11 +89,57 @@ export async function lookupLogin(username: string): Promise<Login | null> {
 // ---------- Signed-in user ----------
 
 export async function isAdmin(s: Session): Promise<boolean> {
+  return Boolean(await getStaff(s));
+}
+
+// ---------- Teachers and admins (admins/{uid}) ----------
+
+export interface Staff {
+  role: string; // 'admin' (lead: can add teachers) or 'teacher'
+  name?: string;
+  email?: string;
+  mustChangePassword?: boolean;
+  addedAt?: string;
+}
+
+/** The signed-in person's admins/{uid} record, or null if they are not staff. */
+export async function getStaff(s: Session): Promise<Staff | null> {
   try {
-    return Boolean(await getDoc(`admins/${s.uid}`, await token(s)));
+    const d = await getDoc<Staff>(`admins/${s.uid}`, await token(s));
+    return d?.data ?? null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function listStaff(s: Session) {
+  const list = await listDocs<Staff>('admins', await token(s));
+  return list.sort((a, b) => (a.data.role === 'admin' ? -1 : 1) - (b.data.role === 'admin' ? -1 : 1) || (a.data.name ?? '').localeCompare(b.data.name ?? ''));
+}
+
+export interface NewTeacher {
+  name: string;
+  email: string;
+  password: string;
+}
+
+/** Makes a sign-in for a teacher (their own email) and gives it teacher rights. Lead admin only. */
+export async function addTeacher(s: Session, name: string, email: string): Promise<NewTeacher> {
+  const t = await token(s);
+  const clean = email.trim().toLowerCase();
+  const password = makeFirstPassword();
+  const uid = await createLogin(clean, password);
+  await createDoc('admins', { role: 'teacher', name: name.trim(), email: clean, mustChangePassword: true, addedAt: now() }, t, uid);
+  return { name: name.trim(), email: clean, password };
+}
+
+/** Takes a teacher's rights away. Their sign-in stays but opens nothing. */
+export async function removeTeacher(s: Session, uid: string) {
+  await deleteDoc(`admins/${uid}`, await token(s));
+}
+
+export async function markStaffPasswordChanged(s: Session) {
+  await updateDoc(`admins/${s.uid}`, { mustChangePassword: false }, await token(s));
 }
 
 export async function findMyStudent(s: Session, username: string): Promise<Student | null> {
