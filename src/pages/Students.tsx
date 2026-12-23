@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowDown, HeartHandshake, Lock } from 'lucide-react';
+import { HeartHandshake, Lock, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import LoginCard from '@/components/students/LoginCard';
-import RegisterForm from '@/components/students/RegisterForm';
 import ChangePassword from '@/components/students/ChangePassword';
 import StudentDashboard from '@/components/students/StudentDashboard';
 import AdminDashboard from '@/components/students/AdminDashboard';
 import QuestNight from '@/components/students/QuestNight';
+import { OrcBadge } from '@/components/students/OrcBadge';
 import WelcomeAfterLogin from '@/components/students/WelcomeAfterLogin';
-import { WORKSHOP } from '@/content/course-january-2027';
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, type Session } from '@/lib/students/auth';
 import { findMyStudent, getStaff, recordLogin, type Staff, type Student } from '@/lib/students/api';
@@ -26,22 +25,6 @@ type View =
   | { kind: 'student'; session: Session; student: Student; changingPassword: boolean; welcome: boolean }
   | { kind: 'noAccess'; session: Session };
 
-// The same four steps the workshop presentation shows (oromorc.org/present1).
-const ORC_LOGO = '/lovable-uploads/b99f89fa-f302-4d77-8775-fb2f5e6a9ec1.png';
-
-/** The centre's own logo in a cream circle, for the night-sky bands. */
-const OrcBadge = ({ size = 'md' }: { size?: 'md' | 'lg' }) => (
-  <span className={`inline-flex items-center justify-center rounded-full bg-[#fffdf6] shadow-lg ring-4 ring-[#f2c46d]/60 ${size === 'lg' ? 'w-24 h-24' : 'w-16 h-16'}`}>
-    <img src={ORC_LOGO} alt="Oromo Resource Centre" className={size === 'lg' ? 'w-[4.5rem] h-[4.5rem] object-contain' : 'w-12 h-12 object-contain'} />
-  </span>
-);
-
-const STEPS = [
-  { colour: '#0f9d76', title: 'Sign in', text: 'With the username and first password from the centre' },
-  { colour: '#3b82f6', title: 'Choose a new password', text: 'On the first sign-in, so only you know it' },
-  { colour: '#f08a24', title: 'Open the workshop course', text: 'One button from your student page' },
-  { colour: '#7c5cff', title: 'Start the quest', text: 'Lessons, quizzes and games, all in one place' },
-];
 
 const Students = () => {
   const [view, setView] = useState<View>({ kind: 'loading' });
@@ -101,36 +84,18 @@ const Students = () => {
       )}
 
       {configured && view.kind === 'signedOut' && (
-        <QuestNight className="py-14 md:py-20">
-          <div className="container mx-auto px-4 max-w-6xl grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="flex items-center gap-4 mb-5">
-                <OrcBadge size="lg" />
-                <p className="quest-bis text-3xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-              </div>
-              <p className="quest-tag mb-4">January Workshop &middot; {WORKSHOP.dates}</p>
-              <h1 className="text-5xl md:text-7xl font-bold leading-none mb-4">Student Portal</h1>
-              <p className="text-lg md:text-2xl text-[#cfdcf5] max-w-xl">
-                Every child gets their own private login for the January Workshop Quest.
-              </p>
-              <ol className="mt-8 space-y-4">
-                {STEPS.map((step, n) => (
-                  <li key={step.title} className="flex items-center gap-4">
-                    <span className="quest-num" style={{ background: step.colour }}>{n + 1}</span>
-                    <span>
-                      <span className="fd block text-xl font-semibold">{step.title}</span>
-                      <span className="text-[#cfdcf5]">{step.text}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              <a href="#register" className="inline-flex items-center gap-2 mt-8 quest-kick hover:underline">
-                New student? Register here <ArrowDown className="h-4 w-4" />
-              </a>
-            </div>
-            <div className="max-w-lg w-full mx-auto lg:mx-0 lg:justify-self-end">
+        <QuestNight className="py-12 md:py-16 min-h-[36rem]">
+          <div className="container mx-auto px-4 max-w-4xl flex flex-col items-center text-center">
+            <OrcBadge size="lg" />
+            <p className="quest-bis text-2xl md:text-3xl mt-5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+            <h1 className="text-5xl md:text-6xl font-bold leading-none mt-3 mb-8">Student Portal</h1>
+
+            <div className="w-full max-w-md text-left">
               <LoginCard onSignedIn={(s, u) => { setView({ kind: 'loading' }); resolve(s, u, true); }} />
             </div>
+            <Link to="/students/register" className="quest-btn gold mt-8">
+              <UserPlus className="h-5 w-5" /> Register a new student
+            </Link>
           </div>
         </QuestNight>
       )}
@@ -164,15 +129,6 @@ const Students = () => {
 
         {configured && view.kind === 'loading' && <p className="text-center text-muted-foreground py-20">Loading…</p>}
 
-        {configured && view.kind === 'signedOut' && (
-          <div id="register" className="max-w-4xl mx-auto scroll-mt-24">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'Fredoka, Nunito, sans-serif' }}>Register a new student</h2>
-              <p className="text-muted-foreground mt-2">Families send one short form for each child. The centre then makes the child&rsquo;s login.</p>
-            </div>
-            <RegisterForm />
-          </div>
-        )}
 
         {view.kind === 'admin' && (view.changingPassword ? (
           <ChangePassword

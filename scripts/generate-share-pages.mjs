@@ -65,6 +65,7 @@ const ROUTES = [
   '/azan',
   '/terms',
   '/students',
+  '/students/register',
   '/course',
   '/parents',
 ];
@@ -107,13 +108,17 @@ try {
 // One level deeper than dist/index.html, so relative asset paths need an
 // extra "../" — covers both `./assets/...` and the bare `favicon.ico` /
 // `icons/...` references.
-const deepened = indexHtml
-  .replace(/((?:src|href)=")\.\//g, '$1../')
-  .replace(/(href=")favicon\.ico"/g, '$1../favicon.ico"')
-  .replace(/(href=")icons\//g, '$1../icons/');
+// A route two folders deep (like /students/register) needs "../../", and so on.
+const deepen = (levels) => {
+  const up = '../'.repeat(levels);
+  return indexHtml
+    .replace(/((?:src|href)=")\.\//g, `$1${up}`)
+    .replace(/(href=")favicon\.ico"/g, `$1${up}favicon.ico"`)
+    .replace(/(href=")icons\//g, `$1${up}icons/`);
+};
 
 for (const route of ROUTES) {
-  let html = deepened;
+  let html = deepen(route.split('/').filter(Boolean).length);
   const override = OVERRIDES[route];
   if (override) {
     if (override.title) {

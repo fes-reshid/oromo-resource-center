@@ -46,10 +46,7 @@ const LoginCard = ({ onSignedIn }: Props) => {
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ background: '#e3f7ee', color: '#0b7a5c' }}>
           <KeyRound className="h-7 w-7" />
         </div>
-        <div>
-          <h2 className="text-3xl font-bold leading-tight">Student sign in</h2>
-          <p className="text-[var(--q-soft)]">Your lessons, quizzes and games are waiting.</p>
-        </div>
+        <h2 className="text-3xl font-bold leading-tight">Sign in</h2>
       </div>
 
       <form onSubmit={submit} className="space-y-5">
@@ -94,12 +91,6 @@ const LoginCard = ({ onSignedIn }: Props) => {
           <LogIn className="h-5 w-5" />
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <div className="quest-help p-4 text-sm leading-relaxed">
-          <p className="fd font-semibold text-base mb-1">What is my username?</p>
-          The first five letters of your last name, then the first letter of your first name.
-          For example, <b>Ayaan Abdullahi</b> signs in as <span className="font-mono font-bold">abdula</span>.
-          The centre gives you your first password.
-        </div>
       </form>
     </div>
   );

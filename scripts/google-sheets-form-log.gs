@@ -15,6 +15,9 @@
  * 5. Share the Sheet (not the script) with anyone who should view it AND be
  *    emailed on every new submission.
  *
+ * It also emails the parent a short "we received your registration" note
+ * for the registration forms (see confirmToParent at the end).
+ *
  * Re-running "Deploy -> New deployment" after editing this file produces a
  * NEW url and breaks the old one — use "Manage deployments -> Edit -> New
  * version" instead if this script is ever updated later.
@@ -71,6 +74,7 @@ function doPost(e) {
     sheet.appendRow(row);
 
     notifySheetAccessList(ss, formType, fields);
+    confirmToParent(formType, fields);
 
     return ContentService
       .createTextOutput(JSON.stringify({ success: true }))
@@ -114,5 +118,47 @@ function notifySheetAccessList(ss, formType, fields) {
     });
   } catch (err) {
     // Never let a notification failure stop the submission from being logged.
+  }
+}
+
+// Forms whose parent gets an automatic "we received it" email.
+var CONFIRM_FORMS = ['Islamic Workshop Registration', 'Student Portal Registration', 'Enrollment'];
+// At most this many confirmations to one address per day, so the public
+// web app can't be used to flood someone's inbox.
+var MAX_PER_ADDRESS_PER_DAY = 6;
+
+function confirmToParent(formType, fields) {
+  try {
+    if (CONFIRM_FORMS.indexOf(formType) === -1) return;
+    var to = String(fields['Parent Email'] || '').trim();
+    if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) return;
+
+    var cache = CacheService.getScriptCache();
+    var key = 'sent:' + to.toLowerCase();
+    var count = Number(cache.get(key) || 0);
+    if (count >= MAX_PER_ADDRESS_PER_DAY) return;
+    cache.put(key, String(count + 1), 21600); // 6 hours (the cache's limit)
+
+    var clean = function (v) { return String(v || '').replace(/[\r\n<>]/g, ' ').trim().slice(0, 80); };
+    var child = clean([fields['Child First Name'], fields['Child Last Name']].join(' ')) || 'your child';
+    var parent = clean(fields['Parent/Guardian Name']);
+    var program = clean(fields['Program'] || fields['Programme']) ||
+      (formType === 'Enrollment' ? 'Saturday School' : 'Special One-Month Islamic Workshop');
+    var when = /saturday/i.test(program) ? 'before classes start' : 'before the workshop starts';
+
+    MailApp.sendEmail({
+      to: to,
+      name: 'Oromo Resource Centre',
+      subject: 'Registration received: ' + child,
+      body:
+        'Assalamu alaikum' + (parent ? ' ' + parent : '') + ',\n\n' +
+        'Thank you for registering ' + child + ' for the ' + program + '. We have received your form.\n\n' +
+        'The centre will send ' + child + "'s username and first password " + when + '. ' +
+        'Students sign in at oromorc.org/students.\n\n' +
+        'If any details are wrong, please reply to this email.\n\n' +
+        'Oromo Resource Centre',
+    });
+  } catch (err) {
+    // A failed confirmation never stops the submission from being logged.
   }
 }
