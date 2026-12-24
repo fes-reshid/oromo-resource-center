@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { submitToWeb3Forms } from '@/lib/web3forms';
 import { logSubmissionToSheet } from '@/lib/sheetsLog';
+import { submitRegistration } from '@/lib/students/api';
 import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -69,6 +70,22 @@ const SchoolEnrollment = () => {
         ? `New Islamic Workshop registration for ${childName}`
         : `New Saturday School enrollment for ${childName}`;
       await submitToWeb3Forms(subject, fields);
+      // Also put the child straight into the student portal's Registrations,
+      // waiting for a login. Best effort: the email above is the record.
+      const val = (k: string) => String(formData.get(k) ?? '').trim();
+      await submitRegistration({
+        firstName: childFirstName.trim(),
+        lastName: childLastName.trim(),
+        dob: val('childDob'),
+        program: isWorkshop ? 'Special One-Month Islamic Workshop' : 'Saturday School',
+        parentName: val('parentName'),
+        parentPhone: val('parentPhone'),
+        parentEmail: val('parentEmail'),
+        emergencyName: val('emergencyName'),
+        emergencyPhone: val('emergencyPhone'),
+        medical: val('medical').slice(0, 1000),
+        notes: val('notes').slice(0, 1000),
+      }).catch(() => undefined);
       await logSubmissionToSheet(isWorkshop ? 'Islamic Workshop Registration' : 'Enrollment', fields);
 
       toast({
