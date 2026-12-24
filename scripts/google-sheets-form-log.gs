@@ -15,6 +15,8 @@
  * 5. Share the Sheet (not the script) with anyone who should view it AND be
  *    emailed on every new submission.
  *
+ * Registrations (workshop, Saturday School, student portal) are added as a
+ * new row in the "Registrations" tab the moment someone sends the form.
  * It also emails the parent a short "we received your registration" note
  * for the registration forms (see confirmToParent at the end).
  *
@@ -42,6 +44,18 @@ function doPost(e) {
     var fields = data.fields || {};
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Registrations go straight into the main "Registrations" tab, in its own
+    // columns, so the list is always up to date.
+    if (CONFIRM_FORMS.indexOf(formType) !== -1 && ss.getSheetByName(REGISTRATIONS_TAB)) {
+      addRegistrationRow(ss.getSheetByName(REGISTRATIONS_TAB), formType, fields);
+      notifySheetAccessList(ss, formType, fields);
+      confirmToParent(formType, fields);
+      return ContentService
+        .createTextOutput(JSON.stringify({ success: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     var sheet = ss.getSheetByName(formType);
     if (!sheet) {
       sheet = ss.insertSheet(formType);
@@ -161,4 +175,54 @@ function confirmToParent(formType, fields) {
   } catch (err) {
     // A failed confirmation never stops the submission from being logged.
   }
+}
+
+// The tab that lists every registration, one row per child.
+var REGISTRATIONS_TAB = 'Registrations';
+
+function addRegistrationRow(sheet, formType, f) {
+  var tz = 'Australia/Melbourne';
+  var text = function (v) { return String(v == null ? '' : v).trim(); };
+  // A leading ' keeps a phone number's first 0.
+  var phone = function (v) { var t = text(v); return /^\+?\d[\d ]*$/.test(t) ? "'" + t : t; };
+  var first = text(f['Child First Name']);
+  var last = text(f['Child Last Name']);
+  var parent = text(f['Parent/Guardian Name']);
+  var program = text(f['Program'] || f['Programme']);
+  var programme = /saturday/i.test(program) || formType === 'Enrollment' ? 'Saturday School' : 'Islamic Workshop';
+
+  var dobText = text(f['Child Date of Birth']);
+  var dob = '', age = '';
+  var m = dobText.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) {
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    dob = Utilities.formatDate(d, tz, 'd MMM yyyy');
+    var now = new Date();
+    age = now.getFullYear() - d.getFullYear();
+    if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) age--;
+  } else if (dobText && dobText !== 'N/A') {
+    dob = dobText;
+  }
+
+  // The same child (first and last name) with the same parent phone already listed?
+  var dup = '';
+  var lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    var digits = function (v) { return String(v).replace(/\D/g, '').replace(/^0/, ''); };
+    var key = (first + ' ' + last + ' ' + digits(f['Parent Phone'])).toLowerCase();
+    sheet.getRange(2, 1, lastRow - 1, 10).getValues().forEach(function (r) {
+      if ((String(r[2]) + ' ' + String(r[3]) + ' ' + digits(r[9])).toLowerCase() === key) dup = 'Repeat of an earlier entry';
+    });
+  }
+
+  var family = parent.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  var submitted = Utilities.formatDate(new Date(), tz, 'd MMM yyyy, h:mm a').replace('AM', 'am').replace('PM', 'pm');
+
+  sheet.appendRow([
+    submitted, programme, first, last, (first + ' ' + last).trim(), dob, age === '' ? '' : String(age),
+    parent, text(f['Parent Email']), phone(f['Parent Phone']),
+    text(f['Emergency Contact Name']), phone(f['Emergency Contact Phone']),
+    text(f['Medical/Allergy Information']), text(f['Terms & Conditions Agreed']), text(f['Additional Notes']),
+    family, dup, '',
+  ]);
 }
