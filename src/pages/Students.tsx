@@ -12,7 +12,7 @@ import AdminDashboard from '@/components/students/AdminDashboard';
 import QuestNight from '@/components/students/QuestNight';
 import { OrcBadge } from '@/components/students/OrcBadge';
 import WelcomeAfterLogin from '@/components/students/WelcomeAfterLogin';
-import { isPortalConfigured } from '@/lib/students/config';
+import { COURSE_OPEN_FOR_STUDENTS, isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, type Session } from '@/lib/students/auth';
 import { findMyStudent, getStaff, recordLogin, type Staff, type Student } from '@/lib/students/api';
 
@@ -47,7 +47,7 @@ const Students = () => {
       if (!student) return setView({ kind: 'noAccess', session });
       localStorage.setItem(USERNAME_KEY, student.username);
       if (!student.mustChangePassword) recordLogin(session, student.username);
-      if (goToCourse && !student.mustChangePassword) return navigate('/course');
+      if (goToCourse && COURSE_OPEN_FOR_STUDENTS && !student.mustChangePassword) return navigate('/course');
       setView({ kind: 'student', session, student, changingPassword: student.mustChangePassword, welcome: fresh && !student.mustChangePassword });
     } catch {
       signOut();
@@ -155,7 +155,7 @@ const Students = () => {
             session={view.session}
             username={view.student.username}
             firstTime={view.student.mustChangePassword}
-            onDone={(s) => goToCourse
+            onDone={(s) => goToCourse && COURSE_OPEN_FOR_STUDENTS
               ? navigate('/course')
               : setView({
                   kind: 'student',

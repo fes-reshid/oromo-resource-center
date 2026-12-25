@@ -18,3 +18,6 @@ export const STUDENT_EMAIL_DOMAIN = 'students.oromorc.org';
 
 export const isPortalConfigured = () =>
   Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+// Students see "Go to course: coming soon" until this is true. Admins can always open the course.
+export const COURSE_OPEN_FOR_STUDENTS = false;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { COURSE_OPEN_FOR_STUDENTS } from '@/lib/students/config';
 import { ArrowRight, BookOpen, CalendarDays, MapPin, Sparkles } from 'lucide-react';
 import { WORKSHOP } from '@/content/course-january-2027';
 import QuestNight from './QuestNight';
@@ -98,8 +99,14 @@ const WelcomeAfterLogin = ({ firstName, onContinue, onOpenCourse }: Props) => {
           <button type="button" className="quest-btn gold" onClick={onContinue}>
             Go to my student page <ArrowRight className="h-5 w-5" />
           </button>
-          <button type="button" className="quest-btn ghost" onClick={onOpenCourse}>
-            <BookOpen className="h-5 w-5" /> {started ? 'Open the course' : 'Take a look at the course'}
+          <button
+            type="button"
+            className="quest-btn ghost"
+            onClick={COURSE_OPEN_FOR_STUDENTS ? onOpenCourse : undefined}
+            disabled={!COURSE_OPEN_FOR_STUDENTS}
+            style={COURSE_OPEN_FOR_STUDENTS ? undefined : { opacity: 0.75, cursor: 'not-allowed' }}
+          >
+            <BookOpen className="h-5 w-5" /> {COURSE_OPEN_FOR_STUDENTS ? 'Go to course' : 'Go to course: coming soon'}
           </button>
         </div>
       </div>
