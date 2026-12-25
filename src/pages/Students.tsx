@@ -9,8 +9,7 @@ import LoginCard from '@/components/students/LoginCard';
 import ChangePassword from '@/components/students/ChangePassword';
 import StudentDashboard from '@/components/students/StudentDashboard';
 import AdminDashboard from '@/components/students/AdminDashboard';
-import QuestNight from '@/components/students/QuestNight';
-import { OrcBadge } from '@/components/students/OrcBadge';
+import PortalHero from '@/components/students/PortalHero';
 import WelcomeAfterLogin from '@/components/students/WelcomeAfterLogin';
 import { COURSE_OPEN_FOR_STUDENTS, isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, type Session } from '@/lib/students/auth';
@@ -84,34 +83,24 @@ const Students = () => {
       )}
 
       {configured && view.kind === 'signedOut' && (
-        <QuestNight className="py-12 md:py-16 min-h-[36rem]">
-          <div className="container mx-auto px-4 max-w-4xl flex flex-col items-center text-center">
-            <OrcBadge size="lg" />
-            <p className="quest-bis text-2xl md:text-3xl mt-5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-            <h1 className="text-5xl md:text-6xl font-bold leading-none mt-3 mb-8">Student Portal</h1>
-
-            <div className="w-full max-w-md text-left">
+        <>
+          <PortalHero title="Student Portal" subtitle="Sign in to see your lessons and progress at the Oromo Resource Centre." />
+          <section className="py-16 bg-muted/30">
+            <div className="container mx-auto px-4 max-w-md">
               <LoginCard onSignedIn={(s, u) => { setView({ kind: 'loading' }); resolve(s, u, true); }} />
+              <div className="text-center mt-8 space-y-3">
+                <p className="text-muted-foreground">New to the Oromo Resource Centre?</p>
+                <Button asChild size="lg" variant="secondary">
+                  <Link to="/students/register"><UserPlus className="h-5 w-5 mr-2" />Register a new student</Link>
+                </Button>
+              </div>
             </div>
-            <Link to="/students/register" className="quest-btn gold mt-8">
-              <UserPlus className="h-5 w-5" /> Register a new student
-            </Link>
-          </div>
-        </QuestNight>
+          </section>
+        </>
       )}
 
       {!welcoming && !(configured && view.kind === 'signedOut') && (
-        <QuestNight className="py-10" moon={false}>
-          <div className="text-center px-4">
-            <div className="flex items-center justify-center gap-4">
-              <OrcBadge />
-              <div className="text-left">
-                <p className="quest-kick text-sm">Oromo Resource Centre</p>
-                <h1 className="text-3xl md:text-4xl font-bold leading-tight">Student Portal</h1>
-              </div>
-            </div>
-          </div>
-        </QuestNight>
+        <PortalHero title="Student Portal" compact />
       )}
 
       {!welcoming && (

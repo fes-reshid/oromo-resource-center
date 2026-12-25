@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Eye, EyeOff, KeyRound, LogIn } from 'lucide-react';
 import { signInWithEmail, usernameToEmail, type Session } from '@/lib/students/auth';
 import { lookupLogin } from '@/lib/students/api';
-import './quest.css';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface Props {
   onSignedIn: (session: Session, username: string | null) => void;
@@ -41,58 +44,60 @@ const LoginCard = ({ onSignedIn }: Props) => {
   };
 
   return (
-    <div className={`quest quest-card p-7 md:p-9 ${shake ? 'quest-shake' : ''}`} onAnimationEnd={() => setShake(false)}>
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ background: '#e3f7ee', color: '#0b7a5c' }}>
-          <KeyRound className="h-7 w-7" />
+    <Card className={`border-0 shadow-lg ${shake ? 'animate-shake' : ''}`} onAnimationEnd={() => setShake(false)}>
+      <CardHeader className="pb-4">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
+          <KeyRound className="h-6 w-6 text-primary" />
         </div>
-        <h2 className="text-3xl font-bold leading-tight">Sign in</h2>
-      </div>
-
-      <form onSubmit={submit} className="space-y-5">
-        <div className="space-y-2">
-          <label htmlFor="portal-username" className="fd font-semibold text-lg block">Username</label>
-          <input
-            id="portal-username"
-            className="quest-field w-full px-4"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder="e.g. abdula"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </div>
-        <div className="space-y-2">
-          <label htmlFor="portal-password" className="fd font-semibold text-lg block">Password</label>
-          <div className="relative">
-            <input
-              id="portal-password"
-              className="quest-field w-full px-4 pr-12"
-              type={show ? 'text' : 'password'}
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+        <CardTitle className="text-2xl">Sign in</CardTitle>
+        <CardDescription>Students sign in with their username. Staff use their email address.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={submit} className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="portal-username">Username</Label>
+            <Input
+              id="portal-username"
+              className="h-12 text-base"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="e.g. abdula"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               required
             />
-            <button
-              type="button"
-              onClick={() => setShow((v) => !v)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--q-soft)] hover:text-[var(--q-ink)]"
-              aria-label={show ? 'Hide password' : 'Show password'}
-            >
-              {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-            </button>
           </div>
-        </div>
-        {error && <p className="text-sm font-semibold text-[#c53030]" role="alert">{error}</p>}
-        <button type="submit" className="quest-btn w-full" disabled={busy}>
-          <LogIn className="h-5 w-5" />
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
-    </div>
+          <div className="space-y-2">
+            <Label htmlFor="portal-password">Password</Label>
+            <div className="relative">
+              <Input
+                id="portal-password"
+                className="h-12 text-base pr-12"
+                type={show ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShow((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label={show ? 'Hide password' : 'Show password'}
+              >
+                {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+          </div>
+          {error && <p className="text-sm font-semibold text-destructive" role="alert">{error}</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            <LogIn className="h-5 w-5 mr-2" />
+            {busy ? 'Signing in…' : 'Sign in'}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 };
 
