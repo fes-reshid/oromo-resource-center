@@ -20,6 +20,7 @@ import { parsePastedRows, personKey } from '@/lib/students/importRows';
 import { baseUsername, nextFreeUsername } from '@/lib/students/username';
 import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
+import FamilyEmailPanel from './FamilyEmailPanel';
 import StudentSheet from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
 import './quest.css';
@@ -301,6 +302,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         </TabsContent>
 
         <TabsContent value="students">
+          <FamilyEmailPanel session={session} students={students} onChanged={load} />
           <Card className="border-0 shadow-md rounded-3xl">
             <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="relative md:w-80">

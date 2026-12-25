@@ -1,6 +1,7 @@
 // What the student portal stores, and the actions the pages use.
 import { createDoc, deleteDoc, getDoc, listDocs, updateDoc, type Doc } from './firestore';
 import { createLogin, usernameToEmail, validSession, type Session } from './auth';
+import { STUDENT_EMAIL_DOMAIN } from './config';
 import { baseUsername, makeFirstPassword, nextFreeUsername } from './username';
 
 export const SUBJECTS = [
@@ -53,6 +54,7 @@ export interface Student {
   mustChangePassword: boolean;
   createdAt: string;
   lastLoginAt: string;
+  firstPasswordMadeAt?: string;
 }
 
 export interface ProgressEntry {
@@ -275,3 +277,32 @@ export async function addProgress(s: Session, username: string, e: Omit<Progress
 export async function removeProgress(s: Session, username: string, id: string) {
   await deleteDoc(`students/${username}/progress/${id}`, await token(s));
 }
+
+// ---------- Fresh first password (for emailing a family) ----------
+
+export interface FreshLogin {
+  username: string;
+  firstName: string;
+  password: string;
+}
+
+/**
+ * Gives a student a new first password. Firebase won't let an admin change
+ * another person's password from the browser, so this makes a new sign-in
+ * account under a fresh hidden email and points the username at it. The old
+ * first password stops working. Only for students who haven't signed in yet.
+ */
+export async function makeFreshFirstPassword(s: Session, student: Doc<Student>): Promise<FreshLogin> {
+  const t = await token(s);
+  const st = student.data;
+  if (st.lastLoginAt || st.mustChangePassword === false) {
+    throw new Error(`${st.firstName} has already signed in, so their password wasn't changed.`);
+  }
+  const password = makeFirstPassword();
+  const authEmail = `${st.username}.${Date.now().toString(36)}@${STUDENT_EMAIL_DOMAIN}`;
+  const uid = await createLogin(authEmail, password);
+  await updateDoc(`logins/${st.username}`, { authEmail }, t);
+  await updateDoc(`students/${student.id}`, { uid, mustChangePassword: true, firstPasswordMadeAt: now() }, t);
+  return { username: st.username, firstName: st.firstName, password };
+}
+
