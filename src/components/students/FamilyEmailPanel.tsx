@@ -72,17 +72,20 @@ export function groupFamilies(students: Doc<Student>[]): Family[] {
 const joinNames = (names: string[]) =>
   names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
-export function emailFor(parent: string, logins: FreshLogin[]) {
+export function emailFor(parent: string, logins: FreshLogin[], program = '') {
   const names = logins.map((l) => l.firstName);
   const one = logins.length === 1;
-  const subject = `${joinNames(names)}'s login${one ? '' : 's'} for the January Islamic Workshop`;
+  const saturday = /saturday/i.test(program);
+  const course = saturday ? 'Saturday School' : 'January Islamic Workshop';
+  const subject = `${joinNames(names)}'s login${one ? '' : 's'} for the ${course}`;
   const creds = one
     ? `Username: ${logins[0].username}\nPassword: ${logins[0].password}`
     : logins.map((l) => `${l.firstName}\nUsername: ${l.username}\nPassword: ${l.password}`).join('\n\n');
   const body =
     `Hi ${parent || 'there'},\n\n` +
-    `${joinNames(names)} now ${one ? 'has a login' : 'have their logins'} for the January Islamic Workshop, ` +
-    `which starts today, Friday 25 December. Please sign in at ${SITE_LINK} today with\n\n` +
+    `${joinNames(names)} now ${one ? 'has a login' : 'have their logins'} for the ${course}` +
+    (saturday ? '' : ', which started on Friday 25 December') +
+    `. Please sign in at ${SITE_LINK} with\n\n` +
     `${creds}\n\n` +
     (one
       ? `The first time ${names[0]} signs in, ${names[0]} chooses a new password.\n\n`
@@ -92,7 +95,7 @@ export function emailFor(parent: string, logins: FreshLogin[]) {
 }
 
 const textFor = (logins: FreshLogin[]) =>
-  `Salaam, here ${logins.length === 1 ? 'is the login' : 'are the logins'} for the Islamic Workshop, which starts today. ` +
+  `Salaam, here ${logins.length === 1 ? 'is the login' : 'are the logins'} for the Oromo Resource Centre student page. ` +
   `Go to ${SITE_LINK}. ` +
   logins.map((l) => `${l.firstName}: username ${l.username}, password ${l.password}`).join('. ') +
   `. They choose a new password the first time. ORC`;
@@ -208,7 +211,7 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
         <DialogContent className="max-w-lg">
           {result && (() => {
             const { family, logins, skipped } = result;
-            const mail = emailFor(family.parent, logins);
+            const mail = emailFor(family.parent, logins, family.children[0]?.data.program);
             const hasEmail = family.emails.length > 0;
             return (
               <>
