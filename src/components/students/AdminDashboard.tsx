@@ -21,6 +21,7 @@ import { baseUsername, nextFreeUsername } from '@/lib/students/username';
 import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
 import FamilyEmailPanel from './FamilyEmailPanel';
+import ProgressPanel from './ProgressPanel';
 import StudentSheet from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
 import './quest.css';
@@ -233,6 +234,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         <TabsList className="h-auto flex-wrap rounded-full p-1.5">
           <TabsTrigger value="registrations" className="rounded-full px-4">Registrations {pending.length > 0 && <Badge className="ml-2">{pending.length}</Badge>}</TabsTrigger>
           <TabsTrigger value="students" className="rounded-full px-4">Students</TabsTrigger>
+          <TabsTrigger value="progress" className="rounded-full px-4">Progress</TabsTrigger>
           {lead && <TabsTrigger value="teachers" className="rounded-full px-4"><UsersRound className="h-4 w-4 mr-1" />Teachers</TabsTrigger>}
           <TabsTrigger value="import" className="rounded-full px-4">Import from sheet</TabsTrigger>
         </TabsList>
@@ -299,6 +301,10 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
               </Table>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="progress">
+          <ProgressPanel session={session} students={students} onOpenStudent={setOpenStudent} />
         </TabsContent>
 
         <TabsContent value="students">
