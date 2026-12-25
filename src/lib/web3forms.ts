@@ -6,7 +6,7 @@ export const WEB3FORMS_ACCESS_KEY = '7e1ccb5c-a436-48d3-bff8-060fca32b195';
 
 // Also copied on every submission, regardless of which inbox the access
 // key above was created against.
-const CC_EMAIL = 'fesbackups@gmail.com';
+const CC_EMAIL = 'orcmasjid@gmail.com';
 
 export async function submitToWeb3Forms(
   subject: string,
