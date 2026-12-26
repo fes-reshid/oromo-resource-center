@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { submitRegistration } from '@/lib/students/api';
 import { submitToWeb3Forms } from '@/lib/web3forms';
 import { logSubmissionToSheet } from '@/lib/sheetsLog';
+import { DOB_PATTERN, DOB_PLACEHOLDER, formatDob } from '@/lib/dob';
 
 export const PROGRAMS = [
   'Special One-Month Islamic Workshop',
@@ -26,6 +27,7 @@ const Field = ({ id, label, children }: { id: string; label: string; children: R
 
 const RegisterForm = () => {
   const [program, setProgram] = useState(PROGRAMS[0]);
+  const [dob, setDob] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -87,7 +89,7 @@ const RegisterForm = () => {
           <p className="text-muted-foreground max-w-md mx-auto">
             The centre will check the details and give you a username and first password to sign in.
           </p>
-          <Button variant="outline" onClick={() => setDoneFor('')}>Register another child</Button>
+          <Button variant="outline" onClick={() => { setDoneFor(''); setDob(''); }}>Register another child</Button>
         </CardContent>
       </Card>
     );
@@ -109,7 +111,19 @@ const RegisterForm = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Field id="reg-first" label="First name *"><Input id="reg-first" name="firstName" required maxLength={60} /></Field>
               <Field id="reg-last" label="Last name *"><Input id="reg-last" name="lastName" required maxLength={60} /></Field>
-              <Field id="reg-dob" label="Date of birth"><Input id="reg-dob" name="dob" type="date" /></Field>
+              <Field id="reg-dob" label="Date of birth">
+                <Input
+                  id="reg-dob"
+                  name="dob"
+                  inputMode="numeric"
+                  autoComplete="bday"
+                  placeholder={DOB_PLACEHOLDER}
+                  pattern={DOB_PATTERN}
+                  maxLength={10}
+                  value={dob}
+                  onChange={(e) => setDob(formatDob(e.target.value))}
+                />
+              </Field>
               <Field id="reg-program" label="Program *">
                 <Select value={program} onValueChange={setProgram}>
                   <SelectTrigger id="reg-program"><SelectValue /></SelectTrigger>

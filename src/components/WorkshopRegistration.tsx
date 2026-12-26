@@ -6,6 +6,7 @@ import { logSubmissionToSheet } from '@/lib/sheetsLog';
 import { submitRegistration } from '@/lib/students/api';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { DOB_PATTERN, DOB_PLACEHOLDER, formatDob } from '@/lib/dob';
 
 /*
  * Workshop registration (/enrollment?event=workshop).
@@ -144,7 +145,19 @@ const WorkshopRegistration = () => {
                   <Field id="childFirstName" label="Child’s first name *"><input id="childFirstName" name="childFirstName" required className={inputCls} /></Field>
                   <Field id="childLastName" label="Last name *"><input id="childLastName" name="childLastName" required className={inputCls} /></Field>
                 </div>
-                <Field id="childDob" label="Date of birth"><input id="childDob" name="childDob" type="date" className={inputCls} /></Field>
+                <Field id="childDob" label="Date of birth">
+                  <input
+                    id="childDob"
+                    name="childDob"
+                    inputMode="numeric"
+                    autoComplete="bday"
+                    placeholder={DOB_PLACEHOLDER}
+                    pattern={DOB_PATTERN}
+                    maxLength={10}
+                    className={inputCls}
+                    onChange={(e) => { e.target.value = formatDob(e.target.value); }}
+                  />
+                </Field>
                 <Field id="parentName" label="Parent’s name *"><input id="parentName" name="parentName" required className={inputCls} /></Field>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field id="parentPhone" label="Phone *"><input id="parentPhone" name="parentPhone" type="tel" required className={inputCls} /></Field>

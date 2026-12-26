@@ -114,6 +114,10 @@ export default {
 				'soft-bounce': {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(-6px)' }
+				},
+				'letter-drift': {
+					'0%, 100%': { transform: 'translateY(0)', opacity: '0.12' },
+					'50%': { transform: 'translateY(-14px)', opacity: '0.22' }
 				}
 			},
 			animation: {
@@ -123,7 +127,8 @@ export default {
 				shake: 'shake 0.4s ease-in-out',
 				'confetti-fall': 'confetti-fall 1.6s ease-in forwards',
 				'float-up': 'float-up 1s ease-out forwards',
-				'soft-bounce': 'soft-bounce 1.6s ease-in-out infinite'
+				'soft-bounce': 'soft-bounce 1.6s ease-in-out infinite',
+				'letter-drift': 'letter-drift 7s ease-in-out infinite'
 			}
 		}
 	},

@@ -5,13 +5,34 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, validSession } from '@/lib/students/auth';
 import { findMyStudent, isAdmin } from '@/lib/students/api';
 
 // The lessons load only after the sign-in check below has passed.
 const CourseView = lazy(() => import('@/components/course/CourseView'));
+
+// Large, slowly drifting Arabic letters behind the banner title, instead of a photo.
+const CALLIGRAPHY_LETTERS = ['ا', 'ب', 'ع', 'ل', 'م', 'ق', 'ر', 'ن'];
+const CalligraphyBackdrop = () => (
+  <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    {CALLIGRAPHY_LETTERS.map((letter, i) => (
+      <span
+        key={i}
+        className="absolute font-arabic text-amber-200 motion-safe:animate-letter-drift"
+        style={{
+          left: `${(i * 13 + 4) % 100}%`,
+          top: `${(i % 2 === 0 ? 10 : 45) + (i * 7) % 30}%`,
+          fontSize: `${2.5 + (i % 3)}rem`,
+          animationDelay: `${i * 0.6}s`,
+          animationDuration: `${6 + (i % 3)}s`,
+        }}
+      >
+        {letter}
+      </span>
+    ))}
+  </div>
+);
 
 const USERNAME_KEY = 'orc-student-username';
 
@@ -63,9 +84,8 @@ const Course = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <section className={`relative overflow-hidden ${isOpen ? 'h-44' : 'h-72'}`}>
-        <img src={schoolHero} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-emerald-950/85 to-emerald-900/50" />
+      <section className={`relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 ${isOpen ? 'h-44' : 'h-72'}`}>
+        <CalligraphyBackdrop />
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-primary-foreground max-w-3xl">
             <BookOpen className="h-10 w-10 mx-auto mb-2" />

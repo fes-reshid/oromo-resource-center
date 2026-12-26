@@ -16,6 +16,7 @@ import Footer from '@/components/Footer';
 const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import content from '@/content/enrollment.json';
 import WorkshopRegistration from '@/components/WorkshopRegistration';
+import { DOB_PATTERN, DOB_PLACEHOLDER, formatDob } from '@/lib/dob';
 
 const Enrollment = () => {
   const [params] = useSearchParams();
@@ -185,7 +186,16 @@ const SchoolEnrollment = () => {
                     </div>
                     <div className="md:col-span-2">
                       <Label htmlFor="childDob">{content.childInfo.dobLabel}</Label>
-                      <Input id="childDob" name="childDob" type="date" />
+                      <Input
+                        id="childDob"
+                        name="childDob"
+                        inputMode="numeric"
+                        autoComplete="bday"
+                        placeholder={DOB_PLACEHOLDER}
+                        pattern={DOB_PATTERN}
+                        maxLength={10}
+                        onChange={(e) => { e.target.value = formatDob(e.target.value); }}
+                      />
                     </div>
                   </div>
                 </div>
