@@ -4,7 +4,6 @@ import { ArrowLeft, CalendarDays, Check, School, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { WORKSHOP } from '@/content/course-january-2027';
 import { checkIn, listCheckins, todayKey, type Checkin } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
@@ -125,8 +124,6 @@ const Attendance = () => {
           </div>
         </div>
       </section>
-
-      <Footer />
     </div>
   );
 };

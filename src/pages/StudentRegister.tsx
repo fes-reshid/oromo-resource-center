@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import PortalHero from '@/components/students/PortalHero';
 import RegisterForm from '@/components/students/RegisterForm';
 
@@ -27,7 +26,6 @@ const StudentRegister = () => {
           </div>
         </div>
       </section>
-      <Footer />
     </div>
   );
 };

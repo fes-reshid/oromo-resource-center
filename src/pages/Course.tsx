@@ -4,7 +4,6 @@ import { BookOpen, KeyRound, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, validSession } from '@/lib/students/auth';
 import { findMyStudent, isAdmin } from '@/lib/students/api';
@@ -144,8 +143,6 @@ const Course = () => {
           </Suspense>
         )}
       </main>
-
-      <Footer />
     </div>
   );
 };
