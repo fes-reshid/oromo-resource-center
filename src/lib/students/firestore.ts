@@ -84,7 +84,7 @@ export async function getDoc<T = DocData>(path: string, idToken?: string): Promi
   return raw ? toDoc<T>(raw as RawDoc) : null;
 }
 
-export async function listDocs<T = DocData>(collectionPath: string, idToken: string): Promise<Doc<T>[]> {
+export async function listDocs<T = DocData>(collectionPath: string, idToken?: string): Promise<Doc<T>[]> {
   const out: Doc<T>[] = [];
   let pageToken = '';
   do {

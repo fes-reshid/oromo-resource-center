@@ -10,7 +10,6 @@ import ChangePassword from '@/components/students/ChangePassword';
 import StudentDashboard from '@/components/students/StudentDashboard';
 import AdminDashboard from '@/components/students/AdminDashboard';
 import PortalHero from '@/components/students/PortalHero';
-import WelcomeAfterLogin from '@/components/students/WelcomeAfterLogin';
 import { COURSE_OPEN_FOR_STUDENTS, isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, type Session } from '@/lib/students/auth';
 import { findMyStudent, getStaff, recordLogin, type Staff, type Student } from '@/lib/students/api';
@@ -21,7 +20,7 @@ type View =
   | { kind: 'loading' }
   | { kind: 'signedOut' }
   | { kind: 'admin'; session: Session; staff: Staff; changingPassword: boolean }
-  | { kind: 'student'; session: Session; student: Student; changingPassword: boolean; welcome: boolean }
+  | { kind: 'student'; session: Session; student: Student; changingPassword: boolean }
   | { kind: 'noAccess'; session: Session };
 
 
@@ -33,8 +32,7 @@ const Students = () => {
   // Set when a student was sent here from the workshop course (/course).
   const goToCourse = params.get('next') === 'course';
 
-  // fresh: the student has just typed their username and password (not a reload of a saved sign-in).
-  const resolve = async (session: Session, username: string | null, fresh = false) => {
+  const resolve = async (session: Session, username: string | null) => {
     try {
       const staff = await getStaff(session);
       if (staff) {
@@ -47,7 +45,7 @@ const Students = () => {
       localStorage.setItem(USERNAME_KEY, student.username);
       if (!student.mustChangePassword) recordLogin(session, student.username);
       if (goToCourse && COURSE_OPEN_FOR_STUDENTS && !student.mustChangePassword) return navigate('/course');
-      setView({ kind: 'student', session, student, changingPassword: student.mustChangePassword, welcome: fresh && !student.mustChangePassword });
+      setView({ kind: 'student', session, student, changingPassword: student.mustChangePassword });
     } catch {
       signOut();
     }
@@ -68,26 +66,16 @@ const Students = () => {
     setView({ kind: 'signedOut' });
   };
 
-  const welcoming = view.kind === 'student' && view.welcome && !view.changingPassword;
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
-
-      {welcoming && view.kind === 'student' && (
-        <WelcomeAfterLogin
-          firstName={view.student.firstName}
-          onContinue={() => { setView({ ...view, welcome: false }); window.scrollTo(0, 0); }}
-          onOpenCourse={() => navigate('/course')}
-        />
-      )}
 
       {configured && view.kind === 'signedOut' && (
         <>
           <PortalHero title="Student Portal" subtitle="Sign in to see your lessons and progress at the Oromo Resource Centre." />
           <section className="py-16 bg-muted/30">
             <div className="container mx-auto px-4 max-w-md">
-              <LoginCard onSignedIn={(s, u) => { setView({ kind: 'loading' }); resolve(s, u, true); }} />
+              <LoginCard onSignedIn={(s, u) => { setView({ kind: 'loading' }); resolve(s, u); }} />
               <div className="text-center mt-8 space-y-3">
                 <p className="text-muted-foreground">New to the Oromo Resource Centre?</p>
                 <Button asChild size="lg" variant="secondary">
@@ -99,11 +87,10 @@ const Students = () => {
         </>
       )}
 
-      {!welcoming && !(configured && view.kind === 'signedOut') && (
+      {!(configured && view.kind === 'signedOut') && (
         <PortalHero title="Student Portal" compact />
       )}
 
-      {!welcoming && (
       <main id="main-content" className="container mx-auto px-4 py-12 md:py-16 max-w-6xl">
         {!configured && (
           <Card className="border-0 shadow-xl max-w-2xl mx-auto">
@@ -151,7 +138,6 @@ const Students = () => {
                   session: s,
                   student: { ...view.student, mustChangePassword: false },
                   changingPassword: false,
-                  welcome: view.student.mustChangePassword,
                 })}
             onCancel={view.student.mustChangePassword ? undefined : () => setView({ ...view, changingPassword: false })}
           />
@@ -176,7 +162,6 @@ const Students = () => {
           </Card>
         )}
       </main>
-      )}
 
       <Footer />
     </div>

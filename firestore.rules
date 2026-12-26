@@ -4,8 +4,11 @@ rules_version = '2';
 // Publish these in Firebase console -> Firestore Database -> Rules.
 //
 // Who can do what:
-//  - Anyone: send a new registration (cannot read any back), and look up which
-//    sign-in belongs to a username (logins/{username}, one at a time, no list).
+//  - Anyone: send a new registration (cannot read any back), look up which
+//    sign-in belongs to a username (logins/{username}, one at a time, no list),
+//    and check themselves in to today's class (checkins/{date}/entries) and
+//    see who else has checked in today. Nothing else about a student is
+//    exposed this way (not their real name, class, or any other record).
 //  - A student: read only their own record and their own progress, and mark
 //    their own password as changed. Nothing else.
 //  - A teacher or admin (a document admins/{their uid} exists): everything with
@@ -84,6 +87,17 @@ service cloud.firestore {
         allow read: if isAdmin() || ownsStudent(username);
         allow write: if isAdmin();
       }
+    }
+
+    // A same-day board of who has checked in to class. The document id is the
+    // date (YYYY-MM-DD); entries are keyed by username so a student can only
+    // ever have one check-in per day (a repeat tap just fails quietly).
+    match /checkins/{date}/entries/{username} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['username', 'checkedInAt'])
+        && shortText('username', 40) && request.resource.data.username == username
+        && shortText('checkedInAt', 40);
+      allow update, delete: if isAdmin();
     }
   }
 }

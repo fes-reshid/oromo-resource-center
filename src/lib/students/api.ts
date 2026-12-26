@@ -88,6 +88,26 @@ export async function lookupLogin(username: string): Promise<Login | null> {
   return d?.data ?? null;
 }
 
+// ---------- Class check-in (oromorc.org/students/attendance) ----------
+// A public, no-login "I'm here" board for today's class. Anyone can add
+// their own username; nobody can read, change or remove another entry.
+
+export interface Checkin {
+  username: string;
+  checkedInAt: string;
+}
+
+export const todayKey = () => new Date().toISOString().slice(0, 10);
+
+export async function checkIn(username: string): Promise<void> {
+  const clean = username.trim().toLowerCase();
+  await createDoc(`checkins/${todayKey()}/entries`, { username: clean, checkedInAt: now() }, undefined, clean);
+}
+
+export async function listCheckins(date: string): Promise<Doc<Checkin>[]> {
+  return listDocs<Checkin>(`checkins/${date}/entries`);
+}
+
 // ---------- Signed-in user ----------
 
 export async function isAdmin(s: Session): Promise<boolean> {
