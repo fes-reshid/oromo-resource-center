@@ -209,8 +209,11 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
   return (
     <div className="quest space-y-6">
-      {/* Welcome banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white p-6 md:p-8 shadow-xl">
+      {/* Welcome banner: a framed photo, like the Tuhfatul Atfaal portal, in ORC's own colours. */}
+      <div className="relative overflow-hidden rounded-[2rem] border-4 border-amber-300/70 shadow-xl">
+        <img src="/lovable-uploads/gallery-1.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/95 via-emerald-900/90 to-emerald-800/70" />
+        <div className="relative text-white p-6 md:p-8">
         <p className="text-amber-300/80 text-sm" style={{ fontFamily: 'serif' }}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         <div className="mt-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div>
@@ -239,29 +242,44 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
             </Button>
           </div>
         </div>
+        </div>
       </div>
 
-      {/* KPI strip */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {STATS.map(({ icon: Icon, label, value, colour }) => (
-          <div key={label} className="rounded-3xl bg-white shadow-md p-5 flex items-center gap-4 border-b-4" style={{ borderColor: colour }}>
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-6 w-6" /></div>
-            <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-2xl font-bold leading-tight">{value}</p></div>
-          </div>
-        ))}
-      </div>
-
-      {withLogin > 0 && (
-        <div className="rounded-3xl bg-white shadow-md p-5">
-          <div className="flex justify-between text-sm mb-2">
-            <span className="fd font-semibold">Students who have signed in</span>
-            <span className="text-muted-foreground">{signedIn} of {withLogin}</span>
-          </div>
-          <div className="h-3 rounded-full bg-[#e9edf5] overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#0f9d76] to-[#f2c46d] transition-all" style={{ width: `${Math.round((signedIn / withLogin) * 100)}%` }} />
+      {/* Identity panel: a big gold-bordered cream card, like the Tuhfatul Atfaal portal's. */}
+      <div className="rounded-[2rem] border-2 border-amber-200 bg-[#fffdf6] shadow-md p-6 md:p-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-center gap-4 text-center sm:text-left sm:justify-start">
+          {[Inbox, Users, GraduationCap].map((Icon, i) => (
+            <span key={i} className="w-11 h-11 rounded-full bg-emerald-50 border border-amber-200 flex items-center justify-center text-emerald-700">
+              <Icon className="h-5 w-5" />
+            </span>
+          ))}
+          <div>
+            <h3 className="fd text-xl font-bold text-emerald-900">ORC Teacher Portal</h3>
+            <p className="text-sm text-muted-foreground">Oromo Resource Centre · Workshop management</p>
           </div>
         </div>
-      )}
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {STATS.map(({ icon: Icon, label, value, colour }) => (
+            <div key={label} className="rounded-2xl bg-white shadow-sm p-5 flex items-center gap-4 border border-amber-100 border-b-4" style={{ borderBottomColor: colour }}>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-6 w-6" /></div>
+              <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-2xl font-bold leading-tight">{value}</p></div>
+            </div>
+          ))}
+        </div>
+
+        {withLogin > 0 && (
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="fd font-semibold">Students who have signed in</span>
+              <span className="text-muted-foreground">{signedIn} of {withLogin}</span>
+            </div>
+            <div className="h-3 rounded-full bg-[#e9edf5] overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#0f9d76] to-[#f2c46d] transition-all" style={{ width: `${Math.round((signedIn / withLogin) * 100)}%` }} />
+            </div>
+          </div>
+        )}
+      </div>
 
       <Tabs value={activeTab} onValueChange={setTab} className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
         <TabsList className="h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0 lg:sticky lg:top-24">
@@ -280,7 +298,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <div className="min-w-0 space-y-4">
         <TabsContent value="registrations" className="mt-0">
-          <Card className="border-0 shadow-md rounded-3xl">
+          <Card className="border border-amber-100 shadow-md rounded-3xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Registrations</CardTitle>
@@ -349,7 +367,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="students">
           <FamilyEmailPanel session={session} students={students} onChanged={load} />
-          <Card className="border-0 shadow-md rounded-3xl">
+          <Card className="border border-amber-100 shadow-md rounded-3xl">
             <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="relative md:w-80">
                 <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -394,7 +412,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         )}
 
         <TabsContent value="import" className="mt-0">
-          <Card className="border-0 shadow-md rounded-3xl">
+          <Card className="border border-amber-100 shadow-md rounded-3xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5 text-primary" />Import registrations from a sheet</CardTitle>
               <CardDescription>

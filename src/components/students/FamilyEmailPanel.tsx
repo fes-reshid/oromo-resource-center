@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Copy, Mail, MessageSquare } from 'lucide-react';
+import { CheckCircle2, Copy, Mail, MessageSquare, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import { makeFreshFirstPassword, type FreshLogin, type Student } from '@/lib/students/api';
@@ -104,6 +107,11 @@ const gmailLink = (to: string[], subject: string, body: string) =>
   `https://mail.google.com/mail/?authuser=${encodeURIComponent(SEND_FROM)}&view=cm&fs=1` +
   `&to=${encodeURIComponent(to.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
+// Everyone goes on Bcc, so no family sees anyone else's email address.
+const gmailBroadcastLink = (bcc: string[], subject: string, body: string) =>
+  `https://mail.google.com/mail/?authuser=${encodeURIComponent(SEND_FROM)}&view=cm&fs=1` +
+  `&bcc=${encodeURIComponent(bcc.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
 interface Result {
   family: Family;
   logins: FreshLogin[];
@@ -113,10 +121,14 @@ interface Result {
 const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; students: Doc<Student>[]; onChanged: () => void }) => {
   const { toast } = useToast();
   const families = useMemo(() => groupFamilies(students), [students]);
+  const allFamilyEmails = useMemo(() => [...new Set(families.flatMap((f) => f.emails))], [families]);
   const [confirm, setConfirm] = useState<Family | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [done, setDone] = useState<Set<string>>(new Set());
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [broadcastSubject, setBroadcastSubject] = useState('');
+  const [broadcastBody, setBroadcastBody] = useState('');
 
   const waiting = (f: Family) => f.children.filter((c) => !c.data.lastLoginAt && c.data.mustChangePassword !== false);
 
@@ -152,13 +164,24 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
   };
 
   return (
-    <Card className="border-0 shadow-md rounded-3xl mb-6">
-      <CardHeader>
-        <CardTitle className="fd flex items-center gap-2"><Mail className="h-5 w-5" />Email families their logins</CardTitle>
-        <CardDescription>
-          Press <b>Email family</b> to make fresh first passwords for that family's children and open a finished email
-          in {SEND_FROM}'s Gmail. Check it and press Send. Children who have already signed in are left as they are.
-        </CardDescription>
+    <Card className="border border-amber-100 shadow-md rounded-3xl mb-6">
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <div>
+          <CardTitle className="fd flex items-center gap-2"><Mail className="h-5 w-5" />Email families their logins</CardTitle>
+          <CardDescription>
+            Press <b>Email family</b> to make fresh first passwords for that family's children and open a finished email
+            in {SEND_FROM}'s Gmail. Check it and press Send. Children who have already signed in are left as they are.
+          </CardDescription>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          disabled={!allFamilyEmails.length}
+          onClick={() => setBroadcastOpen(true)}
+        >
+          <Send className="h-4 w-4 mr-2" />Email all families
+        </Button>
       </CardHeader>
       <CardContent className="space-y-2">
         {families.length === 0 && <p className="text-muted-foreground text-sm">No students yet.</p>}
@@ -242,6 +265,57 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
               </>
             );
           })()}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={broadcastOpen} onOpenChange={setBroadcastOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Email all families</DialogTitle>
+            <DialogDescription>
+              Opens one email in {SEND_FROM}'s Gmail, Bcc'd to all {allFamilyEmails.length} family email{allFamilyEmails.length === 1 ? '' : 'es'} on file,
+              so no family sees anyone else's address. Check it and press Send.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="broadcast-subject">Subject</Label>
+              <Input
+                id="broadcast-subject"
+                value={broadcastSubject}
+                onChange={(e) => setBroadcastSubject(e.target.value)}
+                placeholder="e.g. Workshop update"
+                maxLength={150}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="broadcast-body">Message</Label>
+              <Textarea
+                id="broadcast-body"
+                value={broadcastBody}
+                onChange={(e) => setBroadcastBody(e.target.value)}
+                rows={6}
+                placeholder="Salaam, ..."
+                maxLength={5000}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBroadcastOpen(false)}>Cancel</Button>
+            {broadcastSubject.trim() && broadcastBody.trim() ? (
+              <Button asChild onClick={() => setBroadcastOpen(false)}>
+                <a
+                  href={gmailBroadcastLink(allFamilyEmails, broadcastSubject, broadcastBody)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Mail className="h-4 w-4 mr-2" />Open in Gmail
+                </a>
+              </Button>
+            ) : (
+              <Button disabled><Mail className="h-4 w-4 mr-2" />Open in Gmail</Button>
+            )}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>

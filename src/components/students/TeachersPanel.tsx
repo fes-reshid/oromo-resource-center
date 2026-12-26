@@ -91,7 +91,7 @@ const TeachersPanel = ({ session }: { session: Session }) => {
 
   return (
     <div className="grid lg:grid-cols-[1fr_22rem] gap-6 items-start">
-      <Card className="border-0 shadow-md rounded-3xl">
+      <Card className="border border-amber-100 shadow-md rounded-3xl">
         <CardHeader>
           <CardTitle>Teachers</CardTitle>
           <CardDescription>Teachers can see the students, give logins and record progress. Only you can add or remove teachers.</CardDescription>
@@ -122,7 +122,7 @@ const TeachersPanel = ({ session }: { session: Session }) => {
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-md rounded-3xl">
+      <Card className="border border-amber-100 shadow-md rounded-3xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><UserPlus className="h-5 w-5 text-[#0f9d76]" />Add a teacher</CardTitle>
           <CardDescription>They sign in with their own email and a first password you give them.</CardDescription>

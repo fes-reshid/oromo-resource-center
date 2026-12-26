@@ -76,7 +76,7 @@ const ProgressPanel = ({ session, students, onOpenStudent }: { session: Session;
   };
 
   return (
-    <Card className="border-0 shadow-md rounded-3xl">
+    <Card className="border border-amber-100 shadow-md rounded-3xl">
       <CardHeader className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div>
           <CardTitle className="fd">Student progress</CardTitle>
