@@ -127,7 +127,7 @@ const RegisterForm = () => {
               <Field id="reg-pname" label="Full name *"><Input id="reg-pname" name="parentName" required maxLength={120} /></Field>
               <Field id="reg-pphone" label="Mobile *"><Input id="reg-pphone" name="parentPhone" type="tel" required maxLength={40} /></Field>
               <div className="md:col-span-2">
-                <Field id="reg-pemail" label="Email *"><Input id="reg-pemail" name="parentEmail" type="email" required maxLength={160} /></Field>
+                <Field id="reg-pemail" label="Student email or parent email *"><Input id="reg-pemail" name="parentEmail" type="email" required maxLength={160} /></Field>
               </div>
               <Field id="reg-ename" label="Emergency contact name"><Input id="reg-ename" name="emergencyName" maxLength={120} /></Field>
               <Field id="reg-ephone" label="Emergency contact mobile"><Input id="reg-ephone" name="emergencyPhone" type="tel" maxLength={40} /></Field>

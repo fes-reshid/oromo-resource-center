@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import { submitToWeb3Forms } from '@/lib/web3forms';
 import { logSubmissionToSheet } from '@/lib/sheetsLog';
+import { submitRegistration } from '@/lib/students/api';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
@@ -65,6 +66,22 @@ const WorkshopRegistration = () => {
         'Additional Notes': (formData.get('notes') as string) || 'N/A',
       };
       await submitToWeb3Forms(`New Islamic Workshop registration for ${childName}`, fields);
+      // Also put the child straight into the student portal's Registrations,
+      // waiting for a login. Best effort: the email above is the record.
+      const val = (k: string) => String(formData.get(k) ?? '').trim();
+      await submitRegistration({
+        firstName: childFirstName.trim(),
+        lastName: childLastName.trim(),
+        dob: val('childDob'),
+        program: 'Special One-Month Islamic Workshop',
+        parentName: val('parentName'),
+        parentPhone: val('parentPhone'),
+        parentEmail: val('parentEmail'),
+        emergencyName: val('emergencyName'),
+        emergencyPhone: val('emergencyPhone'),
+        medical: val('medical').slice(0, 1000),
+        notes: val('notes').slice(0, 1000),
+      }).catch(() => undefined);
       await logSubmissionToSheet('Islamic Workshop Registration', fields);
       form.reset();
       setAgreed(false);
@@ -131,7 +148,7 @@ const WorkshopRegistration = () => {
                 <Field id="parentName" label="Parent’s name *"><input id="parentName" name="parentName" required className={inputCls} /></Field>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field id="parentPhone" label="Phone *"><input id="parentPhone" name="parentPhone" type="tel" required className={inputCls} /></Field>
-                  <Field id="parentEmail" label="Email *"><input id="parentEmail" name="parentEmail" type="email" required className={inputCls} /></Field>
+                  <Field id="parentEmail" label="Student email or parent email *"><input id="parentEmail" name="parentEmail" type="email" required className={inputCls} /></Field>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field id="emergencyName" label="Emergency contact"><input id="emergencyName" name="emergencyName" className={inputCls} /></Field>
