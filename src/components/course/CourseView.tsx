@@ -10,6 +10,7 @@ import {
   ALL_LESSON_IDS, COURSE, GAMES, WORKSHOP,
   type CourseModule, type Game, type Lesson, type Quote,
 } from '@/content/course-january-2027';
+import DayOneLesson from './DayOneLesson';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import {
   XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
@@ -199,6 +200,7 @@ const JourneyMap = ({ module, progress, onOpen }: { module: CourseModule; progre
                   </span>
                   <span className="flex-1 min-w-0">
                     {isNext && <span className={`text-xs font-extrabold uppercase tracking-wide ${theme.text}`}>{finished === 0 ? 'Start here' : 'Up next'}</span>}
+                    {lesson.id === 'maratib-1' && <span className="block text-xs font-bold uppercase tracking-wide text-amber-600">Week 1 · Day 1</span>}
                     <span className="block font-extrabold text-lg leading-snug">{lesson.title}</span>
                     <Stars count={stars} size="h-4 w-4" />
                   </span>
@@ -482,7 +484,20 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   };
 
   let page: React.ReactNode;
-  if (found) {
+  if (found && found.lesson.id === 'maratib-1') {
+    // Week 1 · Day 1 pilot: the same lesson taught through seven short steps.
+    page = (
+      <DayOneLesson
+        module={found.module}
+        lesson={found.lesson}
+        progress={progress}
+        onCorrect={(i) => markCorrect(found.lesson.id, i)}
+        onQuizDone={(stars) => recordQuiz(found.lesson.id, stars)}
+        onSetDone={(v) => setDone(found.lesson.id, v)}
+        onHome={() => home('journey')}
+      />
+    );
+  } else if (found) {
     page = (
       <LessonView
         module={found.module}
