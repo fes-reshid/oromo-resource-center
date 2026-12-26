@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Check, Hammer, Headphones, Layers, ScrollText, Shuffle, Sparkles, Trophy,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Check, Hammer, Headphones, Layers, Lock, ScrollText, Shuffle, Sparkles, Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -208,8 +208,9 @@ const WordsStep = ({ words }: { words: Word[] }) => (
   </Panel>
 );
 
-const MemoriseStep = ({ content }: { content: StepContent }) => {
+const MemoriseStep = ({ content, onComplete }: { content: StepContent; onComplete: (done: boolean) => void }) => {
   const [revealed, setRevealed] = useState(false);
+  useEffect(() => { onComplete(revealed); }, [revealed, onComplete]);
   return (
     <Panel>
       <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Memorise</p>
@@ -231,11 +232,13 @@ const MemoriseStep = ({ content }: { content: StepContent }) => {
   );
 };
 
-const FlashCardStep = ({ words }: { words: Word[] }) => {
+const FlashCardStep = ({ words, onComplete }: { words: Word[]; onComplete: (done: boolean) => void }) => {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [seen, setSeen] = useState<Set<number>>(new Set([0]));
   const w = words[i];
-  const next = () => { setFlipped(false); setI((v) => (v + 1) % words.length); };
+  const next = () => { setFlipped(false); setI((v) => (v + 1) % words.length); setSeen((s) => new Set(s).add((i + 1) % words.length)); };
+  useEffect(() => { onComplete(seen.size >= words.length); }, [seen, words.length, onComplete]);
   return (
     <Panel>
       <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Flash Card {i + 1} of {words.length}</p>
@@ -261,7 +264,7 @@ const FlashCardStep = ({ words }: { words: Word[] }) => {
   );
 };
 
-const BuildStep = ({ content, lessonId }: { content: StepContent; lessonId: string }) => {
+const BuildStep = ({ content, lessonId, onComplete }: { content: StepContent; lessonId: string; onComplete: (done: boolean) => void }) => {
   const buildWords = useMemo(() => content.arabic.split(' '), [content.arabic]);
   const tiles = useMemo(() => shuffled(buildWords.map((w, idx) => ({ w, idx })), `${lessonId}-build`), [buildWords, lessonId]);
   const [picked, setPicked] = useState<number[]>([]);
@@ -269,6 +272,7 @@ const BuildStep = ({ content, lessonId }: { content: StepContent; lessonId: stri
   const correct = done && picked.every((idx, pos) => idx === pos);
   const pick = (idx: number) => { if (!picked.includes(idx)) setPicked((p) => [...p, idx]); };
   const reset = () => setPicked([]);
+  useEffect(() => { onComplete(correct); }, [correct, onComplete]);
   return (
     <Panel key={lessonId}>
       <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Build the line</p>
@@ -311,9 +315,13 @@ interface Props {
   onHome: () => void;
 }
 
+// Steps with an actual task to do, which must be done before "Next step" unlocks.
+const NEEDS_COMPLETION = new Set<StepKey>(['memorise', 'flashcard', 'build']);
+
 const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone, onHome }: Props) => {
   const [step, setStep] = useState<StepKey>('matn');
   const [passed, setPassed] = useState<Set<StepKey>>(new Set());
+  const [stepReady, setStepReady] = useState(false);
   const index = STEPS.findIndex((s) => s.key === step);
   const isDone = progress.done.includes(lesson.id);
   const content = CONTENT[lesson.id];
@@ -321,8 +329,12 @@ const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone
 
   // Reset to the first step whenever a different lesson is opened.
   useEffect(() => { setStep('matn'); setPassed(new Set()); }, [lesson.id]);
+  // Each step starts locked again until its own task reports it's done.
+  useEffect(() => { setStepReady(false); }, [step]);
 
   if (!content) return null;
+
+  const canAdvance = !NEEDS_COMPLETION.has(step) || stepReady;
 
   const advance = () => {
     setPassed((p) => new Set(p).add(step));
@@ -344,30 +356,37 @@ const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone
 
       <div className="grid lg:grid-cols-[200px_1fr] gap-6 items-start">
         <nav className="space-y-1 lg:sticky lg:top-24">
-          {STEPS.map((s, i) => (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => setStep(s.key)}
-              className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
-                step === s.key ? 'bg-emerald-100 text-emerald-800' : passed.has(s.key) ? 'text-emerald-700' : 'text-foreground/70 hover:bg-muted'
-              }`}
-            >
-              <span className="w-5 text-xs text-muted-foreground">{i + 1}.</span>
-              <s.icon className="h-4 w-4 shrink-0" />
-              <span className="flex-1 text-left">{s.label}</span>
-              {passed.has(s.key) && <Check className="h-4 w-4 text-emerald-600" />}
-            </button>
-          ))}
+          {STEPS.map((s, i) => {
+            const unlocked = i <= passed.size;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                disabled={!unlocked}
+                onClick={() => unlocked && setStep(s.key)}
+                title={unlocked ? undefined : 'Finish the steps before this one first'}
+                className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                  !unlocked
+                    ? 'text-foreground/30 cursor-not-allowed'
+                    : step === s.key ? 'bg-emerald-100 text-emerald-800' : passed.has(s.key) ? 'text-emerald-700' : 'text-foreground/70 hover:bg-muted'
+                }`}
+              >
+                <span className="w-5 text-xs text-muted-foreground">{i + 1}.</span>
+                <s.icon className="h-4 w-4 shrink-0" />
+                <span className="flex-1 text-left">{s.label}</span>
+                {passed.has(s.key) ? <Check className="h-4 w-4 text-emerald-600" /> : !unlocked ? <Lock className="h-3.5 w-3.5" /> : null}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="min-w-0 space-y-4">
           {step === 'matn' && <MatnStep content={content} dayLabel={dayLabel} />}
           {step === 'learn' && <LearnStep lesson={lesson} />}
           {step === 'words' && <WordsStep words={content.words} />}
-          {step === 'memorise' && <MemoriseStep content={content} />}
-          {step === 'flashcard' && <FlashCardStep words={content.words} />}
-          {step === 'build' && <BuildStep content={content} lessonId={lesson.id} />}
+          {step === 'memorise' && <MemoriseStep content={content} onComplete={setStepReady} />}
+          {step === 'flashcard' && <FlashCardStep words={content.words} onComplete={setStepReady} />}
+          {step === 'build' && <BuildStep content={content} lessonId={lesson.id} onComplete={setStepReady} />}
           {step === 'quiz' && (
             <Panel>
               <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Five Questions</p>
@@ -383,8 +402,9 @@ const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone
           )}
 
           {step !== 'quiz' && (
-            <div className="flex justify-end">
-              <Button className="rounded-full" onClick={advance}>Next step<ArrowRight className="h-4 w-4 ml-1" /></Button>
+            <div className="flex items-center justify-end gap-3">
+              {!canAdvance && <p className="text-sm text-muted-foreground">Finish this step first</p>}
+              <Button className="rounded-full" onClick={advance} disabled={!canAdvance}>Next step<ArrowRight className="h-4 w-4 ml-1" /></Button>
             </div>
           )}
         </div>
