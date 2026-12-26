@@ -188,32 +188,65 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   const lead = role === 'admin';
   const withLogin = students.filter((s) => s.data.active).length;
   const signedIn = students.filter((s) => s.data.lastLoginAt).length;
+  const classCount = new Set(students.map((s) => s.data.className).filter(Boolean)).size;
+  const duplicateCount = pending.filter((r) => (dupes.get(personKey(r.data)) ?? 0) > 1).length;
   const STATS = [
     { icon: Inbox, label: 'Waiting for a login', value: pending.length, colour: '#f08a24' },
     { icon: Users, label: 'Students with a login', value: withLogin, colour: '#0f9d76' },
     { icon: UserCheck, label: 'Have signed in', value: signedIn, colour: '#3b82f6' },
+    { icon: GraduationCap, label: 'Classes', value: classCount, colour: '#7c5cff' },
+    { icon: Users, label: 'Possible duplicates', value: duplicateCount, colour: '#e5484d' },
+  ];
+
+  const activeTab = tab ?? (pending.length ? 'registrations' : 'students');
+  const navItems = [
+    { value: 'registrations', icon: Inbox, label: 'Registrations', badge: pending.length || undefined },
+    { value: 'students', icon: Users, label: 'Students' },
+    { value: 'progress', icon: GraduationCap, label: 'Progress' },
+    ...(lead ? [{ value: 'teachers', icon: UsersRound, label: 'Teachers' }] : []),
+    { value: 'import', icon: FileUp, label: 'Import from sheet' },
   ];
 
   return (
-    <div className="quest space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div>
-          <p className="fd font-semibold text-[#0f9d76]">{lead ? 'Lead admin' : 'Teacher'}{name ? ` · Salaam, ${name.split(' ')[0]}` : ''}</p>
-          <h2 className="text-3xl md:text-5xl font-bold">Student management</h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="rounded-full" onClick={onOpenCourse}><BookOpen className="h-4 w-4 mr-2" />Workshop course</Button>
-          <Button variant="outline" className="rounded-full" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh</Button>
-          <Button variant="ghost" className="rounded-full" onClick={onChangePassword}><ShieldCheck className="h-4 w-4 mr-2" />My password</Button>
-          <Button variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-2" />Sign out</Button>
+    <div className="quest space-y-6">
+      {/* Welcome banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white p-6 md:p-8 shadow-xl">
+        <p className="text-amber-300/80 text-sm" style={{ fontFamily: 'serif' }}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <div className="mt-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <p className="text-amber-300 font-semibold text-sm tracking-wide">{lead ? 'Lead admin' : 'Teacher'} portal</p>
+            <h2 className="text-2xl md:text-3xl font-bold mt-1">{name ? `Assalāmu ʿalaykum, ${name.split(' ')[0]}` : 'Student management'}</h2>
+            <p className="text-white/70 mt-1 max-w-xl text-sm">Check registrations, give logins, and keep track of students in the workshop course.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {bulkReady.length > 0 && (
+              <Button className="rounded-full bg-amber-400 text-emerald-950 hover:bg-amber-300" onClick={() => setBulkOpen(true)} disabled={busy}>
+                <KeyRound className="h-4 w-4 mr-2" />
+                {bulkProgress ? `Making ${bulkProgress.done} of ${bulkProgress.total}…` : `Give all logins (${bulkReady.length})`}
+              </Button>
+            )}
+            <Button variant="outline" className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={onOpenCourse}>
+              <BookOpen className="h-4 w-4 mr-2" />Workshop course
+            </Button>
+            <Button variant="outline" className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={load} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh
+            </Button>
+            <Button variant="ghost" className="rounded-full text-white/80 hover:bg-white/10 hover:text-white" onClick={onChangePassword}>
+              <ShieldCheck className="h-4 w-4 mr-2" />My password
+            </Button>
+            <Button variant="ghost" className="rounded-full text-white/80 hover:bg-white/10 hover:text-white" onClick={onSignOut}>
+              <LogOut className="h-4 w-4 mr-2" />Sign out
+            </Button>
+          </div>
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      {/* KPI strip */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {STATS.map(({ icon: Icon, label, value, colour }) => (
           <div key={label} className="rounded-3xl bg-white shadow-md p-5 flex items-center gap-4 border-b-4" style={{ borderColor: colour }}>
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-7 w-7" /></div>
-            <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-4xl font-bold leading-tight">{value}</p></div>
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-6 w-6" /></div>
+            <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-2xl font-bold leading-tight">{value}</p></div>
           </div>
         ))}
       </div>
@@ -230,16 +263,23 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         </div>
       )}
 
-      <Tabs value={tab ?? (pending.length ? 'registrations' : 'students')} onValueChange={setTab}>
-        <TabsList className="h-auto flex-wrap rounded-full p-1.5">
-          <TabsTrigger value="registrations" className="rounded-full px-4">Registrations {pending.length > 0 && <Badge className="ml-2">{pending.length}</Badge>}</TabsTrigger>
-          <TabsTrigger value="students" className="rounded-full px-4">Students</TabsTrigger>
-          <TabsTrigger value="progress" className="rounded-full px-4">Progress</TabsTrigger>
-          {lead && <TabsTrigger value="teachers" className="rounded-full px-4"><UsersRound className="h-4 w-4 mr-1" />Teachers</TabsTrigger>}
-          <TabsTrigger value="import" className="rounded-full px-4">Import from sheet</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setTab} className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
+        <TabsList className="h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0 lg:sticky lg:top-24">
+          {navItems.map(({ value, icon: Icon, label, badge }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="w-full justify-start gap-2.5 rounded-xl px-3 py-2 text-sm font-medium data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="flex-1 text-left">{label}</span>
+              {badge ? <Badge className="ml-auto">{badge}</Badge> : null}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
-        <TabsContent value="registrations">
+        <div className="min-w-0 space-y-4">
+        <TabsContent value="registrations" className="mt-0">
           <Card className="border-0 shadow-md rounded-3xl">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -353,7 +393,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
           </TabsContent>
         )}
 
-        <TabsContent value="import">
+        <TabsContent value="import" className="mt-0">
           <Card className="border-0 shadow-md rounded-3xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5 text-primary" />Import registrations from a sheet</CardTitle>
@@ -373,6 +413,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
             </CardContent>
           </Card>
         </TabsContent>
+        </div>
       </Tabs>
 
       <Dialog open={Boolean(approving)} onOpenChange={(o) => !o && setApproving(null)}>
