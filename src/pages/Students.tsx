@@ -4,7 +4,6 @@ import { HeartHandshake, Lock, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import LoginCard from '@/components/students/LoginCard';
 import ChangePassword from '@/components/students/ChangePassword';
 import StudentDashboard from '@/components/students/StudentDashboard';
@@ -162,8 +161,6 @@ const Students = () => {
           </Card>
         )}
       </main>
-
-      <Footer />
     </div>
   );
 };
