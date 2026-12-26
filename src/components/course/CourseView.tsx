@@ -6,6 +6,7 @@ import {
   Sparkles, Sprout, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Minimisable from '@/components/Minimisable';
 import {
   ALL_LESSON_IDS, COURSE, GAMES, WORKSHOP,
   type CourseModule, type Game, type Lesson, type Quote,
@@ -544,6 +545,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
       <div className="space-y-12">
         <PlayerCard progress={progress} greetingName={greetingName} isAdmin={isAdmin} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
 
+        <Minimisable id="course-today" title="Today’s lesson">
         <section aria-label="Daily lessons" className="space-y-4">
           {DAYS.map((d) => {
             const { done, total } = dayProgress(d, progress);
@@ -574,6 +576,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
             );
           })}
         </section>
+        </Minimisable>
 
         <nav className="flex flex-wrap justify-center gap-3" aria-label="Course sections">
           {[
@@ -592,13 +595,16 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
           ))}
         </nav>
 
+        <Minimisable id="course-map" title="My learning map" className="scroll-mt-24">
         <section id="journey" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Compass} colour="text-emerald-600">My learning map</SectionTitle>
           <div className="grid lg:grid-cols-2 gap-8 items-start">
             {COURSE.map((m) => <JourneyMap key={m.id} module={m} progress={progress} onOpen={openLesson} />)}
           </div>
         </section>
+        </Minimisable>
 
+        <Minimisable id="course-games" title="Game zone">
         <section id="games" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Gamepad2} colour="text-sky-600">Game zone</SectionTitle>
           <p className="text-muted-foreground -mt-3">Play to practise what you learned. Every star gives you {XP.perStar} XP.</p>
@@ -606,13 +612,16 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
             {GAMES.map((g, i) => <GameCard key={g.id} game={g} index={i} best={progress.games[g.id]} onPlay={() => openGame(g.id)} />)}
           </div>
         </section>
+        </Minimisable>
 
+        <Minimisable id="course-badges" title="My badges">
         <section id="badges" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Trophy} colour="text-amber-500">My badges</SectionTitle>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
           </div>
         </section>
+        </Minimisable>
 
         <WorkshopInfo />
         <p className="text-center text-sm text-muted-foreground">

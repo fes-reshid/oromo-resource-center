@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Eye, EyeOff, Languages, Lightbulb, Repeat, ScrollText, Star, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Minimisable from '@/components/Minimisable';
 import type { Day, DayPart, MatnLine } from '@/content/week1-day1';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import type { GameProgress } from './useCourseProgress';
@@ -127,6 +128,7 @@ const PartView = ({ day, part, index, progress, onMemorised, onActivity, onNext,
       </header>
 
       {/* The memorisation page */}
+      <Minimisable id="day-memorise" title="Memorise the text">
       <section className="rounded-[2rem] bg-[#fdf8ec] p-2 shadow-xl">
         <div className="rounded-[1.6rem] border-4 border-double border-amber-500/70 p-4 md:p-8">
           <div className="flex flex-wrap items-center justify-center gap-2 mb-2">
@@ -169,8 +171,10 @@ const PartView = ({ day, part, index, progress, onMemorised, onActivity, onNext,
           </div>
         </div>
       </section>
+      </Minimisable>
 
       {part.points && (
+        <Minimisable id="day-steps" title="Step by step">
         <section className="rounded-[2rem] bg-white shadow-md p-6">
           <h3 className="text-2xl font-extrabold mb-3">Step by step</h3>
           <ol className="grid sm:grid-cols-2 gap-3">
@@ -182,15 +186,19 @@ const PartView = ({ day, part, index, progress, onMemorised, onActivity, onNext,
             ))}
           </ol>
         </section>
+        </Minimisable>
       )}
 
       {part.note && (
+        <Minimisable id="day-note" title="Good to know">
         <div className="rounded-[2rem] bg-gradient-to-br from-yellow-100 to-amber-100 p-5 flex gap-3">
           <Lightbulb className="h-6 w-6 text-amber-600 shrink-0 mt-0.5" />
           <p>{part.note}</p>
         </div>
+        </Minimisable>
       )}
 
+      <Minimisable id="day-activity" title={`Activity: ${part.activity.title}`}>
       <section className="rounded-[2rem] bg-white shadow-xl p-5 md:p-8 border-4 border-sky-200 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -202,6 +210,7 @@ const PartView = ({ day, part, index, progress, onMemorised, onActivity, onNext,
         </div>
         <GamePlayer key={part.id} game={part.activity} onResult={onActivity} onBack={onNext} backLabel={nextLabel} />
       </section>
+      </Minimisable>
     </div>
   );
 };
@@ -267,6 +276,7 @@ const DayView = ({ day, part, progress, onPart, onHome, onMemorised, onActivity,
       </nav>
 
       {isReview ? (
+        <Minimisable id="day-review" title="Review quiz">
         <section className="rounded-[2rem] bg-white shadow-xl p-6 md:p-8 border-4 border-violet-200 space-y-4">
           <div className="text-center">
             <p className="text-sm font-extrabold uppercase tracking-wider text-violet-700">Day {day.day} review</p>
@@ -274,6 +284,7 @@ const DayView = ({ day, part, progress, onPart, onHome, onMemorised, onActivity,
           </div>
           <QuizRun lessonId={reviewKey(day)} questions={day.review} onCorrect={onCorrect} onFinish={onReview} onBack={onHome} />
         </section>
+        </Minimisable>
       ) : (
         <PartView
           day={day}
