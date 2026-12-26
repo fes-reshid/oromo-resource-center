@@ -33,6 +33,7 @@ export interface Day {
   week: number;
   day: number;
   date: string;
+  isoDate: string; // YYYY-MM-DD in Melbourne time
   title: string;
   parts: DayPart[];
   review: QuizQuestion[];
@@ -43,6 +44,7 @@ export const WEEK1_DAY1: Day = {
   week: 1,
   day: 1,
   date: 'Saturday 26 December 2026',
+  isoDate: '2026-12-26',
   title: 'Taharah, wudu and the start of prayer',
   parts: [
     {
@@ -286,3 +288,14 @@ export const WEEK1_DAY1: Day = {
 };
 
 export const DAYS: Day[] = [WEEK1_DAY1];
+
+/** Today's date in Melbourne, as YYYY-MM-DD. */
+export function melbourneToday(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** The lesson set for today in Melbourne, if there is one. */
+export function todaysDay(now = new Date()) {
+  const today = melbourneToday(now);
+  return DAYS.find((d) => d.isoDate === today);
+}

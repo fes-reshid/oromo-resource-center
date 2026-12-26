@@ -14,7 +14,7 @@ import {
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
 import DayView, { dayProgress } from './DayView';
-import { DAYS } from '@/content/week1-day1';
+import { DAYS, todaysDay } from '@/content/week1-day1';
 import {
   XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
@@ -493,6 +493,57 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
 
+  // Students see only today's lesson (by the date in Melbourne).
+  if (!isAdmin) {
+    const today = todaysDay();
+    return (
+      <>
+        <Confetti burst={burst} />
+        {levelUp && (
+          <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
+            <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
+              <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
+            </div>
+          </div>
+        )}
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem] bg-white shadow-md px-5 py-4">
+            <div>
+              <p className="font-extrabold text-lg">Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
+              <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
+                <Zap className="h-4 w-4 text-amber-500" /> {xp} XP · Level {levelIndex + 1}: {levelName}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
+              <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-1.5" /> Sign out</Button>
+            </div>
+          </div>
+          {today ? (
+            <DayView
+              day={today}
+              part={Math.max(0, Math.min(dayPart, today.parts.length))}
+              progress={progress}
+              showHome={false}
+              onPart={(n) => setParams({ part: String(Math.max(0, Math.min(n, today.parts.length))) })}
+              onHome={() => setParams({ part: '0' })}
+              onMemorised={(key) => recordGame(key, 3)}
+              onActivity={(id, best) => recordGame(id, best)}
+              onCorrect={(i) => markCorrect(`${today.id}-review`, i)}
+              onReview={(stars) => recordQuiz(`${today.id}-review`, stars)}
+            />
+          ) : (
+            <div className="rounded-[2rem] bg-white shadow-xl p-8 text-center space-y-3">
+              <CalendarDays className="h-12 w-12 mx-auto text-emerald-600" />
+              <h2 className="text-2xl font-extrabold">No lesson for today yet</h2>
+              <p className="text-muted-foreground">Today’s lesson will appear here when your teacher sets it. Please check again later.</p>
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
+
   let page: React.ReactNode;
   if (day) {
     page = (
@@ -547,6 +598,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
 
         <Minimisable id="course-today" title="Today’s lesson">
         <section aria-label="Daily lessons" className="space-y-4">
+          <p className="text-sm text-muted-foreground">Admin view: students who sign in see only the lesson set for today’s date (Melbourne time), not the map, games or badges.</p>
           {DAYS.map((d) => {
             const { done, total } = dayProgress(d, progress);
             return (
@@ -562,7 +614,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
                     <ScrollText className="h-8 w-8" />
                   </span>
                   <span className="flex-1">
-                    <span className="block text-sm font-extrabold uppercase tracking-wider text-amber-200">Today’s lesson · Week {d.week}, Day {d.day}</span>
+                    <span className="block text-sm font-extrabold uppercase tracking-wider text-amber-200">{todaysDay()?.id === d.id ? 'Today’s lesson' : d.date} · Week {d.week}, Day {d.day}</span>
                     <span className="block text-2xl md:text-3xl font-extrabold">{d.title}</span>
                     <span className="block text-white/85">{d.parts.length} short texts to memorise, each with its own activity, then a review quiz.</span>
                     <span className="mt-2 flex items-center gap-3">

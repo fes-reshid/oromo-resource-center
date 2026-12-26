@@ -215,8 +215,9 @@ const PartView = ({ day, part, index, progress, onMemorised, onActivity, onNext,
   );
 };
 
-const DayView = ({ day, part, progress, onPart, onHome, onMemorised, onActivity, onCorrect, onReview }: {
+const DayView = ({ day, part, progress, onPart, onHome, onMemorised, onActivity, onCorrect, onReview, showHome = true }: {
   day: Day;
+  showHome?: boolean;
   part: number; // 0..parts.length (the last one is the review)
   progress: GameProgress;
   onPart: (n: number) => void;
@@ -234,9 +235,11 @@ const DayView = ({ day, part, progress, onPart, onHome, onMemorised, onActivity,
 
   return (
     <article className="max-w-4xl mx-auto space-y-8">
-      <button type="button" onClick={onHome} className="inline-flex items-center gap-2 rounded-full bg-white shadow px-4 py-2 text-sm font-bold text-emerald-800 hover:shadow-md">
-        <ArrowLeft className="h-4 w-4" /> Back to my map
-      </button>
+      {showHome && (
+        <button type="button" onClick={onHome} className="inline-flex items-center gap-2 rounded-full bg-white shadow px-4 py-2 text-sm font-bold text-emerald-800 hover:shadow-md">
+          <ArrowLeft className="h-4 w-4" /> Back to my map
+        </button>
+      )}
 
       <header className="rounded-[2rem] bg-gradient-to-br from-emerald-700 to-emerald-900 text-white p-6 md:p-8 shadow-xl text-center space-y-2">
         <p dir="rtl" lang="ar" className="font-arabic text-2xl md:text-3xl text-amber-200">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
