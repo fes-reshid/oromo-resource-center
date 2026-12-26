@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
   GraduationCap, Layers, Leaf, Lightbulb, ListOrdered, Lock, LogOut, MapPin, Moon, Puzzle, ScrollText,
   Sparkles, Sprout, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
@@ -12,6 +12,8 @@ import {
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
+import DayView, { dayProgress } from './DayView';
+import { DAYS } from '@/content/week1-day1';
 import {
   XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
@@ -59,7 +61,7 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
   complete: Trophy,
 };
 
-const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal };
+const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal, build: Shapes };
 const GAME_GRADS = ['from-sky-500 to-indigo-600', 'from-violet-500 to-purple-700', 'from-pink-500 to-rose-600', 'from-cyan-500 to-sky-700', 'from-lime-500 to-emerald-600', 'from-orange-500 to-amber-600', 'from-rose-500 to-fuchsia-600', 'from-teal-500 to-cyan-700', 'from-indigo-500 to-blue-700', 'from-amber-500 to-red-500'];
 
 const moduleOf = (lessonId: string) => COURSE.find((m) => m.lessons.some((l) => l.id === lessonId));
@@ -452,6 +454,8 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
   const lessonId = params.get('lesson');
   const gameId = params.get('game');
+  const dayId = params.get('day');
+  const dayPart = Number(params.get('part') ?? 0) || 0;
   const quizOpen = params.get('quiz') === '1';
 
   // Celebrate when the child moves up a level.
@@ -479,6 +483,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     return module && lesson ? { module, lesson } : null;
   }, [lessonId]);
   const game = GAMES.find((g) => g.id === gameId);
+  const day = DAYS.find((d) => d.id === dayId);
 
   const openLesson = (id: string) => setParams({ lesson: id });
   const openGame = (id: string) => setParams({ game: id });
@@ -488,7 +493,21 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   };
 
   let page: React.ReactNode;
-  if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
+  if (day) {
+    page = (
+      <DayView
+        day={day}
+        part={Math.max(0, Math.min(dayPart, day.parts.length))}
+        progress={progress}
+        onPart={(n) => setParams({ day: day.id, part: String(Math.max(0, Math.min(n, day.parts.length))) })}
+        onHome={() => home()}
+        onMemorised={(key) => recordGame(key, 3)}
+        onActivity={(id, best) => recordGame(id, best)}
+        onCorrect={(i) => markCorrect(`${day.id}-review`, i)}
+        onReview={(stars) => recordQuiz(`${day.id}-review`, stars)}
+      />
+    );
+  } else if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
     // Week/Day pilot: the lesson taught through seven short steps.
     page = (
       <StepLesson
@@ -524,6 +543,37 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     page = (
       <div className="space-y-12">
         <PlayerCard progress={progress} greetingName={greetingName} isAdmin={isAdmin} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
+
+        <section aria-label="Daily lessons" className="space-y-4">
+          {DAYS.map((d) => {
+            const { done, total } = dayProgress(d, progress);
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setParams({ day: d.id, part: '0' })}
+                className="relative w-full overflow-hidden text-left rounded-[2rem] bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-xl p-6 md:p-7 transition hover:-translate-y-0.5 hover:shadow-2xl"
+              >
+                <Sky />
+                <div className="relative flex flex-col md:flex-row md:items-center gap-4">
+                  <span className="h-16 w-16 shrink-0 rounded-2xl bg-amber-400 text-emerald-950 grid place-items-center shadow motion-safe:animate-soft-bounce">
+                    <ScrollText className="h-8 w-8" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-extrabold uppercase tracking-wider text-amber-200">Today’s lesson · Week {d.week}, Day {d.day}</span>
+                    <span className="block text-2xl md:text-3xl font-extrabold">{d.title}</span>
+                    <span className="block text-white/85">{d.parts.length} short texts to memorise, each with its own activity, then a review quiz.</span>
+                    <span className="mt-2 flex items-center gap-3">
+                      <span className="h-3 w-40 rounded-full bg-white/20 overflow-hidden"><span className="block h-full bg-amber-300" style={{ width: `${(done / total) * 100}%` }} /></span>
+                      <span className="text-sm font-bold">{done}/{total}</span>
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-white text-emerald-900 px-5 py-2 font-extrabold self-start md:self-center">{done === 0 ? 'Start' : done === total ? 'Review' : 'Carry on'}</span>
+                </div>
+              </button>
+            );
+          })}
+        </section>
 
         <nav className="flex flex-wrap justify-center gap-3" aria-label="Course sections">
           {[
