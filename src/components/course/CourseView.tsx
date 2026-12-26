@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
   GraduationCap, Layers, Leaf, Lightbulb, ListOrdered, Lock, LogOut, MapPin, Moon, Puzzle, ScrollText,
   Sparkles, Sprout, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Minimisable from '@/components/Minimisable';
 import {
   ALL_LESSON_IDS, COURSE, GAMES, WORKSHOP,
   type CourseModule, type Game, type Lesson, type Quote,
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
+import DayView, { dayProgress } from './DayView';
+import { DAYS, todaysDay } from '@/content/week1-day1';
 import {
   XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
@@ -59,7 +62,7 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
   complete: Trophy,
 };
 
-const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal };
+const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal, build: Shapes };
 const GAME_GRADS = ['from-sky-500 to-indigo-600', 'from-violet-500 to-purple-700', 'from-pink-500 to-rose-600', 'from-cyan-500 to-sky-700', 'from-lime-500 to-emerald-600', 'from-orange-500 to-amber-600', 'from-rose-500 to-fuchsia-600', 'from-teal-500 to-cyan-700', 'from-indigo-500 to-blue-700', 'from-amber-500 to-red-500'];
 
 const moduleOf = (lessonId: string) => COURSE.find((m) => m.lessons.some((l) => l.id === lessonId));
@@ -452,6 +455,8 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
   const lessonId = params.get('lesson');
   const gameId = params.get('game');
+  const dayId = params.get('day');
+  const dayPart = Number(params.get('part') ?? 0) || 0;
   const quizOpen = params.get('quiz') === '1';
 
   // Celebrate when the child moves up a level.
@@ -479,6 +484,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     return module && lesson ? { module, lesson } : null;
   }, [lessonId]);
   const game = GAMES.find((g) => g.id === gameId);
+  const day = DAYS.find((d) => d.id === dayId);
 
   const openLesson = (id: string) => setParams({ lesson: id });
   const openGame = (id: string) => setParams({ game: id });
@@ -487,8 +493,73 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
 
+  // Students see only today's lesson (by the date in Melbourne).
+  if (!isAdmin) {
+    const today = todaysDay();
+    return (
+      <>
+        <Confetti burst={burst} />
+        {levelUp && (
+          <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
+            <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
+              <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
+            </div>
+          </div>
+        )}
+        <div className="max-w-4xl mx-auto space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem] bg-white shadow-md px-5 py-4">
+            <div>
+              <p className="font-extrabold text-lg">Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
+              <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
+                <Zap className="h-4 w-4 text-amber-500" /> {xp} XP · Level {levelIndex + 1}: {levelName}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
+              <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-1.5" /> Sign out</Button>
+            </div>
+          </div>
+          {today ? (
+            <DayView
+              day={today}
+              part={Math.max(0, Math.min(dayPart, today.parts.length))}
+              progress={progress}
+              showHome={false}
+              onPart={(n) => setParams({ part: String(Math.max(0, Math.min(n, today.parts.length))) })}
+              onHome={() => setParams({ part: '0' })}
+              onMemorised={(key) => recordGame(key, 3)}
+              onActivity={(id, best) => recordGame(id, best)}
+              onCorrect={(i) => markCorrect(`${today.id}-review`, i)}
+              onReview={(stars) => recordQuiz(`${today.id}-review`, stars)}
+            />
+          ) : (
+            <div className="rounded-[2rem] bg-white shadow-xl p-8 text-center space-y-3">
+              <CalendarDays className="h-12 w-12 mx-auto text-emerald-600" />
+              <h2 className="text-2xl font-extrabold">No lesson for today yet</h2>
+              <p className="text-muted-foreground">Today’s lesson will appear here when your teacher sets it. Please check again later.</p>
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
+
   let page: React.ReactNode;
-  if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
+  if (day) {
+    page = (
+      <DayView
+        day={day}
+        part={Math.max(0, Math.min(dayPart, day.parts.length))}
+        progress={progress}
+        onPart={(n) => setParams({ day: day.id, part: String(Math.max(0, Math.min(n, day.parts.length))) })}
+        onHome={() => home()}
+        onMemorised={(key) => recordGame(key, 3)}
+        onActivity={(id, best) => recordGame(id, best)}
+        onCorrect={(i) => markCorrect(`${day.id}-review`, i)}
+        onReview={(stars) => recordQuiz(`${day.id}-review`, stars)}
+      />
+    );
+  } else if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
     // Week/Day pilot: the lesson taught through seven short steps.
     page = (
       <StepLesson
@@ -525,6 +596,40 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
       <div className="space-y-12">
         <PlayerCard progress={progress} greetingName={greetingName} isAdmin={isAdmin} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
 
+        <Minimisable id="course-today" title="Today’s lesson">
+        <section aria-label="Daily lessons" className="space-y-4">
+          <p className="text-sm text-muted-foreground">Admin view: students who sign in see only the lesson set for today’s date (Melbourne time), not the map, games or badges.</p>
+          {DAYS.map((d) => {
+            const { done, total } = dayProgress(d, progress);
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setParams({ day: d.id, part: '0' })}
+                className="relative w-full overflow-hidden text-left rounded-[2rem] bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-xl p-6 md:p-7 transition hover:-translate-y-0.5 hover:shadow-2xl"
+              >
+                <Sky />
+                <div className="relative flex flex-col md:flex-row md:items-center gap-4">
+                  <span className="h-16 w-16 shrink-0 rounded-2xl bg-amber-400 text-emerald-950 grid place-items-center shadow motion-safe:animate-soft-bounce">
+                    <ScrollText className="h-8 w-8" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-extrabold uppercase tracking-wider text-amber-200">{todaysDay()?.id === d.id ? 'Today’s lesson' : d.date} · Week {d.week}, Day {d.day}</span>
+                    <span className="block text-2xl md:text-3xl font-extrabold">{d.title}</span>
+                    <span className="block text-white/85">{d.parts.length} short texts to memorise, each with its own activity, then a review quiz.</span>
+                    <span className="mt-2 flex items-center gap-3">
+                      <span className="h-3 w-40 rounded-full bg-white/20 overflow-hidden"><span className="block h-full bg-amber-300" style={{ width: `${(done / total) * 100}%` }} /></span>
+                      <span className="text-sm font-bold">{done}/{total}</span>
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-white text-emerald-900 px-5 py-2 font-extrabold self-start md:self-center">{done === 0 ? 'Start' : done === total ? 'Review' : 'Carry on'}</span>
+                </div>
+              </button>
+            );
+          })}
+        </section>
+        </Minimisable>
+
         <nav className="flex flex-wrap justify-center gap-3" aria-label="Course sections">
           {[
             { id: 'journey', label: 'My map', icon: Compass, cls: 'bg-emerald-500' },
@@ -542,13 +647,16 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
           ))}
         </nav>
 
+        <Minimisable id="course-map" title="My learning map" className="scroll-mt-24">
         <section id="journey" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Compass} colour="text-emerald-600">My learning map</SectionTitle>
           <div className="grid lg:grid-cols-2 gap-8 items-start">
             {COURSE.map((m) => <JourneyMap key={m.id} module={m} progress={progress} onOpen={openLesson} />)}
           </div>
         </section>
+        </Minimisable>
 
+        <Minimisable id="course-games" title="Game zone">
         <section id="games" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Gamepad2} colour="text-sky-600">Game zone</SectionTitle>
           <p className="text-muted-foreground -mt-3">Play to practise what you learned. Every star gives you {XP.perStar} XP.</p>
@@ -556,13 +664,16 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
             {GAMES.map((g, i) => <GameCard key={g.id} game={g} index={i} best={progress.games[g.id]} onPlay={() => openGame(g.id)} />)}
           </div>
         </section>
+        </Minimisable>
 
+        <Minimisable id="course-badges" title="My badges">
         <section id="badges" className="scroll-mt-24 space-y-6">
           <SectionTitle icon={Trophy} colour="text-amber-500">My badges</SectionTitle>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
           </div>
         </section>
+        </Minimisable>
 
         <WorkshopInfo />
         <p className="text-center text-sm text-muted-foreground">

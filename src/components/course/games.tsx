@@ -39,6 +39,9 @@ export function shuffled<T>(items: T[], seedText: string): T[] {
   return out;
 }
 
+const ARABIC = /[\u0600-\u06FF]/;
+const isArabic = (text: string) => ARABIC.test(text);
+
 const mistakeStars = (mistakes: number) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
 
 const CHEERS = ['Masha’Allah!', 'Great job!', 'Well done!', 'Brilliant!', 'Super!', 'Excellent!'];
@@ -682,7 +685,12 @@ function BlanksGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'blank
     <div className="space-y-6">
       <Confetti burst={burst} />
       <p className="font-semibold text-muted-foreground">{index + 1} of {items.length}</p>
-      <p key={index} className="text-2xl md:text-3xl font-extrabold leading-relaxed text-center motion-safe:animate-pop">
+      <p
+        key={index}
+        dir={isArabic(item.text) ? 'rtl' : 'ltr'}
+        lang={isArabic(item.text) ? 'ar' : undefined}
+        className={`font-extrabold text-center motion-safe:animate-pop ${isArabic(item.text) ? 'font-arabic text-3xl md:text-4xl leading-[2.2]' : 'text-2xl md:text-3xl leading-relaxed'}`}
+      >
         {before}
         <span className={`inline-block min-w-[5rem] mx-1 px-3 rounded-xl border-b-4 ${solved ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : 'bg-slate-100 border-slate-400 text-slate-400'}`}>
           {solved ? item.answer : '?'}
@@ -696,7 +704,8 @@ function BlanksGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'blank
             type="button"
             onClick={() => pick(o)}
             disabled={solved}
-            className={`rounded-2xl px-6 py-3 text-xl font-extrabold text-white shadow-md active:scale-95 ${wrong === o ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[i % TILE_COLOURS.length]}`}
+            dir={isArabic(o) ? 'rtl' : undefined}
+            className={`rounded-2xl px-6 py-3 font-extrabold text-white shadow-md active:scale-95 ${isArabic(o) ? 'font-arabic text-2xl' : 'text-xl'} ${wrong === o ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[i % TILE_COLOURS.length]}`}
           >
             {o}
           </button>
@@ -771,10 +780,73 @@ function ChallengeGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'ch
 }
 
 // ---------------------------------------------------------------------------
+// Build the text: tap the words in order (works right-to-left for Arabic)
+// ---------------------------------------------------------------------------
+
+function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build' }>; round: number; onEnd: (stars: number, mistakes: number) => void }) {
+  const tiles = useMemo(() => shuffled(game.words.map((w, i) => ({ w, i })), `${game.id}:${round}`), [game, round]);
+  const [used, setUsed] = useState<number[]>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [wrong, setWrong] = useState<number | null>(null);
+  const [burst, setBurst] = useState(0);
+  const rtl = isArabic(game.words.join(' '));
+  const placed = used.length;
+
+  const tap = (i: number) => {
+    if (used.includes(i)) return;
+    // Accept any tile with the expected word, in case a word appears twice.
+    if (game.words[i] === game.words[placed]) {
+      const next = [...used, i];
+      setUsed(next);
+      setWrong(null);
+      if (next.length === game.words.length) {
+        setBurst((b) => b + 1);
+        onEnd(mistakeStars(mistakes), mistakes);
+      }
+    } else {
+      setMistakes((m) => m + 1);
+      setWrong(i);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <Confetti burst={burst} />
+      <div
+        dir={rtl ? 'rtl' : 'ltr'}
+        lang={rtl ? 'ar' : undefined}
+        className={`min-h-[5rem] rounded-3xl border-4 border-dashed border-emerald-300 bg-emerald-50/60 p-4 flex flex-wrap gap-2 items-center justify-center ${rtl ? 'font-arabic text-3xl md:text-4xl leading-[2]' : 'text-xl font-bold'}`}
+      >
+        {placed === 0 && <span className="text-base font-sans text-muted-foreground" dir="ltr">Tap the first word…</span>}
+        {game.words.slice(0, placed).map((w, i) => (
+          <span key={i} className="rounded-xl bg-white px-2 shadow-sm motion-safe:animate-pop">{w}</span>
+        ))}
+      </div>
+      <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap gap-3 justify-center">
+        {tiles.map(({ w, i }, pos) =>
+          used.includes(i) ? null : (
+            <button
+              key={i}
+              type="button"
+              onClick={() => tap(i)}
+              lang={rtl ? 'ar' : undefined}
+              className={`rounded-2xl px-4 py-2 text-white shadow-md active:scale-95 ${rtl ? 'font-arabic text-2xl md:text-3xl' : 'text-lg font-bold'} ${wrong === i ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[pos % TILE_COLOURS.length]}`}
+            >
+              {w}
+            </button>
+          ),
+        )}
+      </div>
+      {wrong !== null && <p className="text-center text-rose-700 font-semibold">Not that word yet. Which word comes next?</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Game wrapper
 // ---------------------------------------------------------------------------
 
-export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (best: number) => void; onBack: () => void }) {
+export function GamePlayer({ game, onResult, onBack, backLabel = 'More games' }: { game: Game; onResult: (best: number) => void; onBack: () => void; backLabel?: string }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState<{ stars: number; detail: string } | null>(null);
 
@@ -804,7 +876,7 @@ export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (
         detail={result.detail}
         onAgain={again}
         onBack={onBack}
-        backLabel="More games"
+        backLabel={backLabel}
       />
     );
   }
@@ -824,5 +896,7 @@ export function GamePlayer({ game, onResult, onBack }: { game: Game; onResult: (
       return <BlanksGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
     case 'challenge':
       return <ChallengeGame key={round} game={game} round={round} onEnd={endScore} />;
+    case 'build':
+      return <BuildGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
   }
 }

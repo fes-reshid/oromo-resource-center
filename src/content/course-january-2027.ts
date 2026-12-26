@@ -760,7 +760,8 @@ export type Game =
   | { id: string; kind: 'speed'; title: string; intro: string; module: string; seconds: number; statements: { text: string; isTrue: boolean }[] }
   | { id: string; kind: 'memory'; title: string; intro: string; module: string; show: number; pairs: { left: string; right: string }[] }
   | { id: string; kind: 'blanks'; title: string; intro: string; module: string; items: { text: string; answer: string; options: string[] }[] }
-  | { id: string; kind: 'challenge'; title: string; intro: string; module: string; count: number };
+  | { id: string; kind: 'challenge'; title: string; intro: string; module: string; count: number }
+  | { id: string; kind: 'build'; title: string; intro: string; module: string; words: string[] };
 
 export const GAMES: Game[] = [
   {
