@@ -287,15 +287,191 @@ export const WEEK1_DAY1: Day = {
   ],
 };
 
-export const DAYS: Day[] = [WEEK1_DAY1];
+export const WEEK1_DAY2: Day = {
+  id: 'w1d2',
+  week: 1,
+  day: 2,
+  date: 'Sunday 27 December 2026',
+  isoDate: '2026-12-27',
+  title: 'Salah: why and how we pray',
+  parts: [
+    {
+      id: 'what-is-salah',
+      title: 'What is Salah?',
+      arabicTitle: 'مَا هِيَ الصَّلَاة',
+      intro: 'Salah is the prayer we offer five times a day. It is the second pillar of Islam, and the first thing we will be asked about on the Day of Judgement.',
+      lines: [
+        {
+          ar: 'أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ صَلَاتُهُ',
+          tr: 'Awwalu mā yuḥāsabu bihil-‘abdu yawmal-qiyāmati ṣalātuh',
+          en: 'The first thing a person will be brought to account for on the Day of Judgement is his prayer.',
+          source: 'Jami‘ at-Tirmidhi 413',
+        },
+      ],
+      note: 'A rak‘ah is one full unit of salah: standing, bowing (ruku‘) and two prostrations (sujud). Each salah has a set number of rak‘ahs.',
+      activity: {
+        id: 'w1d2-what-is-salah',
+        kind: 'match',
+        module: 'w1d2',
+        title: 'Salah words',
+        intro: 'Tap a word, then tap what it means.',
+        pairs: [
+          { left: 'Salah', right: 'The five daily prayers' },
+          { left: 'Rak‘ah', right: 'One full unit of standing, bowing and two prostrations' },
+          { left: 'Qiyam', right: 'Standing in prayer' },
+          { left: 'Ruku‘', right: 'Bowing' },
+          { left: 'Sujud', right: 'Prostration' },
+        ],
+      },
+    },
+    {
+      id: 'why-we-pray',
+      title: 'Why we pray',
+      arabicTitle: 'لِمَاذَا نُصَلِّي',
+      intro: 'Allah tells us salah is for remembering Him, and that it keeps us away from bad deeds.',
+      lines: [
+        {
+          ar: 'إِنَّنِي أَنَا اللَّهُ لَا إِلَٰهَ إِلَّا أَنَا فَاعْبُدْنِي وَأَقِمِ الصَّلَاةَ لِذِكْرِي',
+          tr: 'Innanī Anallāhu lā ilāha illā Anā fa‘budnī wa aqimiṣ-ṣalāta lidhikrī',
+          en: 'Indeed, I am Allah; there is no god but Me, so worship Me and establish prayer for My remembrance.',
+          source: 'Qur’an 20:14',
+        },
+        {
+          ar: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ',
+          tr: 'Innaṣ-ṣalāta tanhā ‘anil-faḥshā’i wal-munkar',
+          en: 'Indeed, prayer keeps away from shameful and wrong deeds.',
+          source: 'Qur’an 29:45',
+        },
+      ],
+      activity: {
+        id: 'w1d2-why-we-pray',
+        kind: 'sort',
+        module: 'w1d2',
+        title: 'What does salah do?',
+        intro: 'Is it something salah does, or not?',
+        buckets: ['What salah does', 'Not what salah does'],
+        items: [
+          { text: 'Reminds us of Allah', bucket: 0 },
+          { text: 'Keeps us away from bad deeds', bucket: 0 },
+          { text: 'Takes the place of fasting', bucket: 1 },
+          { text: 'Earns reward and forgiveness', bucket: 0 },
+          { text: 'Makes zakah unnecessary', bucket: 1 },
+        ],
+      },
+    },
+    {
+      id: 'how-we-pray',
+      title: 'How we pray',
+      arabicTitle: 'كَيْفِيَّةُ الصَّلَاة',
+      intro: 'The Prophet ﷺ told us to pray exactly as he prayed. Every salah follows the same cycle of standing, bowing and prostrating.',
+      lines: [
+        {
+          ar: 'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي',
+          tr: 'Ṣallū kamā ra’aytumūnī uṣallī',
+          en: 'Pray as you have seen me praying.',
+          source: 'Sahih al-Bukhari 631',
+        },
+      ],
+      points: [
+        'Face the Qiblah and make the intention.',
+        'Say Allahu akbar to begin.',
+        'Stand and recite al-Fatihah and more Qur’an.',
+        'Bow (ruku‘) and say the tasbih.',
+        'Stand up straight again.',
+        'Go down into sujud and say the tasbih.',
+        'Sit up, then go into a second sujud.',
+        'Repeat this for each rak‘ah, then sit for the tashahhud.',
+        'Finish by saying the salam.',
+      ],
+      note: 'This is the overall shape of every salah. The exact wording and some details differ a little between the schools of fiqh, so follow your teacher.',
+      activity: {
+        id: 'w1d2-how-we-pray',
+        kind: 'order',
+        module: 'w1d2',
+        title: 'The shape of salah',
+        intro: 'Tap the parts of salah in the right order.',
+        items: [
+          'Face the Qiblah, make the intention',
+          'Say Allahu akbar to begin',
+          'Stand and recite',
+          'Bow (ruku‘)',
+          'Stand up straight again',
+          'Go down into sujud',
+          'Sit up between the two sujud',
+          'Go into the second sujud',
+          'Sit for the tashahhud',
+          'Finish with the salam',
+        ],
+      },
+    },
+    {
+      id: 'conditions-of-salah',
+      title: 'Conditions of Salah (part 1)',
+      arabicTitle: 'شُرُوطُ الصَّلَاة',
+      intro: 'Before we even start to pray, a few things must be true for the salah to be valid. Here are the first ones — we will learn more next lesson.',
+      lines: [
+        {
+          ar: 'لَا صَلَاةَ إِلَّا بِطَهُورٍ',
+          tr: 'Lā ṣalāta illā biṭahūr',
+          en: 'There is no prayer without purification.',
+          source: 'Sahih Muslim 224',
+        },
+        {
+          ar: 'فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ',
+          tr: 'Fawalli wajhaka shaṭral-masjidil-ḥarām',
+          en: 'So turn your face toward al-Masjid al-Haram.',
+          source: 'Qur’an 2:144',
+        },
+      ],
+      points: [
+        'Being Muslim.',
+        'Being pure: wudu (or ghusl when needed) and a clean body, clothes and place.',
+        'Covering the ‘awrah.',
+        'Facing the Qiblah.',
+        'The time of that salah must have come in.',
+      ],
+      note: 'There are a few more conditions and things that make salah obligatory on a person — we will cover those in the next lesson.',
+      activity: {
+        id: 'w1d2-conditions',
+        kind: 'match',
+        module: 'w1d2',
+        title: 'Conditions of salah',
+        intro: 'Tap a condition, then tap what it means.',
+        pairs: [
+          { left: 'Taharah', right: 'Being pure before you pray' },
+          { left: 'Qiblah', right: 'Facing the direction of the Ka‘bah' },
+          { left: '‘Awrah', right: 'The parts of the body that must be covered' },
+          { left: 'Waqt', right: 'The time of that salah has come in' },
+        ],
+      },
+    },
+  ],
+  review: [
+    { question: 'Salah is the ___ pillar of Islam.', options: ['Second', 'Fourth', 'Fifth'], answer: 0 },
+    { question: 'What is a rak‘ah?', options: ['One full unit of standing, bowing and two prostrations', 'A type of du‘a', 'A name for wudu'], answer: 0 },
+    { question: 'The first thing judged on the Day of Judgement is…', options: ['Our prayer', 'Our wealth', 'Our food'], answer: 0 },
+    { question: 'Qur’an 20:14 says we worship Allah and pray for…', options: ['His remembrance', 'A reward only', 'Other people to see'], answer: 0 },
+    { question: 'What does salah keep us away from?', options: ['Shameful and wrong deeds', 'Eating and drinking', 'Speaking'], answer: 0 },
+    { question: 'The Prophet ﷺ told us to pray…', options: ['As we have seen him pray', 'However we like', 'Only on Fridays'], answer: 0 },
+    { question: 'Which of these is a condition of salah?', options: ['Facing the Qiblah', 'Wearing green', 'Standing on one foot'], answer: 0 },
+    { question: '“Lā ṣalāta illā biṭahūr” means there is no prayer without…', options: ['Purification', 'Shoes', 'A mosque'], answer: 0 },
+  ],
+};
+
+export const DAYS: Day[] = [WEEK1_DAY1, WEEK1_DAY2];
 
 /** Today's date in Melbourne, as YYYY-MM-DD. */
 export function melbourneToday(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-/** The lesson set for today in Melbourne, if there is one. */
+/** The lesson set for today in Melbourne, if there is one — falling back to the
+ *  most recent lesson so far, or the first lesson if the course hasn't started yet. */
 export function todaysDay(now = new Date()) {
   const today = melbourneToday(now);
-  return DAYS.find((d) => d.isoDate === today);
+  const sorted = [...DAYS].sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+  const exact = sorted.find((d) => d.isoDate === today);
+  if (exact) return exact;
+  const pastDays = sorted.filter((d) => d.isoDate < today);
+  return pastDays[pastDays.length - 1] ?? sorted[0];
 }
