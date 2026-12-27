@@ -247,7 +247,10 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
       </div>
 
       {/* Identity panel: a big gold-bordered cream card, like the Tuhfatul Atfaal portal's. */}
-      <div className="rounded-[2rem] border-2 border-amber-200 bg-[#fffdf6] shadow-md p-6 md:p-8 space-y-6">
+      <div
+        className="rounded-[1.6rem] border-[3px] border-amber-200 bg-[#fffdf6] p-6 md:p-8 space-y-6"
+        style={{ boxShadow: '0 12px 30px 0 rgba(60,45,20,0.14)' }}
+      >
         <div className="flex flex-wrap items-center justify-center gap-4 text-center sm:text-left sm:justify-start">
           {[Inbox, Users, GraduationCap].map((Icon, i) => (
             <span key={i} className="w-11 h-11 rounded-full bg-emerald-50 border border-amber-200 flex items-center justify-center text-emerald-700">
@@ -255,8 +258,8 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
             </span>
           ))}
           <div>
-            <h3 className="fd text-xl font-bold text-emerald-900">ORC Teacher Portal</h3>
-            <p className="text-sm text-muted-foreground">Oromo Resource Centre · Workshop management</p>
+            <h3 className="text-2xl text-emerald-900" style={{ fontFamily: 'Marcellus, serif' }}>ORC Teacher Portal</h3>
+            <p className="text-base text-muted-foreground" style={{ fontFamily: '"Cormorant Garamond", serif' }}>Oromo Resource Centre · Workshop management</p>
           </div>
         </div>
 
