@@ -4,17 +4,15 @@ import type { Student } from './api';
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** The next `count` Saturdays, starting with the next upcoming one (Saturday School meets weekly). */
-const nextSaturdays = (count: number) => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
-  return Array.from({ length: count }, (_, i) => {
-    const day = new Date(d);
-    day.setDate(d.getDate() + i * 7);
+// Term start (Saturday School meets weekly from here).
+const TERM_START = new Date(2026, 11, 26);
+
+const termSaturdays = (count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const day = new Date(TERM_START);
+    day.setDate(TERM_START.getDate() + i * 7);
     return day;
   });
-};
 
 /** Opens a landscape A4 attendance register: student names down one column, dates across the top. */
 export function printAttendanceSheet(students: Doc<Student>[], days: number) {
@@ -26,7 +24,7 @@ export function printAttendanceSheet(students: Doc<Student>[], days: number) {
   }
   const classNames = [...byClass.keys()].sort((a, b) => a.localeCompare(b));
 
-  const dates = nextSaturdays(days);
+  const dates = termSaturdays(days);
   const dayHeaders = dates
     .map((d) => `<th class="day">${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</th>`)
     .join('');
