@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Download, FileUp, GraduationCap, Inbox, KeyRound, LogOut, RefreshCw, Search, ShieldCheck, UserCheck, Users, UsersRound, X } from 'lucide-react';
+import { BookOpen, Download, FileUp, GraduationCap, Inbox, KeyRound, LogOut, Printer, RefreshCw, Search, ShieldCheck, UserCheck, Users, UsersRound, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +17,7 @@ import {
 } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
 import { parsePastedRows, personKey } from '@/lib/students/importRows';
+import { printAttendanceSheet } from '@/lib/students/printAttendance';
 import { baseUsername, nextFreeUsername } from '@/lib/students/username';
 import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
@@ -373,6 +374,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
                 <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input className="pl-9" placeholder="Search name, username, class, parent" value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
+              <Button variant="outline" onClick={() => printAttendanceSheet(students, 10)} disabled={!students.length}><Printer className="h-4 w-4 mr-2" />Print attendance sheet</Button>
               <Button variant="outline" onClick={exportCsv} disabled={!students.length}><Download className="h-4 w-4 mr-2" />Download list</Button>
             </CardHeader>
             <CardContent className="overflow-x-auto">
