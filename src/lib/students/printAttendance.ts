@@ -67,8 +67,12 @@ export function printAttendanceSheet(students: Doc<Student>[], days: number) {
   th.name, td.name { text-align: left; padding-left: 6px; white-space: nowrap; width: 1%; }
   th.day { min-width: 22px; white-space: nowrap; }
   td.tick { height: 22px; }
+  .print-btn {
+    display: inline-block; margin-top: 10px; padding: 8px 16px; font-size: 13px; font-weight: bold;
+    color: #fff; background: #0b7a5c; border: none; border-radius: 999px; cursor: pointer;
+  }
   @media print {
-    a.no-print, button.no-print { display: none; }
+    .no-print { display: none !important; }
   }
 </style>
 </head>
@@ -77,6 +81,7 @@ export function printAttendanceSheet(students: Doc<Student>[], days: number) {
     <div>
       <h1>Attendance register</h1>
       <p class="meta">Oromo Resource Centre Inc · Tick the box when a student is present</p>
+      <button class="print-btn no-print" onclick="window.print()">Print this sheet</button>
     </div>
     <p class="meta">Printed ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
   </header>
@@ -85,9 +90,15 @@ export function printAttendanceSheet(students: Doc<Student>[], days: number) {
 </html>`;
 
   const win = window.open('', '_blank');
-  if (!win) return;
+  if (!win) {
+    window.alert('Please allow pop-ups for this site, then try again.');
+    return;
+  }
   win.document.open();
   win.document.write(html);
   win.document.close();
-  win.onload = () => win.print();
+  win.focus();
+  // Offer to print right away; the on-page button is the reliable fallback
+  // if the browser blocks an automatic print from a new window.
+  setTimeout(() => { try { win.print(); } catch { /* the button still works */ } }, 300);
 }
