@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, KeyRound, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,10 +34,10 @@ const CalligraphyBackdrop = () => (
 );
 
 /** Shown for a moment after the sign-in, in the colours and the place of the course itself. */
-const Opening = () => (
+const Opening = ({ title }: { title: string }) => (
   <div role="status" className="grid min-h-[17rem] place-items-center rounded-[2rem] border-[3px] border-amber-300 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-center text-white shadow-2xl">
     <div>
-      <p className="font-marcellus text-3xl md:text-5xl">The Salah Course</p>
+      <p className="font-marcellus text-3xl md:text-5xl">{title}</p>
       <p className="mt-2 font-semibold text-amber-200 motion-safe:animate-pulse">Opening your course…</p>
     </div>
   </div>
@@ -52,12 +52,23 @@ type View =
   | { kind: 'noAccess' }
   | { kind: 'open'; progressKey: string; greetingName: string; admin: boolean };
 
+const COURSES = {
+  course: { title: 'The Salah Course', line: 'From wudu to the final salam' },
+  wudu: { title: 'The Wudu Course', line: 'The key to your salah' },
+};
+
 const Course = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [view, setView] = useState<View>({ kind: 'loading' });
+  const next = params.get('course') === 'wudu' ? 'wudu' : 'course'; // the Student Portal opens the same course after the sign-in
+  const { title, line } = COURSES[next];
 
   useEffect(() => {
-    document.title = 'The Salah Course | Oromo Resource Centre Inc';
+    document.title = `${title} | Oromo Resource Centre Inc`;
+  }, [title]);
+
+  useEffect(() => {
     const stored = loadSession();
     if (!isPortalConfigured() || !stored) {
       setView({ kind: 'signedOut' });
@@ -100,23 +111,23 @@ const Course = () => {
           <div className="absolute inset-0 flex items-center justify-center px-4">
             <div className="text-center text-primary-foreground max-w-3xl">
               <BookOpen className="h-10 w-10 mx-auto mb-2" />
-              <h1 className="text-3xl md:text-5xl font-extrabold">The Salah Course</h1>
-              <p className="opacity-90 mt-1">From wudu to the final salam</p>
+              <h1 className="text-3xl md:text-5xl font-extrabold">{title}</h1>
+              <p className="opacity-90 mt-1">{line}</p>
             </div>
           </div>
         </section>
       )}
 
       <main id="main-content" className={`container mx-auto px-4 max-w-6xl ${isCourse ? 'py-4 md:py-5' : 'py-12 md:py-16'}`}>
-        {view.kind === 'loading' && <Opening />}
+        {view.kind === 'loading' && <Opening title={title} />}
 
         {view.kind === 'signedOut' && (
           <Card className="border-0 shadow-xl max-w-lg mx-auto">
             <CardContent className="py-12 text-center space-y-4">
               <Lock className="h-10 w-10 text-primary mx-auto" />
               <h2 className="text-2xl font-bold">Please sign in first</h2>
-              <p className="text-muted-foreground">The Salah Course is for registered students. Sign in on the Student Portal with your username and password, and it opens by itself.</p>
-              <Button asChild size="lg"><Link to="/students?next=course">Go to the Student Portal</Link></Button>
+              <p className="text-muted-foreground">{title} is for registered students. Sign in on the Student Portal with your username and password, and it opens by itself.</p>
+              <Button asChild size="lg"><Link to={`/students?next=${next}`}>Go to the Student Portal</Link></Button>
               <p className="text-sm"><Link to="/parents" className="text-primary underline">Parents: see how the course works</Link></p>
             </CardContent>
           </Card>
@@ -128,7 +139,7 @@ const Course = () => {
               <KeyRound className="h-10 w-10 text-primary mx-auto" />
               <h2 className="text-2xl font-bold">Choose your own password first</h2>
               <p className="text-muted-foreground">Before you open the course, please set your own password on the Student Portal.</p>
-              <Button asChild size="lg"><Link to="/students?next=course">Set my password</Link></Button>
+              <Button asChild size="lg"><Link to={`/students?next=${next}`}>Set my password</Link></Button>
             </CardContent>
           </Card>
         )}
@@ -145,7 +156,7 @@ const Course = () => {
         )}
 
         {view.kind === 'open' && (
-          <Suspense fallback={<Opening />}>
+          <Suspense fallback={<Opening title={title} />}>
             <CourseView
               progressKey={view.progressKey}
               greetingName={view.greetingName}

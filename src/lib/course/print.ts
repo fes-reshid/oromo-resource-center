@@ -5,7 +5,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
 import { PASSAGES, type Passage } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
-import { VIDEO_ID, listenAddress } from '@/content/listen';
+import { LISTEN_PARTS, VIDEO_ID, listenAddress } from '@/content/listen';
+import type { CourseBook } from '@/components/course/courseBook';
 import { canHide, firstLetter, wordsOf } from '@/components/course/memoriseLevels';
 
 // Paper copies for the workshop. Each opens in its own window with a Print button. No student details are used.
@@ -23,7 +24,7 @@ function scanCode(address: string, words: string) {
   return `<div class="scan"><p><b>${esc(words)}</b>${esc(address.replace(/^https:\/\/|#.*$/g, ''))}</p>${svg}</div>`;
 }
 
-function openPrint({ title, intro, body, css, landscape, scan }: { title: string; intro: string; body: string; css: string; landscape?: boolean; scan: string }) {
+function openPrint({ title, intro, body, css, landscape, scan, course = 'The Salah Course' }: { title: string; intro: string; body: string; css: string; landscape?: boolean; scan: string; course?: string }) {
   const win = window.open('', '_blank');
   if (!win) {
     window.alert('Please allow pop-ups for this site, then try again.');
@@ -68,7 +69,7 @@ function openPrint({ title, intro, body, css, landscape, scan }: { title: string
   <button onclick="window.print()">Print this</button>
   <div class="top"><div><h1>${esc(title)}</h1><p>${esc(intro)}</p>${landscape ? '' : '<p class="name">Name: <i></i></p>'}</div>${scan}</div>
   ${body}
-  <footer>The Salah Course, Oromo Resource Centre Inc. Your teacher’s explanation in class always comes first.</footer>
+  <footer>${esc(course)}, Oromo Resource Centre Inc. Your teacher’s explanation in class always comes first.</footer>
 </body>
 </html>`);
   win.document.close();
@@ -113,8 +114,9 @@ export function printChart(topicId?: string) {
 }
 
 /** A practice sheet: read it, fill in the hidden words, say it from the first letters, then say it to someone. */
-export function printSheet(passage: Passage) {
+export function printSheet(passage: Passage, book: CourseBook) {
   const { items, list } = passage;
+  const onListen = book.id === 'salah' || LISTEN_PARTS.some((p) => p.id === passage.id);
   const row = (inner: string, i: number) => `<div class="line">${list ? `<b class="num">${i + 1}</b>` : ''}<div>${inner}</div></div>`;
   let n = -1; // counts the words across all the lines
   const read = items.map(({ line }, i) => row(`${arabic(esc(line.ar))}<div class="en"><p>${esc(line.en)}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
@@ -130,7 +132,8 @@ export function printSheet(passage: Passage) {
   openPrint({
     title: passage.title,
     intro: passage.when,
-    scan: scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen'),
+    course: book.title,
+    scan: onListen ? scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen') : scanCode(`https://oromorc.org/${book.id}`, 'Scan to open the course'),
     css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
       .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
       .ar { font-size: ${list ? 17 : 23}pt; line-height: ${list ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${list ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }

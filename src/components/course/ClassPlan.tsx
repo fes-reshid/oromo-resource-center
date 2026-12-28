@@ -4,7 +4,7 @@ import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
 import { printChart, printClassPlan } from '@/lib/course/print';
 import { StarMedal } from './CourseArt';
 import { CoursePanel } from './CoursePanel';
-import type { Place } from './CourseHome';
+import type { Place } from './HomeParts';
 
 // For teachers only: the January workshop, class by class.
 

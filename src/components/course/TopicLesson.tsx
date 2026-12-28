@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clapperboard, Gamepad2, Info, Layers, Lightbulb, Lock, Puzzle, Repeat, ScrollText, Volume2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Game } from '@/content/course-january-2027';
@@ -7,6 +7,8 @@ import { Confetti, GamePlayer } from './games';
 import { Arabic, HiddenLine } from './HiddenLine';
 import { Listen, ListenAll, Reading, Watch } from './Listen';
 import { LEVELS, wordsOf } from './memoriseLevels';
+import { FollowAlong, PicturePoints, PictureSteps, Proof } from './PictureLesson';
+import { lessonDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
 
 type StepKey = 'watch' | 'read' | 'learn' | 'cards' | 'memorise' | 'build' | 'play';
@@ -20,16 +22,25 @@ const STEP_INFO: Record<StepKey, { label: string; icon: LucideIcon }> = {
   play: { label: 'Play', icon: Gamepad2 },
 };
 
-/** Lessons differ: some start with a video, cards need a few lines, and Build needs a line of a playable length. */
+/**
+ * Lessons differ: some start with a video, cards need a few lines, and Build needs a line of a playable length.
+ * A lesson with nothing to learn by heart is only learned and played.
+ */
 function stepsFor(lesson: Lesson): { steps: StepKey[]; buildLine?: MatnLine } {
+  if (!lesson.lines.length) return { steps: ['learn', 'play'] };
   const buildLine = lesson.activity.kind === 'build' ? undefined : lesson.lines.find((l) => wordsOf(l).length >= 3 && wordsOf(l).length <= 8);
-  const steps: StepKey[] = lesson.video ? ['watch', 'read', 'learn'] : ['read', 'learn'];
+  const steps: StepKey[] = lesson.video ? ['watch'] : [];
+  if (!mustSee(lesson)) steps.push('read');
+  steps.push('learn');
   if (lesson.lines.length >= 3) steps.push('cards');
   steps.push('memorise');
   if (buildLine) steps.push('build');
   steps.push('play');
   return { steps, buildLine };
 }
+
+/** Pictures and a text to follow show the lines themselves, so there is no Read step, and all of it is seen before going on. */
+const mustSee = (lesson: Lesson) => Boolean(lesson.pictures || lesson.follow);
 
 const Dots = ({ count, at }: { count: number; at: number }) => (
   <div role="img" className="flex justify-center gap-1.5" aria-label={`${at + 1} of ${count}`}>
@@ -77,41 +88,48 @@ const ReadStep = ({ lesson, onDone }: StepProps) => {
   );
 };
 
-const LearnStep = ({ lesson }: { lesson: Lesson }) => (
-  <div className="space-y-5">
-    <p className="text-xl leading-relaxed text-center">{lesson.intro}</p>
-    <ListenAll id={`${lesson.id}-learn`} lines={(lesson.points ?? []).flatMap((p) => (typeof p === 'string' ? [] : [{ ar: p.ar, name: true }]))} />
-    {lesson.points && (
-      <ol className="grid sm:grid-cols-2 gap-3">
-        {lesson.points.map((p, i) => {
-          const { ar, en } = typeof p === 'string' ? { ar: '', en: p } : p;
-          return (
-            <li key={en}>
-              <Reading line={{ ar }} idle="bg-emerald-50" className="flex h-full items-center gap-3 p-3">
-                <span className="h-9 w-9 shrink-0 rounded-full bg-emerald-700 text-white font-extrabold grid place-items-center">{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  {ar && <span dir="rtl" lang="ar" className="block font-arabic text-2xl leading-[1.8] text-emerald-900">{ar}</span>}
-                  <span className="font-semibold">{en}</span>
-                </span>
-                {ar && <Listen small line={{ ar, name: true }} />}
-              </Reading>
-            </li>
-          );
-        })}
-      </ol>
-    )}
-    {!lesson.points && (
-      <ul className="space-y-2">
-        {lesson.lines.map((l) => (
-          <li key={l.ar} className="rounded-2xl bg-emerald-50 px-4 py-3"><span className="font-bold text-emerald-800">{l.label ? `${l.label}: ` : ''}</span>{l.en}</li>
-        ))}
-      </ul>
-    )}
-    {lesson.note && (
-      <div className="rounded-2xl bg-amber-100 p-4 flex gap-3"><Lightbulb className="h-6 w-6 text-amber-600 shrink-0" /><p>{lesson.note}</p></div>
-    )}
-  </div>
+const Points = ({ id, points }: { id: string; points: { ar?: string; en: string }[] }) => (
+  <>
+    <ListenAll id={id} lines={points.flatMap(({ ar }) => (ar ? [{ ar, name: true }] : []))} />
+    <ol className="grid sm:grid-cols-2 gap-3">
+      {points.map(({ ar = '', en }, i) => (
+        <li key={en}>
+          <Reading line={{ ar }} idle="bg-emerald-50" className="flex h-full items-center gap-3 p-3">
+            <span className="h-9 w-9 shrink-0 rounded-full bg-emerald-700 text-white font-extrabold grid place-items-center">{i + 1}</span>
+            <span className="min-w-0 flex-1">
+              {ar && <span dir="rtl" lang="ar" className="block font-arabic text-2xl leading-[1.8] text-emerald-900">{ar}</span>}
+              <span className="font-semibold">{en}</span>
+            </span>
+            {ar && <Listen small line={{ ar, name: true }} />}
+          </Reading>
+        </li>
+      ))}
+    </ol>
+  </>
 );
+
+const LearnStep = ({ lesson, picture, onDone }: StepProps & { picture?: (id: string) => ReactNode }) => {
+  const points = lesson.points?.map((p) => (typeof p === 'string' ? { en: p } : p)) ?? [];
+  const drawn = points.flatMap(({ en, art }) => (art ? [{ en, art }] : []));
+  return (
+    <div className="space-y-5">
+      <p className="text-xl leading-relaxed text-center">{lesson.intro}</p>
+      {lesson.pictures && <PictureSteps points={lesson.pictures} picture={picture} onSeen={onDone} />}
+      {lesson.follow && <FollowAlong line={lesson.lines[0]} parts={lesson.follow} picture={picture} onDone={onDone} />}
+      {drawn.length ? <PicturePoints points={drawn} picture={picture} /> : points.length ? <Points id={`${lesson.id}-learn`} points={points} /> : !mustSee(lesson) && (
+        <ul className="space-y-2">
+          {lesson.lines.map((l) => (
+            <li key={l.ar} className="rounded-2xl bg-emerald-50 px-4 py-3"><span className="font-bold text-emerald-800">{l.label ? `${l.label}: ` : ''}</span>{l.en}</li>
+          ))}
+        </ul>
+      )}
+      {lesson.proof && <Proof line={lesson.proof} />}
+      {lesson.note && (
+        <div className="rounded-2xl bg-amber-100 p-4 flex gap-3"><Lightbulb className="h-6 w-6 text-amber-600 shrink-0" /><p>{lesson.note}</p></div>
+      )}
+    </div>
+  );
+};
 
 const CardsStep = ({ lesson, onDone }: StepProps) => {
   const [at, setAt] = useState(0);
@@ -183,8 +201,8 @@ const MemoriseStep = ({ lesson, onDone, onMemorised }: StepProps & { onMemorised
   );
 };
 
-const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, unlockAll, onMemorised, onGame, onHome, onFinish }: {
-  lesson: Lesson; number: number; total: number; topicTitle: string; important?: string; progress: GameProgress; unlockAll: boolean;
+const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, unlockAll, picture, onMemorised, onGame, onHome, onFinish }: {
+  lesson: Lesson; number: number; total: number; topicTitle: string; important?: string; progress: GameProgress; unlockAll: boolean; picture?: (id: string) => ReactNode;
   onMemorised: () => void; onGame: (id: string, stars: number) => void; onHome: () => void; onFinish: () => void;
 }) => {
   const { steps, buildLine } = useMemo(() => stepsFor(lesson), [lesson]);
@@ -193,7 +211,7 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
   } : null, [lesson.memo, buildLine]);
   const [step, setStep] = useState<StepKey>(steps[0]);
   const [done, setDone] = useState<Set<StepKey>>(() => {
-    if (lesson.activity.id in progress.games && lesson.memo in progress.games) return new Set(steps);
+    if (lessonDone(lesson, progress)) return new Set(steps);
     // Someone who already memorised this lesson carries on from there.
     return new Set(lesson.memo in progress.games ? steps.slice(0, steps.indexOf('memorise') + 1) : []);
   });
@@ -208,7 +226,7 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const open = (i: number) => unlockAll || i === 0 || done.has(steps[i]) || steps.slice(0, i).every((s) => done.has(s));
-  const canNext = unlockAll || done.has(step) || step === 'learn';
+  const canNext = unlockAll || done.has(step) || (step === 'learn' && !mustSee(lesson));
   const next = () => {
     if (step === 'learn') setDone((d) => new Set(d).add('learn'));
     go(steps[at + 1]);
@@ -225,7 +243,7 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
         <header className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-white text-center px-4 py-5">
           <span aria-hidden className="orc-pattern absolute inset-0" />
           <div className="relative">
-            <p className="text-sm text-amber-200">{topicTitle}, lesson {number} of {total}</p>
+            <p className="text-sm text-amber-200">{topicTitle}{topicTitle.endsWith('?') ? ' Lesson' : ', lesson'} {number} of {total}</p>
             <p dir="rtl" lang="ar" className="font-arabic text-3xl leading-[1.7] text-amber-200">{lesson.arabicTitle}</p>
             <h2 className="font-marcellus text-2xl md:text-3xl">{lesson.title}</h2>
           </div>
@@ -258,7 +276,7 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
             </div>
           )}
           {step === 'read' && <ReadStep lesson={lesson} onDone={() => finish('read')} />}
-          {step === 'learn' && <LearnStep lesson={lesson} />}
+          {step === 'learn' && <LearnStep lesson={lesson} picture={picture} onDone={() => finish('learn')} />}
           {step === 'cards' && <CardsStep lesson={lesson} onDone={() => finish('cards')} />}
           {step === 'memorise' && <MemoriseStep lesson={lesson} onDone={() => finish('memorise')} onMemorised={onMemorised} />}
           {step === 'build' && buildGame && (
@@ -267,7 +285,7 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
           {step === 'play' && (
             <div className="space-y-5">
               <div className="text-center"><h3 className="text-2xl font-extrabold">{lesson.activity.title}</h3><p className="text-muted-foreground">{lesson.activity.intro}</p></div>
-              <GamePlayer game={lesson.activity} onResult={(n) => { onGame(lesson.activity.id, n); finish('play'); }} onBack={onFinish} backLabel="Finish lesson" />
+              <GamePlayer game={lesson.activity} picture={picture} onResult={(n) => { onGame(lesson.activity.id, n); finish('play'); }} onBack={onFinish} backLabel="Finish lesson" />
             </div>
           )}
         </div>

@@ -120,7 +120,5 @@ export const PASSAGES: Passage[] = [
   { id: 'ten-things', topic: 'ten-things', title: 'The ten things', when: 'What breaks Islam, to keep ours safe', list: true, items: [...take('ten-1-3'), ...take('ten-4-6'), ...take('ten-7-10')] },
 ].map(passage);
 
-export const passagesOf = (topicId: string) => PASSAGES.filter((p) => p.topic === topicId);
-
 /** Every line of the Salah Course that is learned by heart. Extra topics are not counted. */
 export const SALAH_LINES = PASSAGES.filter((p) => !TOPICS.find((t) => t.id === p.topic)?.extra).flatMap((p) => p.items);

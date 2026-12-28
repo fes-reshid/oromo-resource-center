@@ -188,7 +188,7 @@ const PickGame = ({ questions, onEnd }: { questions: Question[]; onEnd: (mistake
   );
 };
 
-export const WhatNext = ({ passage, seed, onEnd }: { passage: Passage; seed: string; onEnd: (mistakes: number) => void }) => {
+export const WhatNext = ({ passage, others, seed, onEnd }: { passage: Passage; others: Passage[]; seed: string; onEnd: (mistakes: number) => void }) => {
   const questions = useMemo<Question[]>(() => passage.chunks.slice(1).map((next, i) => {
     const now = passage.chunks[i];
     return {
@@ -201,10 +201,10 @@ export const WhatNext = ({ passage, seed, onEnd }: { passage: Passage; seed: str
         </>
       ),
       ask: passage.list ? `What is number ${i + 2}?` : 'What comes next?',
-      options: nextOptions(passage, i + 1, `${seed}:${i}`).map((c) => ({ id: c.ar, ...c })),
+      options: nextOptions(passage, others, i + 1, `${seed}:${i}`).map((c) => ({ id: c.ar, ...c })),
       answer: next.ar,
     };
-  }), [passage, seed]);
+  }), [passage, others, seed]);
   return <PickGame questions={questions} onEnd={onEnd} />;
 };
 

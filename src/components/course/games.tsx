@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Medal, RotateCcw, Sparkles, Star, Timer, X, Zap } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, Droplet, Medal, RotateCcw, Sparkles, Star, Timer, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { COURSE, type Game, type QuizQuestion } from '@/content/course-january-2027';
 import { scoreStars } from './useCourseProgress';
@@ -853,10 +853,125 @@ function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build'
 }
 
 // ---------------------------------------------------------------------------
+// Pick: tap every one that is right
+// ---------------------------------------------------------------------------
+
+type Picture = (id: string) => ReactNode;
+
+function PickGame({ game, round, picture, onEnd }: { game: Extract<Game, { kind: 'pick' }>; round: number; picture?: Picture; onEnd: (stars: number, mistakes: number) => void }) {
+  const items = useMemo(() => shuffled(game.items, `${game.id}:${round}`), [game, round]);
+  const all = items.filter((i) => i.right).length;
+  const [found, setFound] = useState<string[]>([]);
+  const [tried, setTried] = useState<string[]>([]);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
+
+  const tap = ({ text, right }: { text: string; right: boolean }) => {
+    if (found.includes(text) || tried.includes(text)) return;
+    if (!right) {
+      setTried([...tried, text]);
+      return setWrong(text);
+    }
+    const next = [...found, text];
+    setFound(next);
+    setWrong(null);
+    if (next.length === all) {
+      setBurst((b) => b + 1);
+      onEnd(mistakeStars(tried.length), tried.length);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <Confetti burst={burst} />
+      <p className="text-center font-bold text-emerald-900">{found.length} of {all} found</p>
+      <div className={`grid gap-3 ${items.some((i) => i.art) ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {items.map((item) => {
+          const isFound = found.includes(item.text);
+          const isOut = tried.includes(item.text);
+          return (
+            <button
+              key={item.text}
+              type="button"
+              onClick={() => tap(item)}
+              aria-pressed={isFound}
+              disabled={isOut}
+              className={`relative overflow-hidden rounded-2xl border-[3px] text-center font-extrabold leading-tight shadow-md transition active:scale-95 ${isFound ? 'border-emerald-600 bg-emerald-700 text-white' : isOut ? `border-slate-300 bg-slate-100 text-slate-600 ${wrong === item.text ? 'motion-safe:animate-shake' : ''}` : 'border-amber-300 bg-white text-slate-900 hover:-translate-y-0.5'}`}
+            >
+              {item.art && <span className={`block aspect-[4/3] ${isOut ? 'opacity-40' : ''}`}>{picture?.(item.art)}</span>}
+              <span className={`grid place-items-center px-2 ${item.art ? 'min-h-[2.9rem] py-1.5 text-sm sm:text-base' : 'min-h-[5rem] py-3 text-base sm:text-lg'}`}>{item.text}</span>
+              {isFound && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-emerald-950 shadow"><Check className="h-4 w-4" strokeWidth={4} /></span>}
+            </button>
+          );
+        })}
+      </div>
+      <p role="status" className="min-h-[1.5rem] text-center font-semibold text-slate-700">{wrong ? `“${wrong}” is not one of them. Keep looking!` : ''}</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Spots: find every dry spot and wash it
+// ---------------------------------------------------------------------------
+
+function SpotsGame({ game, picture, onEnd }: { game: Extract<Game, { kind: 'spots' }>; picture?: Picture; onEnd: (stars: number, mistakes: number) => void }) {
+  const [at, setAt] = useState(0);
+  const [washed, setWashed] = useState<string[]>([]);
+  const [missed, setMissed] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const { art, title, spots } = game.pictures[at];
+  const last = at === game.pictures.length - 1;
+  const clean = washed.length === spots.length;
+
+  const wash = (text: string) => {
+    if (washed.includes(text)) return;
+    const next = [...washed, text];
+    setWashed(next);
+    setMissed(false);
+    if (next.length < spots.length) return;
+    setBurst((b) => b + 1);
+    if (last) onEnd(3, 0);
+  };
+
+  return (
+    <div className="space-y-4 text-center">
+      <Confetti burst={burst} />
+      <p className="font-bold text-emerald-900">{title}: {washed.length} of {spots.length} dry spots washed</p>
+      <div className="relative mx-auto aspect-[4/3] max-w-xl overflow-hidden rounded-3xl border-[3px] border-amber-300 shadow-lg" onClick={() => setMissed(!clean)}>
+        {picture?.(art)}
+        {spots.map((s, i) => {
+          const wet = washed.includes(s.text);
+          return (
+            <button
+              key={s.text}
+              type="button"
+              aria-label={wet ? `${s.text}: washed` : `Dry spot ${i + 1}`}
+              onClick={(e) => { e.stopPropagation(); wash(s.text); }}
+              style={{ left: `${s.x}%`, top: `${s.y}%` }}
+              className={`absolute grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full transition md:h-[4.5rem] md:w-[4.5rem] ${wet ? 'bg-sky-500/90 text-white ring-4 ring-white motion-safe:animate-pop' : 'motion-safe:animate-pulse'}`}
+            >
+              {wet ? <Droplet className="h-7 w-7 fill-current" /> : (
+                <svg aria-hidden viewBox="0 0 60 60" className="h-full w-full"><path d="M30 8 Q50 7 53 27 Q56 50 33 53 Q9 55 7 33 Q6 10 30 8 Z" fill="#f6e2c8" stroke="#7c2d12" strokeWidth="2.5" strokeDasharray="5 5" /><path d="M22 18 L28 27 L22 35 L30 44 M28 27 L41 24 M30 44 L43 41 M22 35 L13 36" stroke="#a16207" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <ul className="flex min-h-[2.5rem] flex-wrap justify-center gap-2">
+        {washed.map((t) => <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3.5 py-1.5 font-bold text-sky-950 motion-safe:animate-pop"><Droplet aria-hidden className="h-4 w-4 fill-sky-500 text-sky-500" />{t}</li>)}
+      </ul>
+      {clean && !last
+        ? <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => { setAt(at + 1); setWashed([]); }}>No dry spots! Next picture<ArrowRight className="ml-2 h-5 w-5" /></Button>
+        : <p role="status" className="min-h-[1.5rem] font-semibold text-slate-700">{missed ? 'That part is wet already. Look for a dry spot.' : ''}</p>}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Game wrapper
 // ---------------------------------------------------------------------------
 
-export function GamePlayer({ game, onResult, onBack, backLabel = 'More games', onAgain }: { game: Game; onResult: (best: number) => void; onBack: () => void; backLabel?: string; onAgain?: () => void }) {
+export function GamePlayer({ game, picture, onResult, onBack, backLabel = 'More games', onAgain }: { game: Game; picture?: Picture; onResult: (best: number) => void; onBack: () => void; backLabel?: string; onAgain?: () => void }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState<{ stars: number; detail: string } | null>(null);
 
@@ -909,5 +1024,9 @@ export function GamePlayer({ game, onResult, onBack, backLabel = 'More games', o
       return <ChallengeGame key={round} game={game} round={round} onEnd={endScore} />;
     case 'build':
       return <BuildGame key={round} game={game} round={round} onEnd={endWithMistakes} />;
+    case 'pick':
+      return <PickGame key={round} game={game} round={round} picture={picture} onEnd={endWithMistakes} />;
+    case 'spots':
+      return <SpotsGame key={round} game={game} picture={picture} onEnd={endWithMistakes} />;
   }
 }

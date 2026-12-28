@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Repeat, Square, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { LessonVideo } from '@/content/course-topics';
 import { keyOf, play, stop, stopLine, stopList, useArabicVoice, useNow, type Heard } from './player';
+import { useWatched, VideoNotes } from './Watched';
 
 const ON = 'bg-amber-400 text-amber-950 hover:bg-amber-300';
 
@@ -78,33 +79,9 @@ export const Reading = ({ line, idle = '', className = '', children }: { line: H
   );
 };
 
-/** A lesson video. It counts as watched when nearly all of it has really been played, so dragging to the end is not enough. */
+/** A lesson video, on a wide screen. */
 export const Watch = ({ video, onWatched }: { video: LessonVideo; onWatched?: () => void }) => {
-  const now = useNow();
-  const player = useRef<HTMLVideoElement>(null);
-  const told = useRef(false);
-  const waiting = useRef(0);
-  const [failed, setFailed] = useState(false);
-  const [skipped, setSkipped] = useState(false);
-  const watched = () => {
-    if (told.current) return;
-    told.current = true;
-    onWatched?.();
-  };
-  const check = () => {
-    const v = player.current;
-    if (!v?.duration) return;
-    let seconds = 0;
-    for (let i = 0; i < v.played.length; i++) seconds += v.played.end(i) - v.played.start(i);
-    if (seconds > v.duration * 0.9) watched();
-    setSkipped(v.ended && !told.current);
-  };
-  const giveUp = () => { setFailed(true); watched(); };
-  const moving = () => { window.clearTimeout(waiting.current); setFailed(false); };
-  // A very slow connection gives no error, so after half a minute of waiting the lesson can go on without the video.
-  const wait = () => { window.clearTimeout(waiting.current); waiting.current = window.setTimeout(giveUp, 30000); };
-  useEffect(() => () => window.clearTimeout(waiting.current), []);
-  useEffect(() => { if (now.line) player.current?.pause(); }, [now.line]);
+  const { player, handlers, skipped, failed } = useWatched(onWatched);
   return (
     <div className="space-y-3">
       <video
@@ -117,17 +94,10 @@ export const Watch = ({ video, onWatched }: { video: LessonVideo; onWatched?: ()
         width={1920}
         height={1080}
         aria-label={video.title}
-        onPlay={stop}
-        onWaiting={wait}
-        onPlaying={moving}
-        onPause={() => window.clearTimeout(waiting.current)}
-        onTimeUpdate={check}
-        onEnded={check}
-        onError={giveUp}
+        {...handlers}
         className="aspect-video h-auto w-full rounded-2xl bg-emerald-950 shadow-lg"
       />
-      {skipped && onWatched && <p role="status" className="rounded-2xl bg-amber-100 px-4 py-3 text-center font-semibold text-amber-950">You missed some of it. Watch the whole video to go on.</p>}
-      {failed && <p role="status" className="rounded-2xl bg-amber-100 px-4 py-3 text-center font-semibold text-amber-950">The video did not load. Check your internet and open this page again, or carry on with the next step.</p>}
+      <VideoNotes skipped={skipped && Boolean(onWatched)} failed={failed} />
     </div>
   );
 };

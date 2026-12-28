@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, Headphones, Info, MapPin, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PASSAGES, SALAH_LINES, passagesOf, type Passage, type PassageItem } from '@/content/course-passages';
-import { TOPICS, type Topic } from '@/content/course-topics';
+import type { Passage, PassageItem } from '@/content/course-passages';
+import type { Topic } from '@/content/course-topics';
 import { printChart, printSheet } from '@/lib/course/print';
 import { StarMedal } from './CourseArt';
+import { linesOf, type CourseBook } from './courseBook';
 import { BackButton, CoursePanel, GoldBar } from './CoursePanel';
 import { Confetti, GamePlayer, Stars } from './games';
 import { ACTIVITIES, WHEN_ID, activitiesFor, beadKey, blanksFor, starKey, starsFor, whenGame, type Activity } from './heartActivities';
@@ -17,6 +18,7 @@ import type { GameProgress } from './useCourseProgress';
 import { isDue, type Memory } from './useMemory';
 
 interface Props {
+  book: CourseBook;
   topic?: Topic; // only this topic's texts; every text when left out
   text?: Passage;
   play?: string; // an activity, or 'review' or 'when'
@@ -58,16 +60,18 @@ const TextCard = ({ passage, memory, onOpen }: { passage: Passage; memory: Memor
   );
 };
 
-const TextList = ({ topic, progress, memory, onOpen }: Pick<Props, 'topic' | 'progress' | 'memory' | 'onOpen'>) => {
-  const items = topic ? passagesOf(topic.id).flatMap((p) => p.items) : SALAH_LINES;
+const TextList = ({ book, topic, progress, memory, onOpen }: Pick<Props, 'book' | 'topic' | 'progress' | 'memory' | 'onOpen'>) => {
+  const texts = topic ? book.passages.filter((p) => p.topic === topic.id) : book.passages;
+  const items = topic ? texts.flatMap((p) => p.items) : linesOf(book);
   const known = items.filter((i) => memory[i.id]).length;
-  const due = (topic ? items : PASSAGES.flatMap((p) => p.items)).filter((i) => isDue(memory[i.id])).length;
-  const next = (topic ? passagesOf(topic.id) : PASSAGES).find((p) => p.items.some((i) => !memory[i.id]));
-  const hasWords = !topic || topic.id === 'standing' || topic.id === 'words-of-salah';
+  const due = texts.flatMap((p) => p.items).filter((i) => isDue(memory[i.id])).length;
+  const next = texts.find((p) => p.items.some((i) => !memory[i.id]));
+  const isSalah = book.id === 'salah';
+  const hasWords = isSalah && (!topic || topic.id === 'standing' || topic.id === 'words-of-salah');
   return (
     <CoursePanel
       above={topic?.title}
-      arabic={topic ? undefined : 'أَحْفَظُ صَلَاتِي'}
+      arabic={topic ? undefined : book.byHeart}
       title="Learn it by heart"
       below={<GoldBar value={known} total={items.length}>{known} of {items.length} lines by heart</GoldBar>}
     >
@@ -75,14 +79,18 @@ const TextList = ({ topic, progress, memory, onOpen }: Pick<Props, 'topic' | 'pr
         <div className="flex flex-wrap justify-center gap-3">
           {due > 0 && <Button size="lg" className="rounded-full bg-amber-400 font-bold text-amber-950 hover:bg-amber-300" onClick={() => onOpen({ play: 'review' })}><RotateCcw className="mr-2 h-5 w-5" />Review {due} {due === 1 ? 'line' : 'lines'} today</Button>}
           {next && <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => onOpen({ text: next.id, play: 'steps' })}>Learn a new line<ArrowRight className="ml-2 h-5 w-5" /></Button>}
-          <Button size="lg" variant="outline" className="rounded-full" asChild><Link to="/listen"><Headphones className="mr-2 h-5 w-5" />Listen to the whole salah</Link></Button>
-          <Button size="lg" variant="outline" className="rounded-full" onClick={() => printChart(topic?.id)}><Printer className="mr-2 h-5 w-5" />Print my chart</Button>
+          {isSalah && (
+            <>
+              <Button size="lg" variant="outline" className="rounded-full" asChild><Link to="/listen"><Headphones className="mr-2 h-5 w-5" />Listen to the whole salah</Link></Button>
+              <Button size="lg" variant="outline" className="rounded-full" onClick={() => printChart(topic?.id)}><Printer className="mr-2 h-5 w-5" />Print my chart</Button>
+            </>
+          )}
         </div>
-        {(topic ? [topic] : TOPICS).map((t) => (
+        {(topic ? [topic] : book.shelves).map((t) => (topic || texts.some((p) => p.topic === t.id)) && (
           <section key={t.id} aria-label={t.title} className="space-y-3">
             {!topic && <h3 className="font-marcellus text-2xl text-emerald-950">{t.title}{t.extra && <span className="ml-2 align-middle rounded-full bg-indigo-100 px-2.5 py-0.5 font-sans text-xs font-bold text-indigo-950">Extra topic</span>}</h3>}
             <ul className="grid gap-3 sm:grid-cols-2">
-              {passagesOf(t.id).map((p) => <li key={p.id}><TextCard passage={p} memory={memory} onOpen={() => onOpen({ text: p.id })} /></li>)}
+              {texts.filter((p) => p.topic === t.id).map((p) => <li key={p.id}><TextCard passage={p} memory={memory} onOpen={() => onOpen({ text: p.id })} /></li>)}
             </ul>
           </section>
         ))}
@@ -143,7 +151,7 @@ const GROUPS = [
   { key: 'say', title: 'Say it by heart' },
 ] as const;
 
-const TextPage = ({ passage, progress, memory, onOpen }: { passage: Passage } & Pick<Props, 'progress' | 'memory' | 'onOpen'>) => {
+const TextPage = ({ book, passage, progress, memory, onOpen }: { passage: Passage } & Pick<Props, 'book' | 'progress' | 'memory' | 'onOpen'>) => {
   const ways = activitiesFor(passage);
   const known = passage.items.filter((i) => memory[i.id]).length;
   return (
@@ -173,7 +181,7 @@ const TextPage = ({ passage, progress, memory, onOpen }: { passage: Passage } & 
             </ul>
           </section>
         ))}
-        <button type="button" onClick={() => printSheet(passage)} className="mx-auto flex items-center gap-2 text-sm font-bold text-emerald-800 underline underline-offset-4"><Printer className="h-4 w-4" />Print a practice sheet for this text</button>
+        <button type="button" onClick={() => printSheet(passage, book)} className="mx-auto flex items-center gap-2 text-sm font-bold text-emerald-800 underline underline-offset-4"><Printer className="h-4 w-4" />Print a practice sheet for this text</button>
       </div>
     </CoursePanel>
   );
@@ -223,16 +231,16 @@ const WhenGame = ({ onStars, onBack }: { onStars: (n: number) => void; onBack: (
   return <GamePlayer game={game} onResult={onStars} onBack={onBack} backLabel="Back to the texts" onAgain={() => setSeed(`${Date.now()}`)} />;
 };
 
-const Review = ({ topic, memory, onRecalled, onLearned, onPractised, onBack }: Props & { onBack: () => void }) => {
+const Review = ({ book, topic, memory, onRecalled, onLearned, onPractised, onBack }: Props & { onBack: () => void }) => {
   // Chosen once, so a line does not leave the list the moment it is answered.
-  const [items] = useState(() => (topic ? passagesOf(topic.id) : PASSAGES).flatMap((p) => p.items).filter((i) => isDue(memory[i.id])));
+  const [items] = useState(() => book.passages.filter((p) => !topic || p.topic === topic.id).flatMap((p) => p.items).filter((i) => isDue(memory[i.id])));
   if (!items.length) return <p className="py-6 text-center text-lg font-bold text-emerald-800">Nothing to review today. Come back tomorrow, or learn a new line.</p>;
   return <TestMe items={items} onKnew={onRecalled} onForgot={onLearned} onFinish={() => { onPractised(); onBack(); }} onClose={onBack} />;
 };
 
 const LearnByHeart = (props: Props) => {
-  const { topic, text, play, tabs, progress, memory, onLearned, onRecalled, onGame, onPractised, onOpen, onHome } = props;
-  const important = (text ? TOPICS.find((t) => t.id === text.topic) : topic)?.important;
+  const { book, topic, text, play, tabs, progress, memory, onLearned, onRecalled, onGame, onPractised, onOpen, onHome } = props;
+  const important = (text ? book.topics.find((t) => t.id === text.topic) : topic)?.important;
   const learned = (id: string) => { onLearned(id); onPractised(); };
   const toText = () => onOpen(text ? { text: text.id } : {});
 
@@ -244,7 +252,7 @@ const LearnByHeart = (props: Props) => {
       case 'beads':
         return <GoldenBeads passage={passage} isGold={(i) => beadKey(i) in progress.games} onGold={(i) => { onGame(beadKey(i), 1); onPractised(); }} onBack={toText} />;
       case 'next':
-        return <Rounds onStars={stars} onBack={toText}>{(seed, end) => <WhatNext key={seed} passage={passage} seed={seed} onEnd={end} />}</Rounds>;
+        return <Rounds onStars={stars} onBack={toText}>{(seed, end) => <WhatNext key={seed} passage={passage} others={book.passages} seed={seed} onEnd={end} />}</Rounds>;
       case 'order':
         return <Rounds onStars={stars} onBack={toText}>{(seed, end) => <PutInOrder key={seed} passage={passage} seed={seed} onEnd={end} />}</Rounds>;
       case 'meaning':
@@ -279,7 +287,7 @@ const LearnByHeart = (props: Props) => {
         </CoursePanel>
       );
     }
-    if (play === 'when') {
+    if (play === 'when' && book.id === 'salah') {
       return (
         <CoursePanel title="When do we say it?" above="Match the words to their place in the salah">
           <div className="p-5 md:p-8"><WhenGame onStars={(n) => { onGame(WHEN_ID, n); onPractised(); }} onBack={toText} /></div>
@@ -293,8 +301,8 @@ const LearnByHeart = (props: Props) => {
         </CoursePanel>
       );
     }
-    if (text) return <TextPage passage={text} progress={progress} memory={memory} onOpen={onOpen} />;
-    return <TextList topic={topic} progress={progress} memory={memory} onOpen={onOpen} />;
+    if (text) return <TextPage book={book} passage={text} progress={progress} memory={memory} onOpen={onOpen} />;
+    return <TextList book={book} topic={topic} progress={progress} memory={memory} onOpen={onOpen} />;
   };
 
   return (

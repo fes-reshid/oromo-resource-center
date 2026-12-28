@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 
 // The three things a student does each day. Saved in this browser only, and it starts again every day.
 
-export type DailyTask = 'lesson' | 'lines' | 'salah';
+export type DailyTask = 'lesson' | 'lines' | 'salah' | 'wudu';
 
 const storeKey = (key: string) => `orc-course-today:${key}`;
 const localDate = () => {

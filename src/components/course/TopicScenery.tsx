@@ -11,6 +11,12 @@ export const SCENES: Record<Scene, { sky: string; ground: string; road: string; 
   oasis: { sky: 'from-teal-500 via-cyan-200 to-amber-100', ground: 'from-amber-200 via-yellow-300 to-amber-400', road: '#fffaf0', roadEdge: '#b7791f', ink: 'text-amber-950', button: 'bg-cyan-800' },
   orchard: { sky: 'from-fuchsia-300 via-orange-200 to-yellow-100', ground: 'from-yellow-200 via-lime-300 to-green-500', road: '#fff4d6', roadEdge: '#a06a34', ink: 'text-green-950', button: 'bg-fuchsia-800' },
   night: { sky: 'from-slate-950 to-indigo-900', ground: 'from-indigo-900 via-indigo-800 to-blue-900', road: '#e9d9a8', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-indigo-600' },
+  fountain: { sky: 'from-sky-400 via-cyan-200 to-amber-100', ground: 'from-cyan-100 via-teal-200 to-emerald-300', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-teal-950', button: 'bg-teal-700' },
+  rain: { sky: 'from-slate-400 via-sky-200 to-sky-100', ground: 'from-lime-200 via-green-300 to-emerald-500', road: '#f3ecd6', roadEdge: '#8d7a55', ink: 'text-emerald-950', button: 'bg-sky-700' },
+  waterfall: { sky: 'from-teal-500 via-cyan-200 to-cyan-50', ground: 'from-cyan-200 via-teal-300 to-teal-600', road: '#f1ead8', roadEdge: '#7a6a48', ink: 'text-teal-950', button: 'bg-cyan-800' },
+  river: { sky: 'from-sky-300 via-amber-100 to-orange-100', ground: 'from-lime-300 via-green-300 to-emerald-500', road: '#f6e3b4', roadEdge: '#a97e3a', ink: 'text-emerald-950', button: 'bg-emerald-700' },
+  well: { sky: 'from-orange-300 via-amber-200 to-yellow-50', ground: 'from-amber-200 via-yellow-200 to-orange-300', road: '#fffaf0', roadEdge: '#b7791f', ink: 'text-amber-950', button: 'bg-amber-700' },
+  lake: { sky: 'from-indigo-950 via-violet-700 to-rose-300', ground: 'from-blue-900 via-sky-800 to-teal-700', road: '#e9d9a8', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-violet-700' },
 };
 
 const Mosque = ({ fill }: { fill: string }) => (
@@ -125,6 +131,77 @@ export const Horizon = ({ scene }: { scene: Scene }) => (
         <path d="M0 120 V112 Q200 100 400 112 V120 Z" fill="#312e81" />
       </>
     )}
+    {scene === 'fountain' && (
+      <>
+        <circle cx="318" cy="22" r="13" fill="#fff3a8" />
+        <path d="M0 98 V46 H400 V98 Z" fill="#fbecc6" /><path d="M0 41 H400 V48 H0 Z" fill="#d99a2b" /><path d="M0 48 H400 V50.5 H0 Z" fill="#fff7dc" />
+        {[24, 68, 112, 156, 200, 244, 288, 332, 376].map((x) => (
+          <g key={x}><path d={`M${x - 16} 98 V72 Q${x - 16} 60 ${x} 53 Q${x + 16} 60 ${x + 16} 72 V98 Z`} fill="#0f766e" /><path d={`M${x - 12} 98 V73 Q${x - 12} 63 ${x} 57 Q${x + 12} 63 ${x + 12} 73 V98 Z`} fill="#5fc3b4" /><path d={`M${x} 57 V67`} stroke="#b7791f" /><path d={`M${x - 2.5} 67 H${x + 2.5} L${x + 1.8} 73 H${x - 1.8} Z`} fill="#fde68a" /></g>
+        ))}
+        <path d="M0 97 H400 V120 H0 Z" fill="#d3f1ea" /><path d="M0 104 H400 M0 112 H400" stroke="#9ed8cb" strokeWidth=".8" />
+        <g fill="none" stroke="#7dd3fc" strokeWidth="2.2" strokeLinecap="round"><path d="M200 52 Q184 40 178 72 M200 52 Q216 40 222 72 M200 52 Q192 38 187 70 M200 52 Q208 38 213 70" /><path d="M178 78 Q160 74 156 102 M222 78 Q240 74 244 102 M186 80 Q174 80 171 104 M214 80 Q226 80 229 104" strokeWidth="1.9" /></g>
+        <path d="M196 54 H204 V74 H196 Z M194 78 H206 L209 104 H191 Z" fill="#cda85b" /><path d="M172 72 Q200 78 228 72 Q222 84 200 84 Q178 84 172 72 Z" fill="#e7c77d" /><ellipse cx="200" cy="72" rx="28" ry="3.6" fill="#38bdf8" /><circle cx="200" cy="52" r="3.4" fill="#e7b84f" />
+        <path d="M138 102 Q200 112 262 102 L256 114 Q200 124 144 114 Z" fill="#e7c77d" /><ellipse cx="200" cy="102" rx="62" ry="7.5" fill="#cda85b" /><ellipse cx="200" cy="102" rx="57" ry="6" fill="#38bdf8" /><path d="M160 102 Q170 99.5 180 102 T200 102 M206 104 Q216 101.5 226 104 T240 103" stroke="#e0f7ff" strokeWidth="1.2" fill="none" />
+        {[[116, 110, 44], [284, 110, 44], [40, 112, 52], [360, 112, 52]].map(([x, y, h]) => <Cypress key={x} x={x} y={y} h={h} />)}
+      </>
+    )}
+    {scene === 'rain' && (
+      <>
+        <g fill="none" strokeWidth="5">{[['#ef4444', 78], ['#fb923c', 73], ['#fde047', 68], ['#4ade80', 63], ['#38bdf8', 58], ['#818cf8', 53]].map(([c, r]) => <path key={c} d={`M${212 - Number(r)} 104 A${r} ${r} 0 0 1 ${212 + Number(r)} 104`} stroke={`${c}`} opacity=".82" />)}</g>
+        <g fill="#f8fafc"><ellipse cx="124" cy="24" rx="34" ry="13" /><ellipse cx="148" cy="19" rx="26" ry="14" /><ellipse cx="102" cy="22" rx="20" ry="10" /></g><g fill="#dbe4ee"><ellipse cx="128" cy="30" rx="40" ry="7" /></g>
+        <g fill="#f8fafc" opacity=".9"><ellipse cx="300" cy="28" rx="26" ry="9" /><ellipse cx="318" cy="23" rx="17" ry="9" /></g>
+        {[[96, 48], [112, 58], [128, 46], [144, 60], [160, 48], [104, 74], [136, 76], [152, 88], [88, 90], [120, 92], [288, 50], [306, 58], [322, 48]].map(([x, y]) => <path key={`${x}-${y}`} d={`M${x} ${y} l-2.6 8`} stroke="#0284c7" strokeWidth="2.2" strokeLinecap="round" />)}
+        <path d="M0 120 V96 Q90 74 190 98 T400 88 V120 Z" fill="#6cc27c" /><path d="M0 120 V108 Q120 92 240 108 T400 104 V120 Z" fill="#a3dc6e" />
+        <ellipse cx="196" cy="112" rx="34" ry="4.2" fill="#7dd3fc" /><ellipse cx="196" cy="112" rx="17" ry="2" fill="none" stroke="#e0f7ff" strokeWidth="1.2" /><ellipse cx="300" cy="113" rx="20" ry="2.8" fill="#7dd3fc" />
+        {[[60, 100], [340, 98]].map(([x, y]) => <g key={x}><rect x={x - 2} y={y - 10} width="4" height="16" fill="#7c4a21" /><circle cx={x} cy={y - 18} r="12" fill="#2f855a" /><circle cx={x + 8} cy={y - 13} r="8" fill="#3f9d6a" /></g>)}
+      </>
+    )}
+    {scene === 'waterfall' && (
+      <>
+        <path d="M0 120 V44 Q40 26 78 34 Q120 20 162 34 L168 120 Z" fill="#4a7c74" /><path d="M400 120 V40 Q356 24 318 34 Q276 18 236 34 L232 120 Z" fill="#416f69" />
+        <path d="M0 120 V44 Q40 26 78 34 Q120 20 162 34 L160 44 Q118 32 78 46 Q38 38 0 56 Z M400 120 V40 Q356 24 318 34 Q276 18 236 34 L238 44 Q278 30 318 46 Q360 36 400 52 Z" fill="#5fae6d" />
+        <path d="M158 34 Q200 26 240 34 L238 106 H162 Z" fill="#bff0fb" /><path d="M168 34 V104 M180 32 V106 M196 31 V106 M212 32 V106 M226 33 V104" stroke="#fff" strokeWidth="4" strokeDasharray="20 9" /><path d="M174 34 V104 M188 32 V106 M204 31 V106 M219 32 V106" stroke="#5cc8e4" strokeWidth="2.4" strokeDasharray="15 11" />
+        <path d="M60 70 L96 58 L118 78 M96 92 L130 80 M284 62 L312 74 L342 60 M268 92 L300 86" stroke="#335a55" strokeWidth="2.4" fill="none" opacity=".6" />
+        <path d="M0 120 V108 Q200 90 400 108 V120 Z" fill="#22a3b8" /><g fill="#fff" opacity=".85"><ellipse cx="200" cy="105" rx="52" ry="6" /><ellipse cx="172" cy="101" rx="18" ry="5" /><ellipse cx="228" cy="101" rx="18" ry="5" /></g><path d="M100 113 Q120 109 140 113 M262 113 Q282 109 302 113" stroke="#a5f3fc" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        {[[126, 34], [272, 32], [92, 38], [312, 40]].map(([x, y]) => <path key={x} d={`M${x} ${y} q-9 -14 -15 -4 M${x} ${y} q-3 -19 -5 -19 M${x} ${y} q5 -19 7 -17 M${x} ${y} q10 -14 15 -5`} stroke="#1f7a47" strokeWidth="3.2" fill="none" strokeLinecap="round" />)}
+      </>
+    )}
+    {scene === 'river' && (
+      <>
+        <circle cx="286" cy="40" r="15" fill="#fde68a" /><circle cx="286" cy="40" r="23" fill="#fde68a" opacity=".35" />
+        <path d="M0 120 V74 Q70 50 150 72 T300 64 T400 72 V120 Z" fill="#7cc78a" /><path d="M0 120 V88 Q110 74 200 84 T400 84 V120 Z" fill="#a8dc7a" />
+        <path d="M186 80 Q214 88 176 100 Q140 110 122 120 H288 Q250 108 226 98 Q212 90 216 80 Z" fill="#38bdf8" /><path d="M184 98 Q200 93 216 97 M160 110 Q190 103 214 109 M200 117 Q222 112 246 116" stroke="#e0f7ff" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M112 96 Q200 52 288 96 L288 104 H262 Q250 78 200 78 Q150 78 138 104 H112 Z" fill="#c9a36a" /><path d="M112 96 Q200 52 288 96 L288 90 Q200 46 112 90 Z" fill="#e7cfa0" /><path d="M132 95 V86 M152 86 V77 M176 79 V70 M200 77 V68 M224 79 V70 M248 86 V77 M268 95 V86" stroke="#a97e3a" strokeWidth="1.5" />
+        {[[76, 96, 1], [326, 94, 1.1], [48, 104, 0.8], [360, 106, 0.9]].map(([x, y, k]) => <g key={x} transform={`translate(${x} ${y}) scale(${k})`}><rect x="-2.5" y="-12" width="5" height="16" fill="#7c4a21" /><path d="M0 -44 Q-22 -38 -20 -18 Q-18 -8 -8 -10 Q0 -6 8 -10 Q18 -8 20 -18 Q22 -38 0 -44 Z" fill="#3f8f4f" /></g>)}
+        <g stroke="#5a8f3a" strokeWidth="2" strokeLinecap="round"><path d="M128 114 V100 M134 115 V104 M272 114 V101 M278 115 V105" /></g><g fill="#7c4a21"><rect x="126" y="97" width="4" height="8" rx="2" /><rect x="270" y="98" width="4" height="8" rx="2" /></g>
+      </>
+    )}
+    {scene === 'well' && (
+      <>
+        <circle cx="106" cy="34" r="16" fill="#fff7cc" />
+        <path d="M0 120 V88 Q90 62 190 84 T400 76 V120 Z" fill="#efc36a" />
+        <g><path d="M300 90 V68 H334 V90 Z M330 92 V58 H362 V92 Z M52 92 V70 H84 V92 Z" fill="#fff1cf" /><path d="M300 68 Q317 52 334 68 Z M52 70 Q68 54 84 70 Z" fill="#d99a2b" /><path d="M312 90 V80 Q317 75 322 80 V90 Z M342 92 V80 Q346 75 350 80 V92 Z M64 92 V82 Q68 77 72 82 V92 Z" fill="#92502a" /></g>
+        <path d="M0 120 V104 Q200 86 400 104 V120 Z" fill="#e2a94a" />
+        <path d="M168 56 H174 V96 H168 Z M226 56 H232 V96 H226 Z" fill="#7c4a21" /><path d="M156 60 L200 32 L244 60 Z" fill="#a85a2b" /><path d="M156 60 L200 32 L244 60 L238 60 L200 37 L162 60 Z" fill="#c2703a" /><path d="M170 66 H230" stroke="#7c4a21" strokeWidth="4" /><path d="M200 66 V80" stroke="#475569" strokeWidth="1.5" /><path d="M192 80 H208 L205.5 92 H194.5 Z" fill="#64748b" />
+        <path d="M160 92 H240 V112 Q200 122 160 112 Z" fill="#cbd5e1" /><ellipse cx="200" cy="92" rx="40" ry="6.5" fill="#94a3b8" /><ellipse cx="200" cy="92.5" rx="33" ry="4.5" fill="#0ea5e9" /><path d="M160 103 Q200 113 240 103 M180 97.5 V107 M200 99 V109 M220 97.5 V107 M170 106 V114.5 M190 108.5 V117 M210 108.5 V117 M230 106 V114.5" stroke="#94a3b8" strokeWidth="1.5" fill="none" />
+        {[[128, 108, 1], [274, 108, 0.9]].map(([x, y, k]) => (
+          <g key={x} transform={`translate(${x} ${y}) scale(${k})`}><path d="M-2 0 Q-5 -24 2 -46 L5 -46 Q0 -22 3 0 Z" fill="#7c4a21" /><path d="M3 -46 Q-12 -60 -26 -46 Q-10 -52 3 -46 Q-10 -46 -18 -30 Q-6 -42 3 -46 Q18 -60 32 -46 Q16 -52 3 -46 Q16 -46 24 -30 Q12 -42 3 -46 Z" fill="#2f855a" stroke="#2f855a" strokeWidth="2.6" strokeLinejoin="round" /></g>
+        ))}
+      </>
+    )}
+    {scene === 'lake' && (
+      <>
+        <path d="M241 14 A12 12 0 1 0 249 34 A9.6 9.6 0 1 1 241 14 Z" fill="#fde68a" />
+        {[[40, 18], [92, 30], [138, 14], [166, 28], [190, 10], [320, 24], [352, 44], [70, 50], [290, 36]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.4" fill="#fff" />)}
+        <path d="M0 86 V72 Q60 58 120 70 T260 68 T400 70 V86 Z" fill="#3b2a6b" />
+        <g transform="translate(116 35.6) scale(.42)"><Mosque fill="#1d1440" /><path d="M192 120 V102 Q192 95 200 90 Q208 95 208 102 V120 Z" fill="#fde68a" /></g>
+        <path d="M0 85 H400 V120 H0 Z" fill="#2563a8" /><path d="M0 85 H400 V88 H0 Z" fill="#7c8fe0" opacity=".6" />
+        <g fill="#1d1440" opacity=".42"><path d="M164 87 H236 V89.5 H164 Z M170 92 H230 V94 H170 Z M178 97 H222 V99 H178 Z M188 102 H212 V104 H188 Z" /></g><g fill="#fde68a"><path d="M196 87 H204 V89 H196 Z M194 92 H206 V93.6 H194 Z M196 97 H204 V98.6 H196 Z" /><path d="M236 90 H254 V91.8 H236 Z M232 95.5 H258 V97.3 H232 Z M238 101 H252 V102.8 H238 Z" opacity=".75" /></g>
+        <path d="M30 94 H78 M330 100 H384 M286 108 H330 M160 113 H196" stroke="#8fc2f2" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M0 106 H150 V111 H0 Z" fill="#7c4a21" /><path d="M0 106 H150 V107.6 H0 Z" fill="#a9743c" /><path d="M22 111 V120 M62 111 V120 M102 111 V120 M146 100 V120" stroke="#5b3717" strokeWidth="4" />
+        {[[42, 106], [92, 106], [142, 104]].map(([x, y]) => <g key={x}><circle cx={x} cy={y - 16} r="12" fill="#fde68a" opacity=".25" /><path d={`M${x} ${y} V${y - 8}`} stroke="#5b3717" strokeWidth="2.4" /><path d={`M${x - 5} ${y - 9} H${x + 5} L${x + 6} ${y - 20} H${x - 6} Z`} fill="#fff4cf" stroke="#d99a2b" strokeWidth="1.5" /><path d={`M${x - 7} ${y - 20} Q${x} ${y - 28} ${x + 7} ${y - 20} Z`} fill="#d99a2b" /><circle cx={x} cy={y - 14} r="2.4" fill="#f59e0b" /></g>)}
+      </>
+    )}
   </svg>
 );
 
@@ -178,6 +255,36 @@ export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => 
         <g><path d="M30 8 L34 26 L52 30 L34 34 L30 52 L26 34 L8 30 L26 26 Z" fill="#fde68a" opacity=".85" /></g>
       ) : (
         <g><path d="M30 14 L56 54 H4 Z" fill="#7c3aed" /><path d="M30 14 L40 54 H20 Z" fill="#c4b5fd" /><path d="M30 28 L35 54 H25 Z" fill="#fde68a" /></g>
+      ))}
+      {scene === 'fountain' && (odd ? (
+        <g><path d="M22 24 Q14 34 18 46 Q21 55 32 55 Q43 55 45 45 Q47 34 38 24 Z" fill="#d99a2b" /><path d="M24 24 H36 V18 L38 14 H22 L24 18 Z" fill="#b7791f" /><path d="M26 14 Q30 6 34 14 Z" fill="#e7b84f" /><circle cx="30" cy="7" r="2.6" fill="#e7b84f" /><path d="M20 40 Q8 40 9 24 L4 18" stroke="#d99a2b" strokeWidth="4.5" fill="none" strokeLinecap="round" /><path d="M39 21 Q56 22 50 38 Q48 44 43 46" stroke="#b7791f" strokeWidth="3.6" fill="none" strokeLinecap="round" /><path d="M20 36 Q31 41 43 36" stroke="#fff4cf" strokeWidth="2.2" fill="none" /></g>
+      ) : (
+        <g><path d="M18 38 H42 L39 56 H21 Z" fill="#0e7490" /><path d="M16 35 H44 V41 H16 Z" fill="#155e75" /><path d="M22 47 l4 -4 l4 4 l4 -4 l4 4" stroke="#fde68a" strokeWidth="1.8" fill="none" /><rect x="28.5" y="26" width="3" height="10" fill="#7c4a21" /><circle cx="30" cy="17" r="14" fill="#2f855a" />{[[23, 13], [33, 9], [37, 20], [27, 23]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3" fill="#fb923c" />)}</g>
+      ))}
+      {scene === 'rain' && (odd ? (
+        <g><path d="M30 8 Q52 10 54 32 Q48 27 42 32 Q36 27 30 32 Q24 27 18 32 Q12 27 6 32 Q8 10 30 8 Z" fill="#0f766e" /><path d="M30 8 Q41 14 42 32 Q36 27 30 32 Q24 27 18 32 Q19 14 30 8 Z" fill="#fbbf24" /><path d="M30 30 V50 Q30 56 36 56 Q41 56 41 51" stroke="#7c4a21" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
+      ) : (
+        <g><rect x="27" y="36" width="6" height="20" fill="#7c4a21" /><circle cx="30" cy="23" r="17" fill="#2f855a" /><circle cx="19" cy="30" r="10" fill="#3f9d6a" /><circle cx="41" cy="30" r="10" fill="#3f9d6a" />{[[12, 8], [48, 10], [52, 44], [8, 46]].map(([x, y]) => <path key={x} d={`M${x} ${y - 5} Q${x + 5} ${y + 2} ${x} ${y + 5} Q${x - 5} ${y + 2} ${x} ${y - 5} Z`} fill="#0284c7" />)}</g>
+      ))}
+      {scene === 'waterfall' && (odd ? (
+        <g><path d="M4 56 Q2 40 18 38 Q30 28 42 38 Q58 40 56 56 Z" fill="#64748b" /><path d="M18 38 Q30 28 42 38 Q34 44 24 46 Z" fill="#94a3b8" /><path d="M10 30 Q14 20 20 26 M34 24 Q40 12 46 22 M26 26 Q28 14 32 18" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
+      ) : (
+        <g fill="none" stroke="#166534" strokeWidth="4" strokeLinecap="round"><path d="M30 56 Q28 34 10 26 M30 56 Q29 26 22 10 M30 56 Q32 26 40 9 M30 56 Q34 36 52 27 M30 56 Q30 44 14 42 M30 56 Q32 45 48 43" /></g>
+      ))}
+      {scene === 'river' && (odd ? (
+        <g><path d="M14 57 V26 M24 57 V14 M36 57 V20 M46 57 V32" stroke="#4d7c0f" strokeWidth="2.8" strokeLinecap="round" /><g fill="#7c4a21"><rect x="11" y="16" width="6.5" height="16" rx="3.2" /><rect x="21" y="5" width="6.5" height="18" rx="3.2" /><rect x="33" y="11" width="6.5" height="17" rx="3.2" /></g><path d="M14 57 Q4 44 6 32 M36 57 Q50 46 54 34" stroke="#65a30d" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
+      ) : (
+        <g><rect x="27" y="38" width="6" height="19" fill="#7c4a21" /><path d="M30 4 Q8 10 9 30 Q10 42 21 40 Q30 45 39 40 Q50 42 51 30 Q52 10 30 4 Z" fill="#3f8f4f" /><path d="M20 24 Q24 18 30 20 M32 32 Q38 28 42 31" stroke="#7cc78a" strokeWidth="2.6" fill="none" strokeLinecap="round" /></g>
+      ))}
+      {scene === 'well' && (odd ? (
+        <g><path d="M13 26 H47 L42 55 H18 Z" fill="#a9743c" /><path d="M11 22 H49 V28 H11 Z" fill="#7c4a21" /><path d="M16 40 H45" stroke="#7c4a21" strokeWidth="3.4" /><path d="M14 24 Q30 -8 46 24" stroke="#475569" strokeWidth="2.8" fill="none" /><path d="M17 25 Q30 31 43 25 L43 22 H17 Z" fill="#38bdf8" /></g>
+      ) : (
+        <g><path d="M27 57 Q24 38 30 21 L35 21 Q30 40 33 57 Z" fill="#8a5527" /><path d="M32 21 Q17 6 4 20 Q18 14 32 21 Q20 19 12 35 Q23 23 32 21 Q48 6 60 20 Q46 14 32 21 Q46 21 51 35 Q42 23 32 21 Z" fill="#2f855a" stroke="#2f855a" strokeWidth="3" strokeLinejoin="round" /></g>
+      ))}
+      {scene === 'lake' && (odd ? (
+        <g><ellipse cx="30" cy="48" rx="26" ry="7" fill="#1f9d6b" /><path d="M30 48 L54 44 L46 53 Z" fill="#155e75" /><path d="M30 44 Q14 40 14 26 Q24 28 30 40 Q36 28 46 26 Q46 40 30 44 Z" fill="#fbcfe8" /><path d="M30 44 Q20 32 30 16 Q40 32 30 44 Z" fill="#fff" /></g>
+      ) : (
+        <g><circle cx="30" cy="24" r="22" fill="#fde68a" opacity=".22" /><path d="M28 57 V38 H32 V57 Z" fill="#a9743c" /><path d="M20 57 H40 V53 H20 Z" fill="#7c4a21" /><path d="M20 14 H40 L37 38 H23 Z" fill="#fff4cf" stroke="#d99a2b" strokeWidth="2.4" strokeLinejoin="round" /><path d="M17 14 Q30 -1 43 14 Z" fill="#d99a2b" /><path d="M30 19 Q35 27 30 33 Q25 27 30 19 Z" fill="#f59e0b" /></g>
       ))}
     </svg>
   );

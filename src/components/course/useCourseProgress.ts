@@ -64,13 +64,15 @@ export function totalXp(p: GameProgress) {
   return xp;
 }
 
-export function levelFor(xp: number) {
+export interface Level { name: string; min: number }
+
+export function levelFor(xp: number, levels: readonly Level[] = LEVELS) {
   let index = 0;
-  LEVELS.forEach((l, i) => {
+  levels.forEach((l, i) => {
     if (xp >= l.min) index = i;
   });
-  const current = LEVELS[index];
-  const next = LEVELS[index + 1];
+  const current = levels[index];
+  const next = levels[index + 1];
   const pct = next ? Math.round(((xp - current.min) / (next.min - current.min)) * 100) : 100;
   return { index, current, next, pct };
 }

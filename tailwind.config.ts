@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
 	darkMode: ["class"],
@@ -124,6 +125,16 @@ export default {
 					'0%, 100%': { opacity: '1' },
 					'50%': { opacity: '0.25' }
 				},
+				drip: {
+					'0%': { transform: 'translateY(-10px)', opacity: '0' },
+					'25%, 70%': { opacity: '1' },
+					'100%': { transform: 'translateY(16px)', opacity: '0' }
+				},
+				pour: { to: { strokeDashoffset: '-28' } },
+				ripple: {
+					'0%': { transform: 'scale(0.3)', opacity: '0.9' },
+					'100%': { transform: 'scale(1)', opacity: '0' }
+				},
 				'letter-drift': {
 					'0%, 100%': { transform: 'translateY(0)', opacity: '0.12' },
 					'50%': { transform: 'translateY(-14px)', opacity: '0.22' }
@@ -139,9 +150,15 @@ export default {
 				'soft-bounce': 'soft-bounce 1.6s ease-in-out infinite',
 				'letter-drift': 'letter-drift 7s ease-in-out infinite',
 				sway: 'sway 5s ease-in-out infinite',
-				twinkle: 'twinkle 3s ease-in-out infinite'
+				twinkle: 'twinkle 3s ease-in-out infinite',
+				drip: 'drip 1.8s ease-in infinite',
+				pour: 'pour 0.5s linear infinite',
+				ripple: 'ripple 4s ease-out infinite'
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [
+		require("tailwindcss-animate"),
+		plugin(({ addVariant }) => addVariant("short", "@media (max-height: 480px)")), // a phone held sideways
+	],
 } satisfies Config;

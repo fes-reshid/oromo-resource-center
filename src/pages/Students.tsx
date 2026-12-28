@@ -30,13 +30,15 @@ const Students = () => {
   const [params] = useSearchParams();
   // Students start on the course page. “My portal” there opens this page with ?show=portal.
   const showPortal = params.get('show') === 'portal';
-  const openCourse = () => navigate('/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
+  // ?next=course or ?next=wudu: the course that sent someone here to sign in.
+  const next = params.get('next');
+  const openCourse = () => navigate(next === 'wudu' ? '/course?course=wudu' : '/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
 
   const resolve = async (session: Session, username: string | null) => {
     try {
       const staff = await getStaff(session);
       if (staff) {
-        if (params.get('next') === 'course' && !staff.mustChangePassword) return openCourse();
+        if ((next === 'course' || next === 'wudu') && !staff.mustChangePassword) return openCourse();
         return setView({ kind: 'admin', session, staff, changingPassword: Boolean(staff.mustChangePassword) });
       }
       const name = username ?? localStorage.getItem(USERNAME_KEY);

@@ -1,6 +1,6 @@
 import { CloudFog, Ear, Footprints, Forward, Gem, Languages, ListOrdered, PenLine, type LucideIcon } from 'lucide-react';
 import type { Game } from '@/content/course-january-2027';
-import { PASSAGES, chunksOf, passagesOf, type Chunk, type Passage, type PassageItem } from '@/content/course-passages';
+import { PASSAGES, chunksOf, type Chunk, type Passage, type PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
 import { GAPS } from '@/content/missing-words';
 import { shuffled } from './games';
@@ -47,12 +47,12 @@ export function orderSets(passage: Passage): Chunk[][] {
   return Array.from({ length: sets }, (_, i) => chunks.slice(i * size, (i + 1) * size));
 }
 
-/** Three choices for the part that follows. Never two that read the same. */
-export function nextOptions(passage: Passage, at: number, seed: string): Chunk[] {
+/** Three choices for the part that follows, from this text first and then from the others of its topic. Never two that read the same. */
+export function nextOptions(passage: Passage, others: Passage[], at: number, seed: string): Chunk[] {
   const right = passage.chunks[at];
   const pool = [
     ...shuffled(passage.chunks.filter((_, i) => i !== at - 1), `${seed}:own`),
-    ...shuffled(passagesOf(passage.topic).flatMap((p) => p.chunks), `${seed}:topic`),
+    ...shuffled(others.filter((p) => p.topic === passage.topic).flatMap((p) => p.chunks), `${seed}:topic`),
   ];
   const picked = [right];
   for (const c of pool) {

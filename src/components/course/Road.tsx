@@ -1,5 +1,5 @@
 import { Check, DoorClosed, DoorOpen, Lock, Trophy } from 'lucide-react';
-import { TOPICS, type Topic } from '@/content/course-topics';
+import type { Topic } from '@/content/course-topics';
 import { Stars } from './games';
 import { Decor, Horizon, Lantern, SCENES } from './TopicScenery';
 import { challengeDone, lessonDone, topicDone } from './topicProgress';
@@ -19,14 +19,13 @@ const roadPath = (count: number) => {
 };
 
 /** The lessons of one topic along a painted road, ending at the door to the next topic. */
-const Road = ({ topic, progress, unlockAll, onOpen, onTopic }: {
-  topic: Topic; progress: GameProgress; unlockAll: boolean; onOpen: (id: string) => void; onTopic: (id: string) => void;
+const Road = ({ topic, following, progress, unlockAll, onOpen, onTopic }: {
+  topic: Topic; following?: Topic; progress: GameProgress; unlockAll: boolean; onOpen: (id: string) => void; onTopic: (id: string) => void;
 }) => {
   const scene = SCENES[topic.scene];
   const doneFlags = topic.lessons.map((s) => lessonDone(s, progress));
   const finished = topicDone(topic, progress);
   const allLessons = doneFlags.every(Boolean);
-  const following = TOPICS[TOPICS.indexOf(topic) + 1];
 
   const nodes = [
     ...topic.lessons.map((s, i) => ({

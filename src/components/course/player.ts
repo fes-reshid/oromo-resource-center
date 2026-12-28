@@ -55,6 +55,9 @@ export function stop() {
   if (now !== QUIET) set(QUIET);
 }
 
+/** How many seconds of the recording have been read. */
+export const soundTime = () => audio?.currentTime ?? 0;
+
 /** Stops only if this line, or this text, is what is playing. */
 export const stopLine = (line: string) => { if (now.line === line) stop(); };
 export const stopList = (list: string) => { if (now.list === list) stop(); };

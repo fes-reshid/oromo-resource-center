@@ -768,7 +768,9 @@ export type Game =
   | { id: string; kind: 'memory'; title: string; intro: string; module: string; show: number; pairs: { left: string; right: string }[] }
   | { id: string; kind: 'blanks'; title: string; intro: string; module: string; items: { text: string; answer: string; options: string[] }[] }
   | { id: string; kind: 'challenge'; title: string; intro: string; module: string; count: number }
-  | { id: string; kind: 'build'; title: string; intro: string; module: string; words: string[] };
+  | { id: string; kind: 'build'; title: string; intro: string; module: string; words: string[] }
+  | { id: string; kind: 'pick'; title: string; intro: string; module: string; items: { text: string; right: boolean; art?: string }[] } // tap every one that is right
+  | { id: string; kind: 'spots'; title: string; intro: string; module: string; pictures: { art: string; title: string; spots: { text: string; x: number; y: number }[] }[] }; // tap every dry spot; x and y are percentages of the picture
 
 export const GAMES: Game[] = [
   {

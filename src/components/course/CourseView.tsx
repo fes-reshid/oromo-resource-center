@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass, Crown,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass,
   Footprints, Gamepad2, GraduationCap, Layers, Lightbulb, ListOrdered, Lock, MapPin, Moon, Puzzle, ScrollText,
   Sparkles, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
@@ -15,20 +15,13 @@ import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import { Listen } from './Listen';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
 import ClassPlan from './ClassPlan';
+import type { CourseProps } from './CourseFrame';
+import { LevelUp } from './LevelUp';
 import SalahCourse from './SalahCourse';
 import {
-  XP, badgesFor, isScoreGame, levelFor, scoreStars, totalXp, useCourseProgress,
+  XP, badgesFor, isScoreGame, scoreStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
 } from './useCourseProgress';
-
-interface Props {
-  // Used only to keep each student's progress apart on a shared device.
-  progressKey: string;
-  greetingName: string;
-  isAdmin: boolean;
-  onSignOut: () => void;
-  onBackToPortal: () => void;
-}
 
 // ---------------------------------------------------------------------------
 // Look and feel
@@ -61,7 +54,7 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
   complete: Trophy,
 };
 
-const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal, build: Shapes };
+const GAME_ICONS: Record<Game['kind'], LucideIcon> = { order: ListOrdered, match: Puzzle, sort: Layers, speed: Timer, memory: Brain, blanks: PenLine, challenge: Medal, build: Shapes, pick: Check, spots: Target };
 const GAME_GRADS = ['from-sky-500 to-indigo-600', 'from-violet-500 to-purple-700', 'from-pink-500 to-rose-600', 'from-cyan-500 to-sky-700', 'from-lime-500 to-emerald-600', 'from-orange-500 to-amber-600', 'from-rose-500 to-fuchsia-600', 'from-teal-500 to-cyan-700', 'from-indigo-500 to-blue-700', 'from-amber-500 to-red-500'];
 
 const moduleOf = (lessonId: string) => COURSE.find((m) => m.lessons.some((l) => l.id === lessonId));
@@ -392,31 +385,14 @@ const GameView = ({ game, best, onResult, onBack }: { game: Game; best: number |
 // Course home
 // ---------------------------------------------------------------------------
 
-const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPortal }: Props) => {
+const WuduCourse = lazy(() => import('./WuduCourse'));
+
+const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPortal }: CourseProps) => {
   const [params, setParams] = useSearchParams();
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
   const lessonId = params.get('lesson');
   const gameId = params.get('game');
   const quizOpen = params.get('quiz') === '1';
-
-  // Celebrate when the child moves up a level.
-  const xp = totalXp(progress);
-  const { index: levelIndex, current: { name: levelName } } = levelFor(xp);
-  const lastLevel = useRef(levelIndex);
-  const [levelUp, setLevelUp] = useState<string | null>(null);
-  const [burst, setBurst] = useState(0);
-  useEffect(() => {
-    if (levelIndex > lastLevel.current) {
-      setLevelUp(levelName);
-      setBurst((b) => b + 1);
-    }
-    lastLevel.current = levelIndex;
-  }, [levelIndex, levelName]);
-  useEffect(() => {
-    if (!levelUp) return;
-    const t = window.setTimeout(() => setLevelUp(null), 3500);
-    return () => window.clearTimeout(t);
-  }, [levelUp]);
 
   const found = useMemo(() => {
     const module = lessonId ? moduleOf(lessonId) : undefined;
@@ -446,16 +422,9 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     />
   );
 
-  const levelUpNote = levelUp && (
-    <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
-      <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
-        <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
-      </div>
-    </div>
-  );
-
+  const levelUp = <LevelUp xp={totalXp(progress)} />;
   // Students see only the Salah Course.
-  if (!isAdmin) return <><Confetti burst={burst} />{levelUpNote}{course}</>;
+  if (!isAdmin) return <>{levelUp}{course}</>;
 
   let page: React.ReactNode;
   if (params.get('part') || params.get('topic')) {
@@ -544,11 +513,16 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
 
   return (
     <>
-      <Confetti burst={burst} />
-      {levelUpNote}
+      {levelUp}
       {page}
     </>
   );
+};
+
+/** The address says which course is open: ?course=wudu, or the Salah Course. */
+const CourseView = (props: CourseProps) => {
+  const [params] = useSearchParams();
+  return params.get('course') === 'wudu' ? <Suspense fallback={null}><WuduCourse {...props} /></Suspense> : <SalahView {...props} />;
 };
 
 export default CourseView;

@@ -19,6 +19,17 @@ export interface MatnLine {
 
 export interface LessonVideo { src: string; poster: string; title: string }
 
+/** One thing to learn from its picture. */
+export interface PicturePoint {
+  art: string; // which picture
+  ar: string;
+  tr: string;
+  en: string;
+  how: string;
+  times?: number; // how many times it is done
+  audio?: string;
+}
+
 export interface TopicLesson {
   id: string;
   memo: string; // progress key for "memorised"; changing it loses students' saved progress
@@ -26,13 +37,16 @@ export interface TopicLesson {
   arabicTitle: string;
   intro: string;
   video?: LessonVideo; // watched before the lesson starts
-  lines: MatnLine[];
-  points?: (string | { ar: string; en: string })[];
+  lines: MatnLine[]; // learned by heart. A lesson can have none
+  pictures?: PicturePoint[]; // shown one at a time
+  follow?: { at: number; art: string; ar: string; en: string }[]; // the parts of the first line, and the second of its recording where each one starts
+  points?: (string | { ar?: string; en: string; art?: string })[];
+  proof?: MatnLine; // where the lesson comes from, to read together
   note?: string;
   activity: Game;
 }
 
-export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'night';
+export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'night' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake';
 
 export interface Topic {
   scene: Scene;

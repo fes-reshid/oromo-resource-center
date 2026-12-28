@@ -67,6 +67,7 @@ const ROUTES = [
   '/students',
   '/students/register',
   '/course',
+  '/wudu',
   '/parents',
   '/listen',
 ];
@@ -84,6 +85,11 @@ const OVERRIDES = featuredEvent
 OVERRIDES['/course'] = {
   title: 'The Salah Course | Oromo Resource Centre Inc',
   description: 'Learn your whole salah by heart, from wudu to the final salam. For students of the January Islamic workshop.',
+};
+
+OVERRIDES['/wudu'] = {
+  title: 'The Wudu Course | Oromo Resource Centre Inc',
+  description: 'Learn to make a beautiful wudu, step by step, and say the du‘a after it by heart with our teacher.',
 };
 
 OVERRIDES['/parents'] = {
