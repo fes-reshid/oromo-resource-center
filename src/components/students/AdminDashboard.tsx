@@ -372,7 +372,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="progress">
           <Minimisable id="admin-progress" title="Student progress">
-            <ProgressPanel session={session} students={students} onOpenStudent={setOpenStudent} />
+            <ProgressPanel session={session} students={students} openId={openStudent} onOpenStudent={setOpenStudent} />
           </Minimisable>
         </TabsContent>
 
