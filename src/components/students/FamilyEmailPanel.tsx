@@ -180,7 +180,10 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
           size="sm"
           className="shrink-0"
           disabled={!allFamilyEmails.length}
-          onClick={() => setBroadcastOpen(true)}
+          onClick={() => {
+            if (!broadcastBody.trim()) setBroadcastBody(`Salaam,\n\n\n\nPlease also join our parents' WhatsApp group for updates: ${WHATSAPP_LINK}\n\nRegards,\nORC`);
+            setBroadcastOpen(true);
+          }}
         >
           <Send className="h-4 w-4 mr-2" />Email all families
         </Button>
