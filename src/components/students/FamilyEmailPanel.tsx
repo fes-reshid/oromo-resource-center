@@ -15,6 +15,7 @@ import type { Doc } from '@/lib/students/firestore';
 // Gmail account the family emails open in (it must be signed in in this browser).
 const SEND_FROM = 'orcmasjid@gmail.com';
 const SITE_LINK = 'https://oromorc.org/students';
+const WHATSAPP_LINK = 'https://chat.whatsapp.com/CSTxqbN7D5mChLLTg1uPim';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 const validEmail = (e: string) => EMAIL_RE.test(e.trim()) && !/\.@|@\./.test(e);
@@ -93,6 +94,7 @@ export function emailFor(parent: string, logins: FreshLogin[], program = '') {
     (one
       ? `The first time ${names[0]} signs in, ${names[0]} chooses a new password.\n\n`
       : `The first time each child signs in, they choose their own new password.\n\n`) +
+    `Please also join our parents' WhatsApp group for updates: ${WHATSAPP_LINK}\n\n` +
     `Regards,\nORC`;
   return { subject, body };
 }
@@ -101,7 +103,7 @@ const textFor = (logins: FreshLogin[]) =>
   `Salaam, here ${logins.length === 1 ? 'is the login' : 'are the logins'} for the Oromo Resource Centre student page. ` +
   `Go to ${SITE_LINK}. ` +
   logins.map((l) => `${l.firstName}: username ${l.username}, password ${l.password}`).join('. ') +
-  `. They choose a new password the first time. ORC`;
+  `. They choose a new password the first time. Please also join our parents' WhatsApp group: ${WHATSAPP_LINK} ORC`;
 
 const gmailLink = (to: string[], subject: string, body: string) =>
   `https://mail.google.com/mail/?authuser=${encodeURIComponent(SEND_FROM)}&view=cm&fs=1` +
