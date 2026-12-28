@@ -3,8 +3,9 @@ import type { Posture } from '@/content/salah-walk';
 // Painted artwork for the course home and the whole-salah practice. Plain SVG shapes, no people or animals.
 
 const STARS: [number, number, number][] = [
-  [60, 40, 1.6], [120, 96, 1.2], [176, 28, 1.8], [236, 82, 1.3], [300, 34, 1.5], [352, 104, 1.1], [420, 26, 1.7], [470, 86, 1.2], [536, 44, 1.6],
-  [586, 116, 1.2], [700, 38, 1.5], [744, 104, 1.8], [30, 130, 1.3], [-40, 60, 1.5], [-120, 110, 1.2], [-190, 40, 1.6], [-260, 90, 1.3], [-300, 30, 1.4], [208, 142, 1.1], [660, 150, 1.4], [776, 60, 1.2], [510, 136, 1.1], [96, 168, 1.4],
+  [60, 40, 1.6], [120, 96, 1.2], [176, 28, 1.8], [236, 82, 1.3], [300, 34, 1.5], [352, 104, 1.1], [420, 26, 1.7], [470, 86, 1.2], [536, 44, 1.6], [586, 116, 1.2], [700, 38, 1.5], [744, 104, 1.8], [30, 130, 1.3], [510, 136, 1.1],
+  [-730, 214, 1.8], [-640, 178, 1.4], [-560, 236, 1.7], [-470, 170, 1.8], [-390, 220, 1.4], [-300, 180, 1.8], [-220, 238, 1.5], [-140, 174, 1.8], [-70, 226, 1.4], [10, 184, 1.8],
+  [80, 238, 1.5], [150, 196, 1.8], [214, 168, 1.4], [330, 214, 1.5], [470, 178, 1.6], [560, 246, 1.4], [690, 170, 1.8], [726, 236, 1.5], [786, 192, 1.8], [842, 224, 1.5], [906, 176, 1.7], [962, 226, 1.4], [1024, 184, 1.8], [1080, 220, 1.5],
 ];
 
 const Cypress = ({ x, y, h, fill }: { x: number; y: number; h: number; fill: string }) => (
@@ -21,9 +22,9 @@ const Minaret = ({ x }: { x: number }) => (
   </g>
 );
 
-/** An emerald dawn over a mosque, with a road leading to its door. The mosque is in the middle on a phone, and on the right on a big screen. */
+/** An emerald dawn over a mosque on the right, with a road leading to its door. There is room for words on the left. */
 export const HeroScene = () => (
-  <svg aria-hidden viewBox="-330 0 1130 460" preserveAspectRatio="xMidYMax slice" className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-[64.6%] lg:inset-0 lg:w-full lg:translate-x-0">
+  <svg aria-hidden viewBox="-746 0 1860 443" preserveAspectRatio="xMidYMax slice" className="absolute bottom-0 right-[-12.6rem] h-full w-auto max-w-none sm:inset-0 sm:w-full">
     <defs>
       <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#022c22" />
@@ -36,14 +37,14 @@ export const HeroScene = () => (
       <radialGradient id="moon-glow"><stop offset="0" stopColor="#fef3c7" stopOpacity=".5" /><stop offset="1" stopColor="#fef3c7" stopOpacity="0" /></radialGradient>
       <linearGradient id="hero-dome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0f6a54" /><stop offset=".45" stopColor="#1b8a6b" /><stop offset="1" stopColor="#0a4a3c" /></linearGradient>
     </defs>
-    <rect x="-330" width="1130" height="460" fill="url(#hero-sky)" />
+    <rect x="-746" width="1860" height="460" fill="url(#hero-sky)" />
     <circle cx="400" cy="330" r="220" fill="url(#hero-glow)" />
-    {STARS.map(([x, y, r], i) => <circle key={x} cx={x} cy={y} r={r} fill="#fff7d6" className="motion-safe:animate-twinkle" style={{ animationDelay: `${(i % 6) * 0.5}s` }} />)}
-    <circle cx="640" cy="82" r="56" fill="url(#moon-glow)" />
-    <path d="M652 58 A26 26 0 1 0 664 100 A21 21 0 1 1 652 58 Z" fill="#fde68a" />
+    {STARS.map(([x, y, r], i) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fff7d6" className="motion-safe:animate-twinkle" style={{ animationDelay: `${(i % 6) * 0.5}s` }} />)}
+    <circle cx="604" cy="230" r="56" fill="url(#moon-glow)" />
+    <path d="M616 206 A26 26 0 1 0 628 248 A21 21 0 1 1 616 206 Z" fill="#fde68a" />
 
-    <path d="M-330 336 Q-100 391 0 346 Q110 296 240 334 T500 322 T800 340 V460 H-330 Z" fill="#2b7a5e" opacity=".55" />
-    <path d="M-330 352 Q-170 407 0 366 Q150 330 300 358 T620 350 T800 362 V460 H-330 Z" fill="#17614b" opacity=".85" />
+    <path d="M-746 356 Q-660 354 -580 334 Q-460 304 -330 336 Q-100 391 0 346 Q110 296 240 334 T500 322 T800 340 Q900 380 1114 334 V460 H-746 Z" fill="#2b7a5e" opacity=".55" />
+    <path d="M-746 372 Q-700 370 -640 352 Q-480 300 -330 352 Q-170 407 0 366 Q150 330 300 358 T620 350 Q720 328 820 356 T1114 352 V460 H-746 Z" fill="#17614b" opacity=".85" />
 
     <g>
       <Minaret x={262} /><Minaret x={538} />
@@ -60,12 +61,12 @@ export const HeroScene = () => (
       {[306, 332, 356, 444, 468, 494].map((x) => <path key={x} d={`M${x - 7} 358 V336 Q${x - 7} 328 ${x} 323 Q${x + 7} 328 ${x + 7} 336 V358 Z`} fill="#fcd34d" />)}
     </g>
 
-    <path d="M-330 370 Q-170 413 0 384 Q190 352 400 378 T800 372 V460 H-330 Z" fill="#0f5a45" />
-    {[[150, 392, 66], [178, 396, 48], [214, 390, 58], [586, 390, 58], [622, 396, 48], [650, 390, 66], [56, 398, 54], [740, 392, 56], [-70, 404, 58], [-216, 396, 70], [-244, 398, 50]].map(([x, y, h]) => <Cypress key={x} x={x} y={y} h={h} fill="#053b2f" />)}
-    <path d="M-330 400 Q-170 438 0 412 Q200 382 400 402 T800 398 V460 H-330 Z" fill="#0b4a39" />
+    <path d="M-746 392 Q-680 390 -600 376 Q-450 344 -330 370 Q-170 413 0 384 Q190 352 400 378 T800 372 T1114 378 V460 H-746 Z" fill="#0f5a45" />
+    {[[150, 392, 66], [178, 396, 48], [214, 390, 58], [586, 390, 58], [622, 396, 48], [650, 390, 66], [56, 398, 54], [740, 392, 56], [-70, 404, 58], [-216, 396, 70], [-244, 398, 50], [-420, 372, 62], [-448, 374, 46], [-690, 396, 68], [-718, 398, 50], [842, 386, 66], [872, 390, 48], [1010, 388, 62], [1040, 392, 46]].map(([x, y, h]) => <Cypress key={x} x={x} y={y} h={h} fill="#053b2f" />)}
+    <path d="M-746 412 Q-690 412 -620 400 Q-460 368 -330 400 Q-170 438 0 412 Q200 382 400 402 T800 398 T1114 404 V460 H-746 Z" fill="#0b4a39" />
     <path d="M388 378 C392 392 428 398 424 414 C420 430 352 432 330 460 H470 C466 440 470 424 456 410 C444 396 414 392 412 378 Z" fill="#f6e3b4" />
     <path d="M400 384 C404 396 440 400 438 414 C434 432 400 436 396 460" fill="none" stroke="#c79a4b" strokeWidth="2.4" strokeDasharray="7 9" />
-    {[[60, 436], [-120, 444], [-280, 438], [120, 448], [236, 442], [556, 440], [660, 446], [736, 434]].map(([x, y], i) => (
+    {[[60, 426], [-120, 432], [-280, 424], [-470, 426], [-640, 430], [120, 434], [236, 428], [556, 426], [660, 432], [736, 422], [830, 432], [930, 424], [1060, 430]].map(([x, y], i) => (
       <g key={x}><circle cx={x} cy={y} r="4.6" fill={i % 2 ? '#fda4af' : '#fde68a'} /><circle cx={x + 11} cy={y + 5} r="3.6" fill={i % 2 ? '#fde68a' : '#fbcfe8'} /><circle cx={x - 9} cy={y + 6} r="3.2" fill="#fff" /></g>
     ))}
   </svg>

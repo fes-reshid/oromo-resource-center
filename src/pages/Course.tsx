@@ -33,6 +33,16 @@ const CalligraphyBackdrop = () => (
   </div>
 );
 
+/** Shown for a moment after the sign-in, in the colours and the place of the course itself. */
+const Opening = () => (
+  <div role="status" className="grid min-h-[17rem] place-items-center rounded-[2rem] border-[3px] border-amber-300 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-center text-white shadow-2xl">
+    <div>
+      <p className="font-marcellus text-3xl md:text-5xl">The Salah Course</p>
+      <p className="mt-2 font-semibold text-amber-200 motion-safe:animate-pulse">Opening your course…</p>
+    </div>
+  </div>
+);
+
 const USERNAME_KEY = 'orc-student-username';
 
 type View =
@@ -77,14 +87,14 @@ const Course = () => {
     navigate('/students');
   };
 
-  const isOpen = view.kind === 'open';
+  const isCourse = view.kind === 'open' || view.kind === 'loading';
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
 
       {/* The open course has its own painted banner. */}
-      {!isOpen && (
+      {!isCourse && (
         <section className="relative h-72 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800">
           <CalligraphyBackdrop />
           <div className="absolute inset-0 flex items-center justify-center px-4">
@@ -97,15 +107,15 @@ const Course = () => {
         </section>
       )}
 
-      <main id="main-content" className={`container mx-auto px-4 max-w-6xl ${isOpen ? 'py-5 md:py-8' : 'py-12 md:py-16'}`}>
-        {view.kind === 'loading' && <p className="text-center text-muted-foreground py-20">Loading…</p>}
+      <main id="main-content" className={`container mx-auto px-4 max-w-6xl ${isCourse ? 'py-4 md:py-5' : 'py-12 md:py-16'}`}>
+        {view.kind === 'loading' && <Opening />}
 
         {view.kind === 'signedOut' && (
           <Card className="border-0 shadow-xl max-w-lg mx-auto">
             <CardContent className="py-12 text-center space-y-4">
               <Lock className="h-10 w-10 text-primary mx-auto" />
               <h2 className="text-2xl font-bold">Please sign in first</h2>
-              <p className="text-muted-foreground">The Salah Course is for registered students. Sign in on the Student Portal with your username and password, then open the course.</p>
+              <p className="text-muted-foreground">The Salah Course is for registered students. Sign in on the Student Portal with your username and password, and it opens by itself.</p>
               <Button asChild size="lg"><Link to="/students?next=course">Go to the Student Portal</Link></Button>
               <p className="text-sm"><Link to="/parents" className="text-primary underline">Parents: see how the course works</Link></p>
             </CardContent>
@@ -135,13 +145,13 @@ const Course = () => {
         )}
 
         {view.kind === 'open' && (
-          <Suspense fallback={<p className="text-center text-muted-foreground py-20">Loading the course…</p>}>
+          <Suspense fallback={<Opening />}>
             <CourseView
               progressKey={view.progressKey}
               greetingName={view.greetingName}
               isAdmin={view.admin}
               onSignOut={signOut}
-              onBackToPortal={() => navigate('/students')}
+              onBackToPortal={() => navigate('/students?show=portal')}
             />
           </Suspense>
         )}

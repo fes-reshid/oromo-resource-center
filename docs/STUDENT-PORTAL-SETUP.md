@@ -12,8 +12,10 @@ are kept in Firebase (Google), on the free Spark plan. No card is needed.
   → `abdula`). Short last names are used whole (`Ali` → `alif`). If taken, a
   number is added (`abdula2`). Students must choose their own password the
   first time they sign in.
-- **Student view**: attendance, average score, a progress chart, progress by
-  subject, and every lesson note. A student can only ever see their own.
+- **Student view**: after signing in, a student lands on the Salah Course
+  (`/course`). "My portal" there opens their attendance, average score, a
+  progress chart, progress by subject, and every lesson note. A student can
+  only ever see their own.
 - **Admin view** (sign in with your own email): registrations waiting, "Give
   login" (makes the username and a first password, with copy and print
   buttons), the student list with search and CSV download, a panel per student

@@ -219,7 +219,7 @@ export function QuizRun({
         <span>
           Question {index + 1} of {questions.length}
         </span>
-        <span className="inline-flex items-center gap-1 text-amber-600">
+        <span className="inline-flex items-center gap-1 text-amber-800">
           <Zap className="h-4 w-4" /> {score} right
         </span>
       </div>

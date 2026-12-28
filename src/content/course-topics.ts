@@ -32,7 +32,7 @@ export interface TopicLesson {
   activity: Game;
 }
 
-export type Scene = 'garden' | 'dawn' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'night';
+export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'night';
 
 export interface Topic {
   scene: Scene;
@@ -48,7 +48,7 @@ export interface Topic {
   review: QuizQuestion[];
 }
 
-/** The nine conditions of salah, in order: listed in “The conditions of salah”, then learned in the two lessons after it. */
+/** The nine conditions of salah, in order: listed in “What is a condition?”, then learned in the two lessons after it. */
 const CONDITIONS: MatnLine[] = [
   { ar: 'الْإِسْلَامُ', tr: 'Al-Islām', en: 'Being Muslim.' },
   { ar: 'الْعَقْلُ', tr: 'Al-‘aql', en: 'Having a sound mind.' },
@@ -342,11 +342,77 @@ export const TOPICS: Topic[] = [
         },
       },
       {
+        id: 'how-we-pray',
+        memo: 'w1d2-memo-how-we-pray',
+        title: 'How we pray',
+        arabicTitle: 'كَيْفِيَّةُ الصَّلَاة',
+        intro: 'The Prophet ﷺ told us to pray exactly as he prayed. Every salah follows the same cycle of standing, bowing and prostrating.',
+        lines: [
+          {
+            ar: 'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي',
+            tr: 'Ṣallū kamā ra’aytumūnī uṣallī',
+            en: 'Pray as you have seen me praying.',
+            source: 'Sahih al-Bukhari 631',
+          },
+        ],
+        points: [
+          'Face the Qiblah and make the intention.',
+          'Say Allahu akbar to begin.',
+          'Stand and recite al-Fatihah and more Qur’an.',
+          'Bow (ruku‘) and say the tasbih.',
+          'Stand up straight again.',
+          'Go down into sujud and say the tasbih.',
+          'Sit up, then go into a second sujud.',
+          'Repeat this for each rak‘ah, then sit for the tashahhud.',
+          'Finish by saying the salam.',
+        ],
+        note: 'This is the overall shape of every salah. The exact wording and some details differ a little between the schools of fiqh, so follow your teacher.',
+        activity: {
+          id: 'w1d2-how-we-pray',
+          kind: 'order',
+          module: 'w1d2',
+          title: 'The shape of salah',
+          intro: 'Tap the parts of salah in the right order.',
+          items: [
+            'Face the Qiblah, make the intention',
+            'Say Allahu akbar to begin',
+            'Stand and recite',
+            'Bow (ruku‘)',
+            'Stand up straight again',
+            'Go down into sujud',
+            'Sit up between the two sujud',
+            'Go into the second sujud',
+            'Sit for the tashahhud',
+            'Finish with the salam',
+          ],
+        },
+      },
+    ],
+    reviewKey: 'w1d2-review',
+    review: [
+      { question: 'Salah is the ___ pillar of Islam.', options: ['Second', 'Fourth', 'Fifth'], answer: 0 },
+      { question: 'What is a rak‘ah?', options: ['One full unit of standing, bowing and two prostrations', 'A type of du‘a', 'A name for wudu'], answer: 0 },
+      { question: 'The first thing judged on the Day of Judgement is…', options: ['Our prayer', 'Our wealth', 'Our food'], answer: 0 },
+      { question: 'Qur’an 20:14 says we worship Allah and pray for…', options: ['His remembrance', 'A reward only', 'Other people to see'], answer: 0 },
+      { question: 'What does salah keep us away from?', options: ['Shameful and wrong deeds', 'Eating and drinking', 'Speaking'], answer: 0 },
+      { question: 'The Prophet ﷺ told us to pray…', options: ['As we have seen him pray', 'However we like', 'Only on Fridays'], answer: 0 },
+      { question: 'How do we start the prayer?', options: ['Allāhu akbar', 'As-salāmu ‘alaykum', 'Amin'], answer: 0 },
+      { question: 'What comes straight after standing and reciting?', options: ['Bowing (ruku‘)', 'Sujud', 'The salam'], answer: 0 },
+    ],
+  },
+  {
+    id: 'conditions',
+    scene: 'gate',
+    title: 'The 9 conditions of salah',
+    arabicTitle: 'شُرُوطُ الصَّلَاة',
+    blurb: 'What must be ready before we pray',
+    lessons: [
+      {
         id: 'conditions-of-salah',
         memo: 'w1d2-memo-conditions-of-salah',
-        title: 'The conditions of salah',
-        arabicTitle: 'شُرُوطُ الصَّلَاة',
-        intro: 'Conditions come before the prayer starts. All nine must be there for the salah to count.',
+        title: 'What is a condition?',
+        arabicTitle: 'مَا هُوَ الشَّرْط',
+        intro: 'A shart (condition) is something we need before the salah starts. There are nine, and all nine must be there for the salah to count.',
         video: CONDITIONS_VIDEO,
         lines: [
           {
@@ -428,67 +494,18 @@ export const TOPICS: Topic[] = [
           ],
         },
       },
-      {
-        id: 'how-we-pray',
-        memo: 'w1d2-memo-how-we-pray',
-        title: 'How we pray',
-        arabicTitle: 'كَيْفِيَّةُ الصَّلَاة',
-        intro: 'The Prophet ﷺ told us to pray exactly as he prayed. Every salah follows the same cycle of standing, bowing and prostrating.',
-        lines: [
-          {
-            ar: 'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي',
-            tr: 'Ṣallū kamā ra’aytumūnī uṣallī',
-            en: 'Pray as you have seen me praying.',
-            source: 'Sahih al-Bukhari 631',
-          },
-        ],
-        points: [
-          'Face the Qiblah and make the intention.',
-          'Say Allahu akbar to begin.',
-          'Stand and recite al-Fatihah and more Qur’an.',
-          'Bow (ruku‘) and say the tasbih.',
-          'Stand up straight again.',
-          'Go down into sujud and say the tasbih.',
-          'Sit up, then go into a second sujud.',
-          'Repeat this for each rak‘ah, then sit for the tashahhud.',
-          'Finish by saying the salam.',
-        ],
-        note: 'This is the overall shape of every salah. The exact wording and some details differ a little between the schools of fiqh, so follow your teacher.',
-        activity: {
-          id: 'w1d2-how-we-pray',
-          kind: 'order',
-          module: 'w1d2',
-          title: 'The shape of salah',
-          intro: 'Tap the parts of salah in the right order.',
-          items: [
-            'Face the Qiblah, make the intention',
-            'Say Allahu akbar to begin',
-            'Stand and recite',
-            'Bow (ruku‘)',
-            'Stand up straight again',
-            'Go down into sujud',
-            'Sit up between the two sujud',
-            'Go into the second sujud',
-            'Sit for the tashahhud',
-            'Finish with the salam',
-          ],
-        },
-      },
     ],
-    reviewKey: 'w1d2-review',
+    reviewKey: 'conditions-review',
     review: [
-      { question: 'Salah is the ___ pillar of Islam.', options: ['Second', 'Fourth', 'Fifth'], answer: 0 },
-      { question: 'What is a rak‘ah?', options: ['One full unit of standing, bowing and two prostrations', 'A type of du‘a', 'A name for wudu'], answer: 0 },
-      { question: 'The first thing judged on the Day of Judgement is…', options: ['Our prayer', 'Our wealth', 'Our food'], answer: 0 },
-      { question: 'Qur’an 20:14 says we worship Allah and pray for…', options: ['His remembrance', 'A reward only', 'Other people to see'], answer: 0 },
-      { question: 'What does salah keep us away from?', options: ['Shameful and wrong deeds', 'Eating and drinking', 'Speaking'], answer: 0 },
-      { question: 'The Prophet ﷺ told us to pray…', options: ['As we have seen him pray', 'However we like', 'Only on Fridays'], answer: 0 },
-      { question: 'Which of these is a condition of salah?', options: ['Facing the Qiblah', 'Wearing green', 'Standing on one foot'], answer: 0 },
-      { question: '“Lā tuqbalu ṣalātun bighayri ṭuhūr” means no prayer is accepted without…', options: ['Purification', 'Shoes', 'A mosque'], answer: 0 },
-      { question: 'How do we start the prayer?', options: ['Allāhu akbar', 'As-salāmu ‘alaykum', 'Amin'], answer: 0 },
+      { question: 'When must the conditions of salah be ready?', options: ['Before the salah starts', 'After the salam', 'Only in Ramadan'], answer: 0 },
       { question: 'How many conditions of salah did we learn?', options: ['Nine', 'Two', 'Twenty'], answer: 0 },
       { question: 'What is the first condition of salah?', options: ['Being Muslim', 'Facing the Qiblah', 'The intention'], answer: 0 },
+      { question: '“Lā tuqbalu ṣalātun bighayri ṭuhūr” means no prayer is accepted without…', options: ['Purification', 'Shoes', 'A mosque'], answer: 0 },
       { question: '“Satrul-‘awrah” means…', options: ['Covering the parts of the body that must be covered', 'The time of the salah has come in', 'Having wudu'], answer: 0 },
+      { question: '“Dukhūlul-waqt” means…', options: ['The time of that salah has come in', 'Covering the ‘awrah', 'The intention in the heart'], answer: 0 },
+      { question: 'What is the Qiblah?', options: ['The direction of the Ka‘bah', 'The mat we pray on', 'The first row'], answer: 0 },
+      { question: 'Where do we make the intention?', options: ['In the heart', 'On paper', 'In the mirror'], answer: 0 },
+      { question: 'What is the last condition, number 9?', options: ['The intention', 'Being Muslim', 'Having wudu'], answer: 0 },
     ],
   },
   {

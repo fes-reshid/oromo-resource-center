@@ -10,7 +10,7 @@ export interface CoursePart {
 
 export const PARTS: CoursePart[] = [
   { number: 1, title: 'Get ready', blurb: 'Get clean, and learn what salah is and why we pray.', topics: ['purity', 'salah'] },
-  { number: 2, title: 'Know my prayer', blurb: 'Learn what every salah needs, and what makes it beautiful.', topics: ['pillars', 'wajibat-sunan'] },
+  { number: 2, title: 'Know my prayer', blurb: 'Learn what every salah needs, and what makes it beautiful.', topics: ['conditions', 'pillars', 'wajibat-sunan'] },
   { number: 3, title: 'Say my prayer', blurb: 'Learn the words by heart, from the opening takbir to the salam.', topics: ['standing', 'words-of-salah'] },
   { number: 4, title: 'Pray it all', blurb: 'Put everything together, from start to finish.', topics: [] },
 ];
@@ -38,21 +38,21 @@ export const CLASSES: ClassPlan[] = [
   },
   {
     part: 1,
-    title: 'What salah is and why we pray',
-    teach: 'What salah is, why we pray, and what a condition is.',
-    memorise: '“Prayer keeps away from shameful and wrong deeds.”',
-    together: 'Each student says one reason why we pray. Then find the Qiblah and make straight rows.',
+    title: 'What salah is, why we pray and how',
+    teach: 'What salah is, why we pray, and the shape of one rak‘ah.',
+    memorise: '“Prayer keeps away from shameful and wrong deeds.” Then “Pray as you have seen me praying.”',
+    together: 'Each student says one reason why we pray. Then make straight rows and do the movements slowly, without words.',
     home: 'Pray one salah next to a grown-up.',
     open: { topic: 'salah' },
   },
   {
-    part: 1,
-    title: 'The 9 conditions, and the shape of salah',
-    teach: 'Conditions 1 to 9 in order, then the shape of one rak‘ah.',
-    memorise: 'The 9 conditions in two groups, 1 to 5 and 6 to 9. Then “Pray as you have seen me praying.”',
-    together: 'Watch the video and say each name with it. Put cards of the conditions in order. Then do the movements slowly, without words.',
+    part: 2,
+    title: 'The 9 conditions of salah',
+    teach: 'What a condition is, then conditions 1 to 9 in order.',
+    memorise: 'The 9 conditions in two groups: 1 to 5, and 6 to 9.',
+    together: 'Watch the video and say each name with it. Put cards of the conditions in order. Then find the Qiblah.',
     home: 'Get ready for one salah, and say each condition as you do it.',
-    open: { topic: 'salah', part: 'conditions-1-5' },
+    open: { topic: 'conditions' },
   },
   {
     part: 2,

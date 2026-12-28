@@ -1,13 +1,11 @@
 import {
-  ArrowRight, BookHeart, BookOpen, Check, Compass, Crown, GraduationCap, Lamp, Leaf, Lock, LogOut, Moon, Sparkles, Sprout, Star, Sun, Trophy, type LucideIcon,
+  ArrowRight, BookHeart, BookOpen, Check, Compass, Crown, GraduationCap, Lamp, Leaf, Lock, LogOut, Moon, Sparkles, Sprout, Star, Sun, Trophy, UserRound, type LucideIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { PASSAGES, SALAH_LINES } from '@/content/course-passages';
 import { PARTS } from '@/content/course-plan';
 import { TOPICS, type Topic } from '@/content/course-topics';
 import { PRAYERS } from '@/content/salah-walk';
 import { HangingLantern, HeroScene, PrayerSky, SKY, StarMedal } from './CourseArt';
-import { BackButton } from './CoursePanel';
 import { Stars } from './games';
 import { salahBadges } from './salahBadges';
 import { Horizon, SCENES } from './TopicScenery';
@@ -31,40 +29,47 @@ interface Props {
 
 const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Star, Sparkles, Crown, Lamp, Moon, Sun, Star]; // one for each level
 
-const Hero = ({ greetingName, isAdmin, progress, memory }: Pick<Props, 'greetingName' | 'isAdmin' | 'progress' | 'memory'>) => {
-  const finished = SALAH_LESSONS.filter((l) => lessonDone(l, progress)).length;
-  const known = SALAH_LINES.filter((i) => memory[i.id]).length;
+interface Stat { icon: LucideIcon; value: string; label: string }
+
+const statsOf = (progress: GameProgress, memory: Memory): Record<'stars' | 'level' | 'lessons' | 'lines', Stat> => {
   const level = levelFor(totalXp(progress));
-  const stats: { icon: LucideIcon; value: string; label: string }[] = [
-    { icon: Star, value: `${totalStars(progress)}`, label: 'stars' },
-    { icon: BookOpen, value: `${finished}/${SALAH_LESSONS.length}`, label: 'lessons' },
-    { icon: BookHeart, value: `${known}/${SALAH_LINES.length}`, label: 'lines by heart' },
-    { icon: LEVEL_ICONS[level.index] ?? Star, value: level.current.name, label: 'my level' },
-  ];
+  return {
+    stars: { icon: Star, value: `${totalStars(progress)}`, label: 'stars' },
+    level: { icon: LEVEL_ICONS[level.index] ?? Star, value: level.current.name, label: 'my level' },
+    lessons: { icon: BookOpen, value: `${SALAH_LESSONS.filter((l) => lessonDone(l, progress)).length}/${SALAH_LESSONS.length}`, label: 'lessons' },
+    lines: { icon: BookHeart, value: `${SALAH_LINES.filter((i) => memory[i.id]).length}/${SALAH_LINES.length}`, label: 'lines by heart' },
+  };
+};
+
+const PILL = 'inline-flex items-center gap-1.5 rounded-full bg-[#fffdf6] px-3.5 py-2 text-sm font-bold text-emerald-900 shadow transition hover:shadow-lg';
+
+/** The top of the course: who is learning, and three small things to do today. It is short, so the lessons show straight away. */
+const Hero = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: Props) => {
+  const { stars, level, lessons, lines } = statsOf(progress, memory);
   return (
     <header className="overflow-hidden rounded-[2rem] border-[3px] border-amber-300 bg-emerald-950 text-white shadow-2xl">
-      <div className="relative h-[31rem] overflow-hidden lg:h-[26rem]">
+      <div className="relative overflow-hidden">
         <HeroScene />
-        <span aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-emerald-950/80 via-emerald-950/45 to-transparent to-60% lg:block" />
-        <HangingLantern drop={46} className="left-[5%] lg:left-[3%]" />
-        <HangingLantern drop={92} className="left-[43%] hidden lg:block" delay={1.5} />
-        <HangingLantern drop={64} className="right-[5%] lg:right-[4%]" delay={3} />
-        <div className="relative px-16 pt-6 text-center lg:flex lg:h-full lg:w-1/2 lg:flex-col lg:justify-center lg:pb-16 lg:pl-24 lg:pr-0 lg:pt-0 lg:text-left">
-          <p className="font-semibold text-amber-200 lg:text-lg">{isAdmin ? 'Teacher view' : `Assalamu alaikum${greetingName ? `, ${greetingName}` : ''}!`}</p>
-          <h1 className="font-marcellus text-4xl leading-tight lg:text-6xl">The Salah Course</h1>
-          <p className="mt-1 font-bold text-amber-200">January Workshop 2027</p>
-          <p className="mt-3 hidden text-lg text-white lg:block">From wudu to the final salam, one step at a time.</p>
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-950/50 to-transparent to-70%" />
+        <HangingLantern drop={34} className="left-[46%] hidden xl:block" />
+        <div className="relative flex min-h-[12.5rem] flex-col justify-between gap-3 p-4 sm:p-5 lg:min-h-[11.5rem] lg:flex-row-reverse lg:items-start lg:px-8">
+          <div className="flex shrink-0 justify-between gap-2">
+            <button type="button" className={PILL} onClick={onBackToPortal}><UserRound aria-hidden className="h-4 w-4" />My portal</button>
+            <button type="button" className={PILL} onClick={onSignOut}><LogOut aria-hidden className="h-4 w-4" />Sign out</button>
+          </div>
+          <div className="max-w-[60%] sm:max-w-[55%] lg:self-center">
+            <p className="font-semibold leading-snug text-amber-200 md:text-lg">{isAdmin ? 'Teacher view' : `Assalamu alaikum${greetingName ? `, ${greetingName}` : ''}!`}</p>
+            <h1 className="font-marcellus text-[1.75rem] leading-[1.12] sm:text-4xl lg:text-5xl">The Salah Course</h1>
+            <p className="mt-0.5 hidden font-bold text-amber-200 sm:block">January Workshop 2027</p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
+              {[stars, level, lessons, lines].map(({ icon: Icon, value, label }, i) => (
+                <li key={label} className={`items-center gap-1.5 ${i > 1 ? 'hidden lg:inline-flex' : 'inline-flex'}`}><Icon aria-hidden className="h-4 w-4 shrink-0 text-amber-300" /><span>{value}{label === 'my level' ? <span className="sr-only"> is my level</span> : ` ${label}`}</span></li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-      <dl className="orc-pattern grid grid-cols-4 divide-x divide-amber-300/30 border-t-[3px] border-amber-300 bg-emerald-950">
-        {stats.map(({ icon: Icon, value, label }) => (
-          <div key={label} className="flex flex-col items-center justify-start px-1 py-3 text-center">
-            <Icon aria-hidden className="h-5 w-5 text-amber-300" />
-            <dd className="mt-0.5 text-base font-extrabold leading-tight sm:text-xl">{value}</dd>
-            <dt className="text-[11px] leading-tight text-emerald-100 sm:text-sm">{label}</dt>
-          </div>
-        ))}
-      </dl>
+      <Today progress={progress} memory={memory} today={today} onOpen={onOpen} />
     </header>
   );
 };
@@ -86,20 +91,20 @@ const Today = ({ progress, memory, today, onOpen }: Pick<Props, 'progress' | 'me
   ];
   const all = tasks.every((t) => today.includes(t.id));
   return (
-    <section aria-label="Do these three today" className="rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-5 shadow-xl md:p-6">
-      <h2 className="text-center font-marcellus text-2xl text-emerald-950 md:text-3xl">{all ? 'Masha’Allah! All three are done today.' : 'Do these three today'}</h2>
-      <ol className="mt-4 grid gap-3 md:grid-cols-3">
+    <section aria-label="Do these three today" className="orc-pattern border-t-[3px] border-amber-300 bg-emerald-950 lg:flex">
+      <h2 className="px-3 pt-2.5 text-center font-bold text-amber-200 lg:grid lg:w-40 lg:shrink-0 lg:place-items-center lg:py-2.5">{all ? 'Masha’Allah! All three are done today.' : 'Do these three today'}</h2>
+      <ol className="grid flex-1 grid-cols-3 divide-x divide-amber-300/30 lg:border-l lg:border-amber-300/30">
         {tasks.map(({ id, title, text, to }, i) => {
           const done = today.includes(id);
           return (
             <li key={id}>
-              <button type="button" onClick={() => onOpen(to)} className={`flex h-full w-full items-center gap-4 rounded-3xl border-2 p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md md:flex-col md:text-center ${done ? 'border-emerald-300 bg-emerald-50' : 'border-amber-200 bg-white'}`}>
-                <StarMedal>{done ? <Check className="h-6 w-6" strokeWidth={4} aria-label="Done" /> : <b className="text-xl">{i + 1}</b>}</StarMedal>
+              <button type="button" onClick={() => onOpen(to)} className="group flex h-full w-full flex-col items-center gap-1 px-1.5 pb-3 pt-2 text-center transition hover:bg-white/10 lg:flex-row lg:gap-3 lg:px-4 lg:py-2.5 lg:text-left">
+                <StarMedal size="h-12 w-12">{done ? <Check className="h-5 w-5" strokeWidth={4} aria-label="Done" /> : <b className="text-lg">{i + 1}</b>}</StarMedal>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-marcellus text-xl text-emerald-950">{title}</span>
-                  <span className="block text-slate-800">{text}</span>
+                  <span className="block font-marcellus text-lg leading-tight sm:text-xl">{title}</span>
+                  <span className="sr-only sm:not-sr-only sm:block sm:text-sm sm:leading-snug sm:text-emerald-50">{text}</span>
                 </span>
-                <span className={`inline-flex shrink-0 items-center gap-1 rounded-full p-3 text-sm font-bold md:px-4 md:py-2 ${done ? 'bg-white text-emerald-800' : 'bg-emerald-700 text-white'}`}><span className="sr-only md:not-sr-only">{done ? 'More' : 'Start'}</span><ArrowRight aria-hidden className="h-5 w-5 md:h-4 md:w-4" /></span>
+                <ArrowRight aria-hidden className="hidden h-5 w-5 shrink-0 text-amber-300 transition group-hover:translate-x-0.5 lg:block" />
               </button>
             </li>
           );
@@ -109,12 +114,19 @@ const Today = ({ progress, memory, today, onOpen }: Pick<Props, 'progress' | 'me
   );
 };
 
-const TopicCard = ({ topic, progress, onOpen, wide }: { topic: Topic; progress: GameProgress; onOpen: () => void; wide?: boolean }) => {
+// A card has its picture above the words, or beside them where it fills the whole row.
+const CARD_SHAPES = {
+  tall: { card: '', picture: '' },
+  wide: { card: 'sm:flex-row', picture: 'sm:h-44 sm:w-1/2' },
+  wideOnTablet: { card: 'sm:flex-row lg:flex-col', picture: 'sm:h-44 sm:w-1/2 lg:h-40 lg:w-full' },
+};
+
+const TopicCard = ({ topic, progress, onOpen, shape = 'tall' }: { topic: Topic; progress: GameProgress; onOpen: () => void; shape?: keyof typeof CARD_SHAPES }) => {
   const done = topic.lessons.filter((l) => lessonDone(l, progress)).length;
   const finished = topicDone(topic, progress);
   return (
-    <button type="button" onClick={onOpen} className={`flex h-full w-full flex-col overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] text-left shadow-lg transition hover:-translate-y-1 hover:shadow-2xl ${wide ? 'sm:flex-row' : ''}`}>
-      <span className={`relative block h-40 w-full shrink-0 overflow-hidden bg-gradient-to-b ${wide ? 'sm:h-44 sm:w-1/2' : ''} ${SCENES[topic.scene].sky}`}>
+    <button type="button" onClick={onOpen} className={`flex h-full w-full flex-col overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] text-left shadow-lg transition hover:-translate-y-1 hover:shadow-2xl ${CARD_SHAPES[shape].card}`}>
+      <span className={`relative block h-40 w-full shrink-0 overflow-hidden bg-gradient-to-b ${CARD_SHAPES[shape].picture} ${SCENES[topic.scene].sky}`}>
         <Horizon scene={topic.scene} />
         <span dir="rtl" lang="ar" className="absolute bottom-2.5 right-3 rounded-2xl border-2 border-amber-300 bg-[#fffdf6]/95 px-3 font-arabic text-xl leading-[1.9] text-amber-800 shadow">{topic.arabicTitle}</span>
       </span>
@@ -173,22 +185,40 @@ const FinalCard = ({ progress, open, onOpen }: { progress: GameProgress; open: b
   );
 };
 
-const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: Props) => {
+const CourseHome = (props: Props) => {
+  const { isAdmin, progress, memory, onOpen } = props;
   const known = SALAH_LINES.filter((i) => memory[i.id]).length;
   const finalOpen = isAdmin || SALAH_LESSONS.every((l) => lessonDone(l, progress));
   const badges = salahBadges(progress, memory);
   const won = badges.filter((b) => b.won).length;
   return (
-    <div className="space-y-8 md:space-y-10">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <BackButton onClick={onBackToPortal}>My portal</BackButton>
-          <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="mr-1.5 h-4 w-4" />Sign out</Button>
-        </div>
-        <Hero greetingName={greetingName} isAdmin={isAdmin} progress={progress} memory={memory} />
-      </div>
+    <div className="space-y-7 md:space-y-10">
+      <Hero {...props} />
 
-      <Today progress={progress} memory={memory} today={today} onOpen={onOpen} />
+      {PARTS.map((part) => (
+        <section key={part.number} aria-label={`Part ${part.number}: ${part.title}`} className="space-y-4">
+          <header className="flex items-center gap-4">
+            <StarMedal size="h-16 w-16"><b className="text-2xl">{part.number}</b></StarMedal>
+            <div>
+              <p className="text-sm font-bold text-amber-800">Part {part.number}</p>
+              <h2 className="font-marcellus text-3xl leading-tight text-emerald-950">{part.title}</h2>
+              <p className="text-slate-700">{part.blurb}</p>
+            </div>
+          </header>
+          <div className={`grid gap-4 sm:grid-cols-2 ${part.topics.length === 3 ? 'lg:grid-cols-3' : ''}`}>
+            {part.topics.map((id, i) => {
+              const fillsRow = part.topics.length === 3 && i === 0; // two cards fit beside each other on a tablet, so the first of three has a row of its own
+              return <div key={id} className={fillsRow ? 'sm:col-span-2 lg:col-span-1' : ''}><TopicCard shape={fillsRow ? 'wideOnTablet' : 'tall'} topic={TOPICS.find((t) => t.id === id)!} progress={progress} onOpen={() => onOpen({ topic: id })} /></div>;
+            })}
+            {!part.topics.length && (
+              <>
+                <PrayCard progress={progress} onOpen={() => onOpen({ part: 'pray' })} />
+                <FinalCard progress={progress} open={finalOpen} onOpen={() => onOpen({ part: 'final' })} />
+              </>
+            )}
+          </div>
+        </section>
+      ))}
 
       <button type="button" onClick={() => onOpen({ part: 'memorise' })} className="relative flex w-full flex-wrap items-center gap-4 overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-700 p-5 text-left text-white shadow-lg transition hover:-translate-y-0.5 md:flex-nowrap md:p-7">
         <span aria-hidden className="orc-pattern absolute inset-0" />
@@ -202,35 +232,22 @@ const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, on
         <span className="relative inline-flex w-full items-center justify-center gap-1 rounded-full bg-amber-400 px-5 py-2.5 font-bold text-amber-950 md:w-auto">Open<ArrowRight aria-hidden className="h-5 w-5" /></span>
       </button>
 
-      {PARTS.map((part) => (
-        <section key={part.number} aria-label={`Part ${part.number}: ${part.title}`} className="space-y-4">
-          <header className="flex items-center gap-4">
-            <StarMedal size="h-16 w-16"><b className="text-2xl">{part.number}</b></StarMedal>
-            <div>
-              <p className="text-sm font-bold text-amber-800">Part {part.number}</p>
-              <h2 className="font-marcellus text-3xl leading-tight text-emerald-950">{part.title}</h2>
-              <p className="text-slate-700">{part.blurb}</p>
-            </div>
-          </header>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {part.topics.map((id) => <TopicCard key={id} topic={TOPICS.find((t) => t.id === id)!} progress={progress} onOpen={() => onOpen({ topic: id })} />)}
-            {!part.topics.length && (
-              <>
-                <PrayCard progress={progress} onOpen={() => onOpen({ part: 'pray' })} />
-                <FinalCard progress={progress} open={finalOpen} onOpen={() => onOpen({ part: 'final' })} />
-              </>
-            )}
-          </div>
-        </section>
-      ))}
-
       {TOPICS.filter((t) => t.extra).map((t) => (
-        <section key={t.id} aria-label="Extra topic"><TopicCard wide topic={t} progress={progress} onOpen={() => onOpen({ topic: t.id })} /></section>
+        <section key={t.id} aria-label="Extra topic"><TopicCard shape="wide" topic={t} progress={progress} onOpen={() => onOpen({ topic: t.id })} /></section>
       ))}
 
-      <section aria-label="My badges" className="rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-5 shadow-xl md:p-7">
-        <h2 className="text-center font-marcellus text-2xl text-emerald-950 md:text-3xl">My badges</h2>
-        <p className="text-center font-semibold text-slate-700">{won} of {badges.length} won</p>
+      <section aria-label="My stars and badges" className="rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-5 shadow-xl md:p-7">
+        <h2 className="text-center font-marcellus text-2xl text-emerald-950 md:text-3xl">My stars and badges</h2>
+        <dl className="mx-auto mt-4 grid max-w-2xl grid-cols-4 divide-x divide-amber-300 rounded-3xl border-2 border-amber-200 bg-white py-3">
+          {Object.values(statsOf(progress, memory)).map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex flex-col items-center px-1 text-center">
+              <Icon aria-hidden className="h-5 w-5 text-amber-600" />
+              <dd className="mt-0.5 text-base font-extrabold leading-tight text-emerald-950 sm:text-xl">{value}</dd>
+              <dt className="text-xs leading-tight text-slate-700 sm:text-sm">{label}</dt>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-center font-semibold text-slate-700">{won} of {badges.length} badges won</p>
         <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
           {badges.map(({ title, how, icon: Icon, won: has }) => (
             <li key={title} className="flex flex-col items-center text-center">

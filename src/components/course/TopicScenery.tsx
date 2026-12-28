@@ -5,6 +5,7 @@ import type { Scene } from '@/content/course-topics';
 export const SCENES: Record<Scene, { sky: string; ground: string; road: string; roadEdge: string; ink: string; button: string }> = {
   garden: { sky: 'from-sky-300 to-sky-100', ground: 'from-lime-300 via-green-300 to-emerald-400', road: '#f6e3b4', roadEdge: '#c79a4b', ink: 'text-emerald-950', button: 'bg-emerald-600' },
   dawn: { sky: 'from-violet-300 via-rose-200 to-amber-100', ground: 'from-amber-100 via-orange-200 to-amber-300', road: '#fff6df', roadEdge: '#c98a3d', ink: 'text-amber-950', button: 'bg-orange-600' },
+  gate: { sky: 'from-emerald-500 via-emerald-200 to-amber-100', ground: 'from-emerald-100 via-teal-100 to-emerald-300', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-emerald-950', button: 'bg-rose-700' },
   mountains: { sky: 'from-sky-400 to-cyan-100', ground: 'from-teal-200 via-teal-300 to-emerald-500', road: '#f1ead8', roadEdge: '#8d7a55', ink: 'text-teal-950', button: 'bg-teal-700' },
   sea: { sky: 'from-cyan-400 to-sky-100', ground: 'from-cyan-200 via-sky-300 to-blue-500', road: '#fdeec4', roadEdge: '#b98a3e', ink: 'text-sky-950', button: 'bg-blue-700' },
   oasis: { sky: 'from-teal-500 via-cyan-200 to-amber-100', ground: 'from-amber-200 via-yellow-300 to-amber-400', road: '#fffaf0', roadEdge: '#b7791f', ink: 'text-amber-950', button: 'bg-cyan-800' },
@@ -21,6 +22,20 @@ const Mosque = ({ fill }: { fill: string }) => (
   </g>
 );
 
+const Cypress = ({ x, y, h }: { x: number; y: number; h: number }) => (
+  <path d={`M${x} ${y - h} Q${x + h * 0.17} ${y - h * 0.42} ${x + h * 0.1} ${y} H${x - h * 0.1} Q${x - h * 0.17} ${y - h * 0.42} ${x} ${y - h} Z`} fill="#0f5a45" />
+);
+
+const Roses = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M-15 6 Q-17 -7 -6 -8 Q0 -15 7 -8 Q17 -7 15 6 Z" fill="#2f855a" />
+    {[[-9, -2, '#fb7185'], [0, -7, '#fda4af'], [9, -2, '#fb7185'], [-2, 1, '#fff1f2']].map(([cx, cy, fill]) => <circle key={`${cx}`} cx={cx} cy={cy} r="2.7" fill={`${fill}`} />)}
+  </g>
+);
+
+// Nine gold stars around the gate, one for each condition.
+const GATE_STARS = [[157, 99], [157, 83], [160, 66], [174, 48], [200, 31], [226, 48], [240, 66], [243, 83], [243, 99]];
+
 export const Horizon = ({ scene }: { scene: Scene }) => (
   <svg aria-hidden viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
     {scene === 'garden' && (
@@ -36,6 +51,26 @@ export const Horizon = ({ scene }: { scene: Scene }) => (
         <circle cx="200" cy="88" r="46" fill="#fff3c4" />
         <Mosque fill="#a8573a" />
         <path d="M0 120 V108 Q200 94 400 108 V120 Z" fill="#fef3c7" />
+      </>
+    )}
+    {scene === 'gate' && (
+      <>
+        <circle cx="200" cy="66" r="72" fill="#fff7d6" opacity=".75" />
+        <g fill="#fff" opacity=".8"><ellipse cx="86" cy="26" rx="22" ry="6" /><ellipse cx="100" cy="21" rx="13" ry="7" /><ellipse cx="312" cy="36" rx="18" ry="5" /></g>
+        <path d="M0 120 V84 Q70 62 150 82 T300 76 T400 80 V120 Z" fill="#8fd3a8" />
+        {[[30, 104, 58], [58, 104, 44], [342, 104, 44], [370, 104, 58]].map(([x, y, h]) => <Cypress key={x} x={x} y={y} h={h} />)}
+        <path d="M0 114 V86 H400 V114 Z" fill="#fbecc6" /><path d="M0 82 H400 V88 H0 Z" fill="#d99a2b" />
+        {[16, 40, 64, 88, 112, 288, 312, 336, 360, 384].map((x) => <path key={x} d={`M${x - 6} 112 V100 Q${x - 6} 95 ${x} 92 Q${x + 6} 95 ${x + 6} 100 V112 Z`} fill="#0f6a54" opacity=".8" />)}
+        <path d="M142 114 V24 H258 V114 Z" fill="#0b4a39" /><path d="M147 114 V29 H253 V114 Z" fill="#0f6a54" />
+        <path d="M138 25 V20 H262 V25 Z" fill="#e7b84f" /><path d="M147 20 L153 10 L159 20 Z M194 20 L200 8 L206 20 Z M241 20 L247 10 L253 20 Z" fill="#e7b84f" />
+        <path d="M165 114 V72 C165 54 192 54 200 38 C208 54 235 54 235 72 V114 Z" fill="#e7b84f" />
+        <path d="M169 114 V73 C169 58 194 57 200 45 C206 57 231 58 231 73 V114 Z" fill="#fffbe8" />
+        <path d="M169 100 Q200 90 231 100 V114 H169 Z" fill="#a7e0b8" />
+        <path d="M169 114 V73 Q170 66 177 63 V108 Z M231 114 V73 Q230 66 223 63 V108 Z" fill="#92502a" />
+        {GATE_STARS.map(([x, y]) => <path key={`${x}-${y}`} d={`M${x} ${y - 5.4} L${x + 1.6} ${y - 1.6} L${x + 5.4} ${y} L${x + 1.6} ${y + 1.6} L${x} ${y + 5.4} L${x - 1.6} ${y + 1.6} L${x - 5.4} ${y} L${x - 1.6} ${y - 1.6} Z`} fill="#fde68a" />)}
+        <path d="M0 120 V112 Q200 104 400 112 V120 Z" fill="#d1fae5" />
+        <path d="M195 95 H205 L208.75 112 V120 H191.25 V112 Z" fill="#b7791f" /><path d="M196.3 95 H203.7 L207 112 V120 H193 V112 Z" fill="#fff4d6" />
+        <Roses x={122} y={107} /><Roses x={278} y={107} /><Roses x={76} y={109} /><Roses x={324} y={109} />
       </>
     )}
     {scene === 'mountains' && (
@@ -110,6 +145,14 @@ export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => 
         <g fill="#d6a45c"><path d="M4 56 Q20 34 36 56 Z" /><path d="M24 56 Q42 40 58 56 Z" fill="#c68d44" /></g>
       ) : (
         <g><path d="M28 57 Q26 38 31 22 L35 22 Q32 40 34 57 Z" fill="#92592b" /><path d="M33 22 Q18 8 6 22 Q20 16 33 22 Q22 20 14 36 Q24 24 33 22 Q48 8 58 22 Q44 16 33 22 Q46 22 50 36 Q42 24 33 22 Z" fill="#3f8f4f" stroke="#3f8f4f" strokeWidth="3" strokeLinejoin="round" /></g>
+      ))}
+      {scene === 'gate' && (odd ? (
+        <g>
+          <path d="M6 56 Q3 34 18 32 Q22 18 34 25 Q50 22 50 38 Q60 46 54 56 Z" fill="#2f855a" />
+          {[[17, 42, '#fb7185'], [30, 33, '#fda4af'], [43, 40, '#fb7185'], [27, 48, '#fff1f2'], [42, 51, '#fda4af'], [13, 52, '#fda4af']].map(([x, y, fill]) => <g key={`${x}`}><circle cx={x} cy={y} r="5" fill={`${fill}`} /><circle cx={x} cy={y} r="1.8" fill="#be123c" /></g>)}
+        </g>
+      ) : (
+        <g><path d="M28 57 V26 H32 V57 Z" fill="#92502a" /><path d="M21 57 H39 V53 H21 Z" fill="#7c4a21" /><path d="M20 10 H40 L37 27 H23 Z" fill="#fff4cf" stroke="#d99a2b" strokeWidth="2.4" strokeLinejoin="round" /><path d="M18 10 Q30 -3 42 10 Z" fill="#d99a2b" /><path d="M30 12 Q35 19 30 24 Q25 19 30 12 Z" fill="#f59e0b" /></g>
       ))}
       {scene === 'mountains' && (odd ? (
         <g><path d="M6 56 L16 36 L30 30 L44 40 L54 56 Z" fill="#78909c" /><path d="M16 36 L30 30 L28 44 L18 50 Z" fill="#b0bec5" /></g>

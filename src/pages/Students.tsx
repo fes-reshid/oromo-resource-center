@@ -28,14 +28,15 @@ const Students = () => {
   const configured = isPortalConfigured();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  // Set when a student was sent here from the workshop course (/course).
-  const goToCourse = params.get('next') === 'course';
+  // Students start on the course page. “My portal” there opens this page with ?show=portal.
+  const showPortal = params.get('show') === 'portal';
+  const openCourse = () => navigate('/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
 
   const resolve = async (session: Session, username: string | null) => {
     try {
       const staff = await getStaff(session);
       if (staff) {
-        if (goToCourse && !staff.mustChangePassword) return navigate('/course');
+        if (params.get('next') === 'course' && !staff.mustChangePassword) return openCourse();
         return setView({ kind: 'admin', session, staff, changingPassword: Boolean(staff.mustChangePassword) });
       }
       const name = username ?? localStorage.getItem(USERNAME_KEY);
@@ -43,7 +44,8 @@ const Students = () => {
       if (!student) return setView({ kind: 'noAccess', session });
       localStorage.setItem(USERNAME_KEY, student.username);
       if (!student.mustChangePassword) recordLogin(session, student.username);
-      if (goToCourse && COURSE_OPEN_FOR_STUDENTS && !student.mustChangePassword) return navigate('/course');
+      const justSignedIn = username !== null;
+      if (COURSE_OPEN_FOR_STUDENTS && student.active && !student.mustChangePassword && (justSignedIn || !showPortal)) return openCourse();
       setView({ kind: 'student', session, student, changingPassword: student.mustChangePassword });
     } catch {
       signOut();
@@ -130,8 +132,8 @@ const Students = () => {
             session={view.session}
             username={view.student.username}
             firstTime={view.student.mustChangePassword}
-            onDone={(s) => goToCourse && COURSE_OPEN_FOR_STUDENTS
-              ? navigate('/course')
+            onDone={(s) => view.student.mustChangePassword && COURSE_OPEN_FOR_STUDENTS
+              ? openCourse()
               : setView({
                   kind: 'student',
                   session: s,

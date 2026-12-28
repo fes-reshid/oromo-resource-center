@@ -44,7 +44,7 @@ const parentMessage = (s: Student) =>
   `Assalamu alaikum ${s.parentName ? s.parentName.split(/\s+/)[0] : ''}`.trim() + ',\n\n' +
   `You can follow ${s.firstName}'s progress in the January Islamic Workshop online.\n\n` +
   `About the workshop, for parents: ${PARENTS_PAGE}\n` +
-  `${s.firstName}'s progress: sign in at ${PORTAL} with username ${s.username} and ${s.firstName}'s password.\n\n` +
+  `${s.firstName}'s progress: sign in at ${PORTAL} with username ${s.username} and ${s.firstName}'s password, then press “My portal”.\n\n` +
   `Regards,\nORC`;
 
 const lessonText = (e: ProgressEntry) => `${e.subject}${e.topic ? `: ${e.topic}` : ''}`;

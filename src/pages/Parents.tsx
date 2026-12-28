@@ -78,7 +78,7 @@ const Parents = () => {
     {
       icon: Sparkles,
       title: 'Sign in on the Student Portal',
-      text: 'Your child signs in, chooses their own password, then presses “The Salah Course”.',
+      text: 'Your child signs in and chooses their own password. The Salah Course then opens by itself.',
       action: { to: '/students?next=course', label: 'Student sign-in' },
     },
     {
