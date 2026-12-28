@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Info, MapPin, Printer, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, ChevronDown, Headphones, Info, MapPin, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PASSAGES, SALAH_LINES, passagesOf, type Passage, type PassageItem } from '@/content/course-passages';
 import { TOPICS, type Topic } from '@/content/course-topics';
@@ -10,6 +11,7 @@ import { Confetti, GamePlayer, Stars } from './games';
 import { ACTIVITIES, WHEN_ID, activitiesFor, beadKey, blanksFor, starKey, starsFor, whenGame, type Activity } from './heartActivities';
 import { GoldenBeads, LinePicker, MatchMeaning, PutInOrder, Rounds, SayToSomeone, VanishingWords, WhatNext } from './HeartGames';
 import { LearnLine, TestMe } from './HeartLearn';
+import { Listen, ListenAll, Reading } from './Listen';
 import { Sound, SoundSwitch } from './Sounds';
 import type { GameProgress } from './useCourseProgress';
 import { isDue, type Memory } from './useMemory';
@@ -73,6 +75,7 @@ const TextList = ({ topic, progress, memory, onOpen }: Pick<Props, 'topic' | 'pr
         <div className="flex flex-wrap justify-center gap-3">
           {due > 0 && <Button size="lg" className="rounded-full bg-amber-400 font-bold text-amber-950 hover:bg-amber-300" onClick={() => onOpen({ play: 'review' })}><RotateCcw className="mr-2 h-5 w-5" />Review {due} {due === 1 ? 'line' : 'lines'} today</Button>}
           {next && <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => onOpen({ text: next.id, play: 'steps' })}>Learn a new line<ArrowRight className="ml-2 h-5 w-5" /></Button>}
+          <Button size="lg" variant="outline" className="rounded-full" asChild><Link to="/listen"><Headphones className="mr-2 h-5 w-5" />Listen to the whole salah</Link></Button>
           <Button size="lg" variant="outline" className="rounded-full" onClick={() => printChart(topic?.id)}><Printer className="mr-2 h-5 w-5" />Print my chart</Button>
         </div>
         {(topic ? [topic] : TOPICS).map((t) => (
@@ -104,21 +107,28 @@ const SHOWN = 4;
 const FullText = ({ passage, memory }: { passage: Passage; memory: Memory }) => {
   const [all, setAll] = useState(passage.items.length <= SHOWN + 1);
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <ListenAll id={passage.id} lines={passage.items.slice(0, all ? undefined : SHOWN).map((i) => i.line)} />
       <ol className="divide-y-2 divide-amber-100">
         {passage.items.slice(0, all ? undefined : SHOWN).map((item, i) => (
-          <li key={item.id} className="flex gap-3 py-3">
-            {passage.items.length > 1 && (
-              <span className={`mt-2 grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-extrabold ${memory[item.id] ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-950'}`}>
-                {memory[item.id] ? <Check className="h-4 w-4" strokeWidth={4} aria-label={`Line ${i + 1}, by heart`} /> : i + 1}
-              </span>
-            )}
-            <div className="min-w-0 flex-1 text-center">
-              <p dir="rtl" lang="ar" className="font-arabic text-[1.7rem] leading-[2] text-slate-900 md:text-3xl md:leading-[2]">{item.line.ar}</p>
-              <Sound>{item.line.tr}</Sound>
-              <p className="text-slate-800">{item.line.en}</p>
-              <p className="text-xs text-slate-600">{item.line.source}</p>
-            </div>
+          <li key={item.id}>
+            <Reading line={item.line} className="flex gap-3 py-3">
+              {passage.items.length > 1 && (
+                <span className="flex shrink-0 flex-col items-center gap-2">
+                  <span className={`mt-2 grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold ${memory[item.id] ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-950'}`}>
+                    {memory[item.id] ? <Check className="h-4 w-4" strokeWidth={4} aria-label={`Line ${i + 1}, by heart`} /> : i + 1}
+                  </span>
+                  <Listen small line={item.line} />
+                </span>
+              )}
+              <div className="min-w-0 flex-1 text-center">
+                <p dir="rtl" lang="ar" className="font-arabic text-[1.7rem] leading-[2] text-slate-900 md:text-3xl md:leading-[2]">{item.line.ar}</p>
+                <Sound>{item.line.tr}</Sound>
+                <p className="text-slate-800">{item.line.en}</p>
+                <p className="text-xs text-slate-600">{item.line.source}</p>
+                {passage.items.length === 1 && <div className="mt-3"><Listen line={item.line} /></div>}
+              </div>
+            </Reading>
           </li>
         ))}
       </ol>

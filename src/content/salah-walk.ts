@@ -150,7 +150,7 @@ export function walkOf(prayer: Prayer): WalkStep[] {
         dos: [{ text: 'Stand up straight, and be still.', rank: 'pillar' }],
         says: [
           { title: 'While rising', rank: 'wajib', lines: lines('say-ruku', 1, 2) },
-          { title: 'Standing straight', rank: 'wajib', lines: lines('say-ruku', 2, 3) },
+          { title: 'Standing straight', rank: 'wajib', lines: lines('say-ruku', 2, 3), extra: '“Rabbana wa lakal-hamd” is the part we must say. The rest brings extra reward.' },
         ],
         note: 'Behind an imam, he says the first one and you say the second.',
       },

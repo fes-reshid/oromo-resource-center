@@ -7,6 +7,7 @@ import { PostureMark, PrayerSky, SKY } from './CourseArt';
 import { BackButton, CoursePanel } from './CoursePanel';
 import { Confetti, Stars } from './games';
 import { Arabic, HiddenLine } from './HiddenLine';
+import { Listen, ListenAll, Reading } from './Listen';
 import { Sound, SoundSwitch } from './Sounds';
 import type { GameProgress } from './useCourseProgress';
 
@@ -29,11 +30,15 @@ const RankTag = ({ rank }: { rank: Rank }) => <span className={`shrink-0 rounded
 
 const prayKey = (p: Prayer) => `pray-${p.id}`;
 
-const Words = ({ line, help }: { line: MatnLine; help: number }) => (
-  <div className="py-2 text-center">
-    {help === 0 ? <><Arabic>{line.ar}</Arabic><Sound>{line.tr}</Sound></> : <HiddenLine line={line} level={help} />}
-    <p className="text-slate-800">{line.en}</p>
-  </div>
+const Words = ({ line, help, only }: { line: MatnLine; help: number; only: boolean }) => (
+  <Reading line={line} className="flex items-center gap-2 py-2">
+    {!only && <Listen small line={line} />}
+    <div className="min-w-0 flex-1 text-center">
+      {help === 0 ? <><Arabic>{line.ar}</Arabic><Sound>{line.tr}</Sound></> : <HiddenLine line={line} level={help} />}
+      <p className="mb-2 text-slate-800">{line.en}</p>
+      {only && <Listen line={line} />}
+    </div>
+  </Reading>
 );
 
 /** The positions of one rak‘ah, with the current one lit up. Positions that follow each other without moving count once. */
@@ -99,7 +104,8 @@ const Walk = ({ prayer, help, onFinish, onStop }: { prayer: Prayer; help: number
           {step.says.map((s) => (
             <section key={s.title} className="rounded-3xl border-2 border-amber-200 bg-white px-4 py-3">
               <h4 className="flex items-center justify-between gap-3 font-extrabold text-emerald-900">{s.title}<RankTag rank={s.rank} /></h4>
-              <div className="divide-y divide-amber-100">{s.lines.map((l) => <Words key={l.ar} line={l} help={help} />)}</div>
+              {s.lines.length > 1 && <div className="py-3"><ListenAll id={`${step.id}-${s.title}`} lines={s.lines} /></div>}
+              <div className="divide-y divide-amber-100">{s.lines.map((l) => <Words key={l.ar} line={l} help={help} only={s.lines.length === 1} />)}</div>
               {s.extra && <p className="border-t border-amber-100 pt-2 text-center text-sm font-semibold text-slate-700">{s.extra}</p>}
             </section>
           ))}

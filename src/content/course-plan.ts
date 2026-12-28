@@ -50,7 +50,7 @@ export const CLASSES: ClassPlan[] = [
     title: 'The 9 conditions, and the shape of salah',
     teach: 'Conditions 1 to 9 in order, then the shape of one rak‘ah.',
     memorise: 'The 9 conditions in two groups, 1 to 5 and 6 to 9. Then “Pray as you have seen me praying.”',
-    together: 'Write each condition on a card and put the cards in order. Then practise the movements slowly without the words.',
+    together: 'Watch the video and say each name with it. Put cards of the conditions in order. Then do the movements slowly, without words.',
     home: 'Get ready for one salah, and say each condition as you do it.',
     open: { topic: 'salah', part: 'conditions-1-5' },
   },

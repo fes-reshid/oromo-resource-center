@@ -1,6 +1,11 @@
+import { createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { QRCodeSVG } from 'qrcode.react';
 import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
 import { PASSAGES, type Passage } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
+import { VIDEO_ID, listenAddress } from '@/content/listen';
 import { canHide, firstLetter, wordsOf } from '@/components/course/memoriseLevels';
 
 // Paper copies for the workshop. Each opens in its own window with a Print button. No student details are used.
@@ -8,7 +13,17 @@ import { canHide, firstLetter, wordsOf } from '@/components/course/memoriseLevel
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const arabic = (html: string, cls = '') => `<span dir="rtl" lang="ar" class="ar ${cls}">${html}</span>`;
 
-function openPrint({ title, intro, body, css, landscape }: { title: string; intro: string; body: string; css: string; landscape?: boolean }) {
+/** A code for the phone’s camera, with the address in words for anyone who would rather type it. */
+function scanCode(address: string, words: string) {
+  const box = document.createElement('div');
+  const root = createRoot(box);
+  flushSync(() => root.render(createElement(QRCodeSVG, { value: address, level: 'M', size: 100, fgColor: '#052e24' })));
+  const svg = box.innerHTML;
+  root.unmount();
+  return `<div class="scan"><p><b>${esc(words)}</b>${esc(address.replace(/^https:\/\/|#.*$/g, ''))}</p>${svg}</div>`;
+}
+
+function openPrint({ title, intro, body, css, landscape, scan }: { title: string; intro: string; body: string; css: string; landscape?: boolean; scan: string }) {
   const win = window.open('', '_blank');
   if (!win) {
     window.alert('Please allow pop-ups for this site, then try again.');
@@ -32,6 +47,9 @@ function openPrint({ title, intro, body, css, landscape }: { title: string; intr
   .top { border-bottom: 3px double #d99a2b; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: end; gap: 16px; }
   .name { white-space: nowrap; font-weight: 700; }
   .name i { display: inline-block; width: 48mm; border-bottom: 1px solid #10231d; }
+  .scan { display: flex; align-items: center; gap: 8px; text-align: right; font-size: 9pt; line-height: 1.25; }
+  .scan b { display: block; color: #064e3b; font-size: 10.5pt; }
+  .scan svg { flex: none; width: 21mm; height: 21mm; }
   .ar { font-family: Amiri, 'Traditional Arabic', serif; }
   .box { display: inline-block; width: 15px; height: 15px; border: 1.6px solid #0f766e; border-radius: 4px; vertical-align: middle; }
   table { width: 100%; border-collapse: collapse; }
@@ -48,7 +66,7 @@ function openPrint({ title, intro, body, css, landscape }: { title: string; intr
 </head>
 <body>
   <button onclick="window.print()">Print this</button>
-  <div class="top"><div><h1>${esc(title)}</h1><p>${esc(intro)}</p></div>${landscape ? '' : '<p class="name">Name: <i></i></p>'}</div>
+  <div class="top"><div><h1>${esc(title)}</h1><p>${esc(intro)}</p>${landscape ? '' : '<p class="name">Name: <i></i></p>'}</div>${scan}</div>
   ${body}
   <footer>The Salah Course, Oromo Resource Centre Inc. Your teacher’s explanation in class always comes first.</footer>
 </body>
@@ -71,6 +89,7 @@ export function printClassPlan() {
   openPrint({
     title: 'The Salah Course: class plan',
     intro: `January Workshop 2027, ${CLASSES.length} classes`,
+    scan: scanCode(listenAddress(), 'Scan to listen and watch'),
     landscape: true,
     css: `body { line-height: 1.26; } h1 { font-size: 19pt; } .top { padding-bottom: 5px; margin-bottom: 7px; } td { font-size: 8.7pt; padding: 3px 5px; } th { padding: 4px 5px; } footer { margin-top: 5px; } .n { text-align: center; font-weight: 800; } .part td { background: #fdf3d3; font-weight: 800; color: #064e3b; break-after: avoid; } .shape { background: #ecfdf5; border-radius: 8px; padding: 5px 10px; margin-bottom: 7px; font-size: 9pt; }`,
     body: `<p class="shape"><b>Every class:</b> ${CLASS_SHAPE.map((s, i) => `<b>${i + 1}</b> ${esc(s)}`).join(' &nbsp; ')}</p>
@@ -84,6 +103,7 @@ export function printChart(topicId?: string) {
   openPrint({
     title: 'My memorising chart',
     intro: 'Tick a box each time. Ask someone to sign when you can say it from your heart.',
+    scan: scanCode(listenAddress(), 'Scan to listen'),
     css: `td { vertical-align: middle; padding: 2px 6px; } .what { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 10px; } .ar { font-size: 14.5pt; line-height: 1.8; margin-left: auto; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 11px; }`,
     body: topics.map((t) => `<h2>${esc(t.title)}</h2>
       <table><thead><tr><th style="width:54%">What to learn</th><th class="c">Said it 10 times</th><th class="c">Know the meaning</th><th class="c">By heart</th><th style="width:18%">I said it to</th></tr></thead><tbody>
@@ -110,6 +130,7 @@ export function printSheet(passage: Passage) {
   openPrint({
     title: passage.title,
     intro: passage.when,
+    scan: scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen'),
     css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
       .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
       .ar { font-size: ${list ? 17 : 23}pt; line-height: ${list ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${list ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }

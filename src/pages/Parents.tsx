@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award, BookHeart, BookOpen, CalendarDays, Check, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Heart, KeyRound,
+  Award, BookHeart, BookOpen, CalendarDays, Check, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Headphones, Heart, KeyRound,
   MapPin, Moon, Share2, ShieldCheck, Sparkles, Star, Trophy, UserPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -122,6 +122,9 @@ const Parents = () => {
             <Button size="lg" variant="outline" className="rounded-full" asChild>
               <Link to="/students?next=course">Student sign-in</Link>
             </Button>
+            <Button size="lg" variant="outline" className="rounded-full" asChild>
+              <Link to="/listen"><Headphones className="h-4 w-4 mr-2" />Listen to the words of salah</Link>
+            </Button>
           </div>
         </section>
 
@@ -224,7 +227,8 @@ const Parents = () => {
                 'Listen to one text a day. Open “Say it to someone” in the course, and follow the words while your child says them.',
                 'Ask your child to teach you what they learned today.',
                 'Pray one salah together, slowly.',
-                'Print the memorising chart from “Learn it by heart”, and sign it when your child knows a text.',
+                'Play the words of the salah at home or in the car, from the page “Listen and learn”.',
+                'Print the memorising chart from “Learn it by heart”, and sign it when your child knows a text. The code on it opens the recordings.',
                 'Where scholars differ on a detail, follow what the teacher says in class.',
               ].map((t) => (
                 <li key={t} className="flex gap-2"><Star className="h-5 w-5 mt-0.5 shrink-0 fill-amber-400 text-amber-400" /><span>{t}</span></li>

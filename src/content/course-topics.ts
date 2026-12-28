@@ -13,7 +13,11 @@ export interface MatnLine {
   en: string; // what it means
   source: string;
   label?: string; // e.g. "Before wudu"
+  audio?: string; // a recording in public/sounds, without “.mp3”
+  name?: boolean; // the name of something, such as a pillar. Nobody has recorded these, so the phone’s own Arabic voice may say them
 }
+
+export interface LessonVideo { src: string; poster: string; title: string }
 
 export interface TopicLesson {
   id: string;
@@ -21,6 +25,7 @@ export interface TopicLesson {
   title: string;
   arabicTitle: string;
   intro: string;
+  video?: LessonVideo; // watched before the lesson starts
   lines: MatnLine[];
   points?: (string | { ar: string; en: string })[];
   note?: string;
@@ -54,7 +59,13 @@ const CONDITIONS: MatnLine[] = [
   { ar: 'دُخُولُ الْوَقْتِ', tr: 'Dukhūlul-waqt', en: 'The time of that salah has come in.' },
   { ar: 'اسْتِقْبَالُ الْقِبْلَةِ', tr: 'Istiqbālul-qiblah', en: 'Facing the Qiblah.' },
   { ar: 'النِّيَّةُ', tr: 'An-niyyah', en: 'The intention in the heart.' },
-].map((c, i) => ({ ...c, label: `Condition ${i + 1}`, source: 'The 9 conditions of salah' }));
+].map((c, i) => ({ ...c, label: `Condition ${i + 1}`, source: 'The 9 conditions of salah', name: true }));
+
+export const CONDITIONS_VIDEO: LessonVideo = {
+  src: '/videos/the-9-conditions-of-salah.mp4',
+  poster: '/videos/the-9-conditions-of-salah.jpg',
+  title: 'The 9 conditions of salah',
+};
 
 export const TOPICS: Topic[] = [
   {
@@ -177,21 +188,24 @@ export const TOPICS: Topic[] = [
             ar: 'بِسْمِ اللَّهِ',
             tr: 'Bismillāh',
             en: 'In the name of Allah.',
-            source: 'Sunan Abi Dawud 101; Sunan Ibn Majah 399',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 101; Sunan Ibn Majah 399',
+            audio: 'bismillah',
           },
           {
             label: 'After wudu',
-            ar: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+            ar: 'أَشْهَدُ أَنْ لاَ إِلَٰهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ',
             tr: 'Ash-hadu an lā ilāha illallāhu waḥdahū lā sharīka lah, wa ash-hadu anna Muḥammadan ‘abduhū wa rasūluh',
             en: 'I bear witness that there is no god but Allah, alone, with no partner, and I bear witness that Muhammad is His servant and His Messenger.',
-            source: 'Sahih Muslim 234',
+            source: 'Hisnul Muslim; Sahih Muslim 234',
+            audio: 'after-wudu-1',
           },
           {
             label: 'After wudu',
             ar: 'اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ، وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
             tr: 'Allāhumma-j‘alnī minat-tawwābīn, waj‘alnī minal-mutaṭahhirīn',
             en: 'O Allah, make me one of those who turn back to You, and make me one of those who keep themselves pure.',
-            source: 'Jami‘ at-Tirmidhi 55',
+            source: 'Hisnul Muslim; Jami‘ at-Tirmidhi 55',
+            audio: 'after-wudu-2',
           },
         ],
         note: 'The Prophet ﷺ said that whoever makes wudu well and then says the shahadah, the eight gates of Jannah are opened for him (Sahih Muslim 234).',
@@ -203,8 +217,8 @@ export const TOPICS: Topic[] = [
           intro: 'Pick the word that finishes each line.',
           items: [
             { text: 'بِسْمِ ___', answer: 'اللَّهِ', options: ['اللَّهِ', 'الْحَمْدُ', 'أَكْبَرُ'] },
-            { text: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا ___ لَهُ', answer: 'شَرِيكَ', options: ['شَرِيكَ', 'رَبَّ', 'مِثْلَ'] },
-            { text: 'وَأَشْهَدُ أَنَّ مُحَمَّدًا ___ وَرَسُولُهُ', answer: 'عَبْدُهُ', options: ['عَبْدُهُ', 'حَبِيبُهُ', 'صَاحِبُهُ'] },
+            { text: 'أَشْهَدُ أَنْ لاَ إِلَٰهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ ___ لَهُ', answer: 'شَرِيكَ', options: ['شَرِيكَ', 'رَبَّ', 'مِثْلَ'] },
+            { text: 'وَأَشْهَدُ أَنَّ مُحَمَّداً ___ وَرَسُولُهُ', answer: 'عَبْدُهُ', options: ['عَبْدُهُ', 'حَبِيبُهُ', 'صَاحِبُهُ'] },
             { text: 'اللَّهُمَّ اجْعَلْنِي مِنَ ___', answer: 'التَّوَّابِينَ', options: ['التَّوَّابِينَ', 'الصَّابِرِينَ', 'الشَّاكِرِينَ'] },
             { text: 'وَاجْعَلْنِي مِنَ ___', answer: 'الْمُتَطَهِّرِينَ', options: ['الْمُتَطَهِّرِينَ', 'الْمُحْسِنِينَ', 'الصَّالِحِينَ'] },
           ],
@@ -333,6 +347,7 @@ export const TOPICS: Topic[] = [
         title: 'The conditions of salah',
         arabicTitle: 'شُرُوطُ الصَّلَاة',
         intro: 'Conditions come before the prayer starts. All nine must be there for the salah to count.',
+        video: CONDITIONS_VIDEO,
         lines: [
           {
             ar: 'لَا تُقْبَلُ صَلَاةٌ بِغَيْرِ طُهُورٍ',
@@ -531,6 +546,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-qiyāmu ma‘al-qudrah',
             en: 'Standing, if you are able.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 2',
@@ -538,6 +554,7 @@ export const TOPICS: Topic[] = [
             tr: 'Takbīratul-iḥrām',
             en: 'The opening takbir: Allahu akbar.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 3',
@@ -545,6 +562,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qirā’atul-Fātiḥah',
             en: 'Reciting al-Fatihah.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'The proof',
@@ -576,6 +594,7 @@ export const TOPICS: Topic[] = [
             tr: 'Ar-rukū‘',
             en: 'Bowing.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 5',
@@ -583,6 +602,7 @@ export const TOPICS: Topic[] = [
             tr: 'Ar-raf‘u minar-rukū‘',
             en: 'Rising up from the bowing.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 6',
@@ -590,6 +610,7 @@ export const TOPICS: Topic[] = [
             tr: 'As-sujūdu ‘alal-a‘ḍā’is-sab‘ah',
             en: 'Sujud on the seven body parts.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 7',
@@ -597,6 +618,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-i‘tidālu minas-sujūd',
             en: 'Rising up from the sujud.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 8',
@@ -604,6 +626,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-jalsatu baynas-sajdatayn',
             en: 'Sitting between the two sujuds.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
         ],
         note: 'The seven body parts: the forehead with the nose, both hands, both knees and the toes of both feet (Sahih al-Bukhari 812).',
@@ -629,6 +652,7 @@ export const TOPICS: Topic[] = [
             tr: 'Aṭ-ṭuma’nīnatu fī jamī‘il-arkān',
             en: 'Being still in every pillar.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 10',
@@ -636,6 +660,7 @@ export const TOPICS: Topic[] = [
             tr: 'At-tartīb',
             en: 'Doing the pillars in order.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 11',
@@ -643,6 +668,7 @@ export const TOPICS: Topic[] = [
             tr: 'At-tashahhudul-akhīr',
             en: 'The last tashahhud.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 12',
@@ -650,6 +676,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-julūsu lit-tashahhudil-akhīr',
             en: 'Sitting for the last tashahhud.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 13',
@@ -657,6 +684,7 @@ export const TOPICS: Topic[] = [
             tr: 'Aṣ-ṣalātu ‘alan-nabiyy',
             en: 'Sending salawat on the Prophet ﷺ.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
           {
             label: 'Pillar 14',
@@ -664,6 +692,7 @@ export const TOPICS: Topic[] = [
             tr: 'At-taslīmatān',
             en: 'The two salams.',
             source: 'The 14 pillars of salah',
+            name: true,
           },
         ],
         note: 'Scholars count the pillars in slightly different ways. Follow the way your teacher teaches you.',
@@ -718,6 +747,7 @@ export const TOPICS: Topic[] = [
             tr: 'Jamī‘ut-takbīrāti ghayra takbīratil-iḥrām',
             en: 'Every “Allahu akbar” except the opening one, which is a pillar.',
             source: 'The 8 wajibat of salah',
+            name: true,
           },
           {
             label: 'Wajib 2',
@@ -725,6 +755,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu: subḥāna Rabbiyal-‘Aẓīm fir-rukū‘',
             en: 'Saying “Glory be to my Lord, the Most Great” in the bowing.',
             source: 'The 8 wajibat of salah',
+            audio: 'ruku',
           },
           {
             label: 'Wajib 3',
@@ -732,6 +763,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu: sami‘allāhu liman ḥamidah, lil-imāmi wal-munfarid',
             en: 'Saying “Allah hears the one who praises Him”, for the imam and the one praying alone.',
             source: 'The 8 wajibat of salah',
+            audio: 'rising',
           },
           {
             label: 'Wajib 4',
@@ -739,6 +771,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu: Rabbanā wa lakal-ḥamd, lil-kull',
             en: 'Saying “Our Lord, to You is all praise”, for everyone.',
             source: 'The 8 wajibat of salah',
+            audio: 'standing-1',
           },
         ],
         note: 'The schools of fiqh group some of these differently. This is the list of eight taught in class, so follow your teacher.',
@@ -769,6 +802,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu: subḥāna Rabbiyal-A‘lā fis-sujūd',
             en: 'Saying “Glory be to my Lord, the Most High” in sujud.',
             source: 'The 8 wajibat of salah',
+            audio: 'sujud',
           },
           {
             label: 'Wajib 6',
@@ -776,6 +810,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu: Rabbighfir lī baynas-sajdatayn',
             en: 'Saying “My Lord, forgive me” between the two sujuds.',
             source: 'The 8 wajibat of salah',
+            audio: 'between',
           },
           {
             label: 'Wajib 7',
@@ -783,6 +818,7 @@ export const TOPICS: Topic[] = [
             tr: 'At-tashahhudul-awwal',
             en: 'The first tashahhud.',
             source: 'The 8 wajibat of salah',
+            name: true,
           },
           {
             label: 'Wajib 8',
@@ -790,6 +826,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-julūsu lit-tashahhudil-awwal',
             en: 'Sitting for the first tashahhud.',
             source: 'The 8 wajibat of salah',
+            name: true,
           },
         ],
         note: 'The first tashahhud is in prayers of three or four rak‘ahs. Fajr has only the last one.',
@@ -820,6 +857,7 @@ export const TOPICS: Topic[] = [
             tr: 'Du‘ā’ul-istiftāḥ',
             en: '“Subhanakallahumma…”, said after the opening takbir.',
             source: 'The sunan of salah',
+            name: true,
           },
           {
             label: 'Seeking refuge',
@@ -827,6 +865,7 @@ export const TOPICS: Topic[] = [
             tr: 'At-ta‘awwudhu qablal-qirā’ah',
             en: '“A‘udhu billahi minash-shaytanir-rajim”, before reciting.',
             source: 'The sunan of salah',
+            name: true,
           },
           {
             label: 'Ameen',
@@ -834,6 +873,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qawlu āmīna ba‘dal-Fātiḥah',
             en: 'Saying “Ameen” after al-Fatihah.',
             source: 'Sahih al-Bukhari 780',
+            name: true,
           },
           {
             label: 'More Qur’an',
@@ -841,6 +881,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qirā’atu sūratin ba‘dal-Fātiḥah',
             en: 'Reciting a surah after al-Fatihah in the first two rak‘ahs.',
             source: 'The sunan of salah',
+            name: true,
           },
           {
             label: 'More tasbih',
@@ -848,6 +889,7 @@ export const TOPICS: Topic[] = [
             tr: 'Mā zāda ‘alal-marrati fit-tasbīḥ',
             en: 'Saying the tasbih of ruku‘ and sujud more than once.',
             source: 'The sunan of salah',
+            name: true,
           },
         ],
         activity: {
@@ -882,6 +924,7 @@ export const TOPICS: Topic[] = [
             tr: 'Raf‘ul-yadayn',
             en: 'Raising both hands at the opening takbir, when bowing and when rising from it.',
             source: 'Sahih al-Bukhari 735',
+            name: true,
           },
           {
             label: 'Right over left',
@@ -889,6 +932,7 @@ export const TOPICS: Topic[] = [
             tr: 'Waḍ‘ul-yadil-yumnā ‘alal-yusrā',
             en: 'Placing the right hand over the left while standing.',
             source: 'Sahih al-Bukhari 740',
+            name: true,
           },
           {
             label: 'Where we look',
@@ -896,6 +940,7 @@ export const TOPICS: Topic[] = [
             tr: 'An-naẓaru ilā mawḍi‘is-sujūd',
             en: 'Looking at the place of sujud.',
             source: 'The sunan of salah',
+            name: true,
           },
           {
             label: 'Hands in ruku‘',
@@ -903,6 +948,7 @@ export const TOPICS: Topic[] = [
             tr: 'Waḍ‘ul-yadayni ‘alar-rukbatayni fir-rukū‘',
             en: 'Placing the hands on the knees while bowing.',
             source: 'Sahih al-Bukhari 828',
+            name: true,
           },
         ],
         note: 'Your teacher will show you each one. The schools of fiqh differ on some of them, and Muslims do not argue over these.',
@@ -986,20 +1032,23 @@ export const TOPICS: Topic[] = [
             tr: 'Allāhu akbar',
             en: 'Allah is the Greatest.',
             source: 'Sahih al-Bukhari 757',
+            audio: 'takbir',
           },
           {
             label: 'Opening du‘a',
-            ar: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَٰهَ غَيْرُكَ',
+            ar: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلاَ إِلَٰهَ غَيْرُكَ',
             tr: 'Subḥānakallāhumma wa biḥamdik, wa tabārakasmuk, wa ta‘ālā jadduk, wa lā ilāha ghayruk',
             en: 'Glory be to You, O Allah, and all praise is Yours. Blessed is Your name, high is Your majesty, and there is no god but You.',
-            source: 'Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            audio: 'opening',
           },
           {
             label: 'Seeking refuge',
             ar: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
             tr: 'A‘ūdhu billāhi minash-shayṭānir-rajīm',
             en: 'I seek refuge with Allah from Shaytan, the outcast.',
-            source: 'Qur’an 16:98',
+            source: 'Hisnul Muslim; Qur’an 16:98',
+            audio: 'refuge',
           },
           {
             label: 'Bismillah',
@@ -1007,6 +1056,7 @@ export const TOPICS: Topic[] = [
             tr: 'Bismillāhir-raḥmānir-raḥīm',
             en: 'In the name of Allah, the Most Merciful, the Most Kind.',
             source: 'Qur’an 1:1',
+            audio: 'fatihah-1',
           },
         ],
         note: 'The Prophet ﷺ also used other opening du‘as (for example Sahih al-Bukhari 744). Follow your teacher on which one to use and how to say it.',
@@ -1040,28 +1090,32 @@ export const TOPICS: Topic[] = [
             ar: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ',
             tr: 'Subḥānakallāhumma wa biḥamdik',
             en: 'Glory be to You, O Allah, and all praise is Yours.',
-            source: 'Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            audio: 'opening-1',
           },
           {
             label: 'Part 2',
             ar: 'وَتَبَارَكَ اسْمُكَ',
             tr: 'Wa tabārakasmuk',
             en: 'Blessed is Your name.',
-            source: 'Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            audio: 'opening-2',
           },
           {
             label: 'Part 3',
             ar: 'وَتَعَالَى جَدُّكَ',
             tr: 'Wa ta‘ālā jadduk',
             en: 'High is Your majesty.',
-            source: 'Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            audio: 'opening-3',
           },
           {
             label: 'Part 4',
-            ar: 'وَلَا إِلَٰهَ غَيْرُكَ',
+            ar: 'وَلاَ إِلَٰهَ غَيْرُكَ',
             tr: 'Wa lā ilāha ghayruk',
             en: 'And there is no god but You.',
-            source: 'Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 775; Jami‘ at-Tirmidhi 243',
+            audio: 'opening-4',
           },
         ],
         activity: {
@@ -1070,7 +1124,7 @@ export const TOPICS: Topic[] = [
           kind: 'build',
           title: 'Build the opening du‘a',
           intro: 'Tap the parts in the right order.',
-          words: ['سُبْحَانَكَ اللَّهُمَّ', 'وَبِحَمْدِكَ', 'وَتَبَارَكَ اسْمُكَ', 'وَتَعَالَى جَدُّكَ', 'وَلَا إِلَٰهَ غَيْرُكَ'],
+          words: ['سُبْحَانَكَ اللَّهُمَّ', 'وَبِحَمْدِكَ', 'وَتَبَارَكَ اسْمُكَ', 'وَتَعَالَى جَدُّكَ', 'وَلاَ إِلَٰهَ غَيْرُكَ'],
         },
       },
       {
@@ -1086,6 +1140,7 @@ export const TOPICS: Topic[] = [
             tr: 'Bismillāhir-raḥmānir-raḥīm',
             en: 'In the name of Allah, the Most Merciful, the Most Kind.',
             source: 'Qur’an 1:1',
+            audio: 'fatihah-1',
           },
           {
             label: 'Ayah 2',
@@ -1093,6 +1148,7 @@ export const TOPICS: Topic[] = [
             tr: 'Al-ḥamdu lillāhi Rabbil-‘ālamīn',
             en: 'All praise is for Allah, the Lord of all the worlds.',
             source: 'Qur’an 1:2',
+            audio: 'fatihah-2',
           },
           {
             label: 'Ayah 3',
@@ -1100,6 +1156,7 @@ export const TOPICS: Topic[] = [
             tr: 'Ar-raḥmānir-raḥīm',
             en: 'The Most Merciful, the Most Kind.',
             source: 'Qur’an 1:3',
+            audio: 'fatihah-3',
           },
           {
             label: 'Ayah 4',
@@ -1107,6 +1164,7 @@ export const TOPICS: Topic[] = [
             tr: 'Māliki yawmid-dīn',
             en: 'Master of the Day of Judgement.',
             source: 'Qur’an 1:4',
+            audio: 'fatihah-4',
           },
           {
             label: 'Ayah 5',
@@ -1114,6 +1172,7 @@ export const TOPICS: Topic[] = [
             tr: 'Iyyāka na‘budu wa iyyāka nasta‘īn',
             en: 'You alone we worship, and You alone we ask for help.',
             source: 'Qur’an 1:5',
+            audio: 'fatihah-5',
           },
           {
             label: 'Ayah 6',
@@ -1121,6 +1180,7 @@ export const TOPICS: Topic[] = [
             tr: 'Ihdinaṣ-ṣirāṭal-mustaqīm',
             en: 'Guide us along the straight path,',
             source: 'Qur’an 1:6',
+            audio: 'fatihah-6',
           },
           {
             label: 'Ayah 7',
@@ -1128,6 +1188,7 @@ export const TOPICS: Topic[] = [
             tr: 'Ṣirāṭalladhīna an‘amta ‘alayhim, ghayril-maghḍūbi ‘alayhim wa laḍ-ḍāllīn',
             en: 'the path of those You have blessed, not of those who earned anger, nor of those who went astray.',
             source: 'Qur’an 1:7',
+            audio: 'fatihah-7',
           },
         ],
         points: [
@@ -1166,6 +1227,7 @@ export const TOPICS: Topic[] = [
             tr: 'Qul huwallāhu aḥad',
             en: 'Say: He is Allah, the One.',
             source: 'Qur’an 112:1',
+            audio: 'ikhlas-1',
           },
           {
             label: 'Ayah 2',
@@ -1173,6 +1235,7 @@ export const TOPICS: Topic[] = [
             tr: 'Allāhuṣ-ṣamad',
             en: 'Allah, the One everyone needs.',
             source: 'Qur’an 112:2',
+            audio: 'ikhlas-2',
           },
           {
             label: 'Ayah 3',
@@ -1180,6 +1243,7 @@ export const TOPICS: Topic[] = [
             tr: 'Lam yalid wa lam yūlad',
             en: 'He has no children, and He was not born.',
             source: 'Qur’an 112:3',
+            audio: 'ikhlas-3',
           },
           {
             label: 'Ayah 4',
@@ -1187,6 +1251,7 @@ export const TOPICS: Topic[] = [
             tr: 'Wa lam yakul-lahū kufuwan aḥad',
             en: 'And no one is equal to Him.',
             source: 'Qur’an 112:4',
+            audio: 'ikhlas-4',
           },
         ],
         note: 'Say “Bismillahir-rahmanir-rahim” before you start. You can recite any surah you know. The reward of al-Ikhlas is in Sahih al-Bukhari 5013.',
@@ -1237,24 +1302,27 @@ export const TOPICS: Topic[] = [
             ar: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
             tr: 'Subḥāna Rabbiyal-‘Aẓīm',
             en: 'Glory be to my Lord, the Most Great.',
-            source: 'Sahih Muslim 772',
+            source: 'Hisnul Muslim; Sahih Muslim 772',
+            audio: 'ruku',
           },
           {
             label: 'While rising',
             ar: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ',
             tr: 'Sami‘allāhu liman ḥamidah',
             en: 'Allah hears the one who praises Him.',
-            source: 'Sahih al-Bukhari 789; Sahih Muslim 392',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 789; Sahih Muslim 392',
+            audio: 'rising',
           },
           {
             label: 'Standing straight',
-            ar: 'رَبَّنَا وَلَكَ الْحَمْدُ',
-            tr: 'Rabbanā wa lakal-ḥamd',
-            en: 'Our Lord, to You is all praise.',
-            source: 'Sahih al-Bukhari 789; Sahih Muslim 392',
+            ar: 'رَبَّنَا وَلَكَ الْحَمْدُ، حَمْداً كَثِيراً طَيِّباً مُبَارَكاً فِيهِ',
+            tr: 'Rabbanā wa lakal-ḥamd, ḥamdan kathīran ṭayyiban mubārakan fīh',
+            en: 'Our Lord, to You is all praise, praise that is plentiful, good and blessed.',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 799',
+            audio: 'standing',
           },
         ],
-        note: 'When you pray behind an imam, he says “Sami‘allahu liman hamidah” and you say “Rabbana wa lakal-hamd”.',
+        note: 'When you pray behind an imam, he says “Sami‘allahu liman hamidah” and you say “Rabbana wa lakal-hamd”. That is the part we must say, and the rest brings extra reward. A man once said it behind the Prophet ﷺ, who saw more than thirty angels race to be the first to write it down (Sahih al-Bukhari 799).',
         activity: {
           id: 'play-say-ruku',
           module: 'topics',
@@ -1276,14 +1344,16 @@ export const TOPICS: Topic[] = [
             ar: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
             tr: 'Subḥāna Rabbiyal-A‘lā',
             en: 'Glory be to my Lord, the Most High.',
-            source: 'Sahih Muslim 772',
+            source: 'Hisnul Muslim; Sahih Muslim 772',
+            audio: 'sujud',
           },
           {
             label: 'Between the sujuds',
             ar: 'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي',
             tr: 'Rabbighfir lī, Rabbighfir lī',
             en: 'My Lord, forgive me. My Lord, forgive me.',
-            source: 'Sunan Abi Dawud 874; Sunan Ibn Majah 897',
+            source: 'Hisnul Muslim; Sunan Abi Dawud 874; Sunan Ibn Majah 897',
+            audio: 'between',
           },
           {
             label: 'The closest we are',
@@ -1319,38 +1389,43 @@ export const TOPICS: Topic[] = [
         lines: [
           {
             label: 'Part 1',
-            ar: 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ',
+            ar: 'التَّحِيَّاتُ لِلَّهِ، وَالصَّلَوَاتُ، وَالطَّيِّبَاتُ',
             tr: 'At-taḥiyyātu lillāhi waṣ-ṣalawātu waṭ-ṭayyibāt',
             en: 'All greetings, prayers and good things are for Allah.',
-            source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 831; Sahih Muslim 402',
+            audio: 'tahiyyat-1',
           },
           {
             label: 'Part 2',
-            ar: 'السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ',
+            ar: 'السَّلاَمُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ',
             tr: 'As-salāmu ‘alayka ayyuhan-nabiyyu wa raḥmatullāhi wa barakātuh',
             en: 'Peace be upon you, O Prophet, and the mercy of Allah and His blessings.',
-            source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 831; Sahih Muslim 402',
+            audio: 'tahiyyat-2',
           },
           {
             label: 'Part 3',
-            ar: 'السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ',
+            ar: 'السَّلاَمُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ',
             tr: 'As-salāmu ‘alaynā wa ‘alā ‘ibādillāhiṣ-ṣāliḥīn',
             en: 'Peace be upon us and upon the righteous servants of Allah.',
-            source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 831; Sahih Muslim 402',
+            audio: 'tahiyyat-3',
           },
           {
             label: 'Part 4',
-            ar: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ',
+            ar: 'أَشْهَدُ أَنْ لاَ إِلَٰهَ إِلاَّ اللَّهُ',
             tr: 'Ash-hadu al-lā ilāha illallāh',
             en: 'I bear witness that there is no god but Allah.',
-            source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 831; Sahih Muslim 402',
+            audio: 'tahiyyat-4',
           },
           {
             label: 'Part 5',
-            ar: 'وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+            ar: 'وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ',
             tr: 'Wa ash-hadu anna Muḥammadan ‘abduhu wa rasūluh',
             en: 'And I bear witness that Muhammad is His servant and Messenger.',
-            source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 831; Sahih Muslim 402',
+            audio: 'tahiyyat-5',
           },
         ],
         activity: {
@@ -1371,31 +1446,35 @@ export const TOPICS: Topic[] = [
         lines: [
           {
             label: 'Part 1',
-            ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
+            ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ',
             tr: 'Allāhumma ṣalli ‘alā Muḥammad, wa ‘alā āli Muḥammad',
             en: 'O Allah, send prayers on Muhammad and the family of Muhammad,',
-            source: 'Sahih al-Bukhari 3370',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 3370',
+            audio: 'salawat-1',
           },
           {
             label: 'Part 2',
-            ar: 'كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
+            ar: 'كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
             tr: 'Kamā ṣallayta ‘alā Ibrāhīm, wa ‘alā āli Ibrāhīm, innaka Ḥamīdum-Majīd',
             en: 'as You sent prayers on Ibrahim and the family of Ibrahim. You are Praiseworthy, Glorious.',
-            source: 'Sahih al-Bukhari 3370',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 3370',
+            audio: 'salawat-2',
           },
           {
             label: 'Part 3',
             ar: 'اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
             tr: 'Allāhumma bārik ‘alā Muḥammad, wa ‘alā āli Muḥammad',
             en: 'O Allah, bless Muhammad and the family of Muhammad,',
-            source: 'Sahih al-Bukhari 3370',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 3370',
+            audio: 'salawat-3',
           },
           {
             label: 'Part 4',
             ar: 'كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
             tr: 'Kamā bārakta ‘alā Ibrāhīm, wa ‘alā āli Ibrāhīm, innaka Ḥamīdum-Majīd',
             en: 'as You blessed Ibrahim and the family of Ibrahim. You are Praiseworthy, Glorious.',
-            source: 'Sahih al-Bukhari 3370',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 3370',
+            audio: 'salawat-4',
           },
         ],
         activity: {
@@ -1421,17 +1500,19 @@ export const TOPICS: Topic[] = [
         lines: [
           {
             label: 'Four protections, part 1',
-            ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ',
-            tr: 'Allāhumma innī a‘ūdhu bika min ‘adhābi jahannam, wa min ‘adhābil-qabr',
-            en: 'O Allah, I seek refuge with You from the punishment of Hell and from the punishment of the grave,',
-            source: 'Sahih Muslim 588',
+            ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ جَهَنَّمَ',
+            tr: 'Allāhumma innī a‘ūdhu bika min ‘adhābil-qabr, wa min ‘adhābi jahannam',
+            en: 'O Allah, I seek refuge with You from the punishment of the grave and from the punishment of Hell,',
+            source: 'Hisnul Muslim; Sahih al-Bukhari 1377; Sahih Muslim 588',
+            audio: 'protect-1',
           },
           {
             label: 'Four protections, part 2',
             ar: 'وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ',
             tr: 'Wa min fitnatil-maḥyā wal-mamāt, wa min sharri fitnatil-masīḥid-dajjāl',
             en: 'and from the trials of life and death, and from the evil of the trial of the false messiah.',
-            source: 'Sahih Muslim 588',
+            source: 'Hisnul Muslim; Sahih Muslim 588',
+            audio: 'protect-2',
           },
           {
             label: 'The salam',

@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import type { PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
 import { Arabic, HiddenLine } from './HiddenLine';
+import { Listen } from './Listen';
 import { LEVELS } from './memoriseLevels';
+import { stop } from './player';
 import { Sound } from './Sounds';
 
 const READS = 3;
@@ -27,6 +29,7 @@ export const Recorder = () => {
   useEffect(() => () => { if (sound) URL.revokeObjectURL(sound); }, [sound]);
 
   const start = async () => {
+    stop();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const stopMic = () => stream.getTracks().forEach((t) => t.stop());
@@ -91,7 +94,8 @@ export const LearnLine = ({ item, onLearned, onClose }: { item: PassageItem; onL
       {stage === 0 || help ? <Meaning line={item.line} /> : (
         <p className="text-center text-slate-700">{LEVELS[stage - 1].help} Tap a word to peek.</p>
       )}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Listen line={item.line} />
         {stage === 0 ? (
           reads < READS ? (
             <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => setReads(reads + 1)}><Repeat className="mr-2 h-5 w-5" />I said it aloud ({reads} of {READS})</Button>
@@ -152,7 +156,8 @@ export const TestMe = ({ items, onKnew, onForgot, onFinish, onClose }: {
         <>
           <Arabic>{item.line.ar}</Arabic>
           <Sound>{item.line.tr}</Sound>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Listen line={item.line} />
             <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => answer(true)}><Check className="mr-2 h-5 w-5" />I knew it</Button>
             <Button size="lg" variant="outline" className="rounded-full" onClick={() => answer(false)}><RotateCcw className="mr-2 h-5 w-5" />Not yet</Button>
           </div>

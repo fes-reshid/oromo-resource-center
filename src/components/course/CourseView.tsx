@@ -12,6 +12,7 @@ import {
   type CourseModule, type Game, type Lesson, type Quote,
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
+import { Listen } from './Listen';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
 import ClassPlan from './ClassPlan';
 import SalahCourse from './SalahCourse';
@@ -83,10 +84,11 @@ const Sky = () => (
 const QuoteCard = ({ quote }: { quote: Quote }) => (
   <figure className="rounded-3xl border-2 border-sky-100 bg-sky-50/60 p-5 md:p-6 space-y-3">
     {quote.arabic && (
-      <p dir="rtl" lang="ar" className="font-arabic text-2xl md:text-3xl leading-[2.2] text-foreground text-right">
+      <p dir="rtl" lang="ar" className="font-arabic text-2xl md:text-3xl leading-[2.2] md:leading-[2.2] text-foreground text-right">
         {quote.arabic}
       </p>
     )}
+    {quote.arabic && <Listen line={{ ar: quote.arabic, audio: quote.audio }} />}
     <blockquote className="text-foreground/90 leading-relaxed text-lg">“{quote.english}”</blockquote>
     <figcaption className="text-xs font-semibold text-sky-700 flex items-center gap-1.5">
       <ScrollText className="h-3.5 w-3.5 shrink-0" />
@@ -114,7 +116,7 @@ const JourneyMap = ({ module, progress, onOpen }: { module: CourseModule; progre
       <div className={`relative bg-gradient-to-br ${theme.grad} text-white p-6 md:p-7`}>
         <Sky />
         <div className="relative">
-          <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl leading-relaxed text-right">{module.arabicTitle}</p>
+          <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl leading-relaxed md:leading-relaxed text-right">{module.arabicTitle}</p>
           <h3 className="text-2xl md:text-3xl font-extrabold">{module.title}</h3>
           <p className="text-white/90">{module.subtitle}</p>
           <div className="mt-3 flex items-center gap-3">
@@ -262,7 +264,7 @@ const LessonView = ({
             <span className="rounded-full bg-white/25 px-3 py-1">Stop {indexInModule + 1} of {module.lessons.length}</span>
             {isDone && <span className="rounded-full bg-white text-emerald-700 px-3 py-1 inline-flex items-center gap-1"><Check className="h-3 w-3" /> Finished</span>}
           </div>
-          {lesson.arabicTitle && <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl text-right leading-relaxed">{lesson.arabicTitle}</p>}
+          {lesson.arabicTitle && <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl text-right leading-relaxed md:leading-relaxed">{lesson.arabicTitle}</p>}
           <h2 className="text-3xl md:text-4xl font-extrabold">{lesson.title}</h2>
           <p className="text-lg text-white/90">{lesson.summary}</p>
         </div>

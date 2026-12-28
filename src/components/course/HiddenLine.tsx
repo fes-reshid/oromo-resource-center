@@ -3,7 +3,7 @@ import type { MatnLine } from '@/content/course-topics';
 import { canHide, firstLetter, wordsOf } from './memoriseLevels';
 
 export const Arabic = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <p dir="rtl" lang="ar" className={`font-arabic text-3xl md:text-4xl leading-[2] text-slate-900 text-center ${className}`}>{children}</p>
+  <p dir="rtl" lang="ar" className={`font-arabic text-3xl md:text-4xl leading-[2] md:leading-[2] text-slate-900 text-center ${className}`}>{children}</p>
 );
 
 /** A word that is covered, or showing only its first letter. Tap it to peek. */

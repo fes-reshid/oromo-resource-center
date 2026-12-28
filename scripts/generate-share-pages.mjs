@@ -68,6 +68,7 @@ const ROUTES = [
   '/students/register',
   '/course',
   '/parents',
+  '/listen',
 ];
 
 const OVERRIDES = featuredEvent
@@ -88,6 +89,11 @@ OVERRIDES['/course'] = {
 OVERRIDES['/parents'] = {
   title: 'For Parents: The Salah Course | Oromo Resource Centre Inc',
   description: 'How children learn their whole salah with us, from wudu to the final salam: short lessons, memorising games and practice at home.',
+};
+
+OVERRIDES['/listen'] = {
+  title: 'Listen and learn: the words of salah | Oromo Resource Centre Inc',
+  description: 'Hear every word of the salah, from wudu to the last du‘a, and watch the 9 conditions of salah. For children and families.',
 };
 
 function replaceMetaContent(html, property, newContent) {

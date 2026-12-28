@@ -5,6 +5,7 @@ import type { Passage, PassageItem } from '@/content/course-passages';
 import { Confetti, ResultScreen, Stars, TILE_COLOURS, mistakeStars, shuffled, wrongTile } from './games';
 import { meaningPicks, nextOptions, orderSets } from './heartActivities';
 import { Arabic, CoveredWord, HiddenLine } from './HiddenLine';
+import { Listen } from './Listen';
 import { canHide, wordsOf } from './memoriseLevels';
 import { Sound } from './Sounds';
 
@@ -74,7 +75,8 @@ export const GoldenBeads = ({ passage, isGold, onGold, onBack }: { passage: Pass
       <div className="min-h-[7rem]">
         {phase === 0 ? <Arabic>{item.line.ar}</Arabic> : <HiddenLine key={`${item.id}-${phase}`} line={item.line} level={phase === 1 ? 0 : 2} />}
         {phase === 0 && <Sound>{item.line.tr}</Sound>}
-        <p className="mt-1 text-lg text-slate-800">{item.line.en}</p>
+        <p className="mb-3 mt-1 text-lg text-slate-800">{item.line.en}</p>
+        <Listen line={item.line} />
       </div>
       <Beads gold={count} />
       {count === BEADS ? (
@@ -261,7 +263,7 @@ export const PutInOrder = ({ passage, seed, onEnd }: { passage: Passage; seed: s
                 <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-extrabold ${piece ? 'bg-amber-400 text-amber-950' : 'bg-slate-100 text-slate-600'}`}>{before + i + 1}</span>
                 {piece && (
                   <span className="min-w-0 flex-1 motion-safe:animate-pop">
-                    <span dir="rtl" lang="ar" className="block text-right font-arabic text-xl leading-[1.8] md:text-2xl">{piece.ar}</span>
+                    <span dir="rtl" lang="ar" className="block text-right font-arabic text-xl leading-[1.8] md:leading-[1.8] md:text-2xl">{piece.ar}</span>
                     <span className="block text-sm text-slate-700">{piece.en}</span>
                   </span>
                 )}

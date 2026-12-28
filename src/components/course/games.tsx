@@ -380,7 +380,7 @@ function MatchGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'match'
               }}
               dir={isArabic(left) ? 'rtl' : undefined}
               lang={isArabic(left) ? 'ar' : undefined}
-              className={`w-full rounded-2xl px-3 shadow-md transition active:scale-95 ${isArabic(left) ? 'font-arabic text-xl md:text-2xl leading-[1.9] py-2' : 'text-base md:text-lg font-extrabold py-4'} ${
+              className={`w-full rounded-2xl px-3 shadow-md transition active:scale-95 ${isArabic(left) ? 'font-arabic text-xl md:text-2xl leading-[1.9] md:leading-[1.9] py-2' : 'text-base md:text-lg font-extrabold py-4'} ${
                 done ? 'bg-emerald-600 text-white' : selected === left ? 'bg-emerald-800 text-white ring-4 ring-amber-300' : 'bg-white border-2 border-emerald-300 text-emerald-900'
               }`}
             >
@@ -699,7 +699,7 @@ function BlanksGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'blank
         key={index}
         dir={isArabic(item.text) ? 'rtl' : 'ltr'}
         lang={isArabic(item.text) ? 'ar' : undefined}
-        className={`font-extrabold text-center motion-safe:animate-pop ${isArabic(item.text) ? 'font-arabic text-3xl md:text-4xl leading-[2.2]' : 'text-2xl md:text-3xl leading-relaxed'}`}
+        className={`font-extrabold text-center motion-safe:animate-pop ${isArabic(item.text) ? 'font-arabic text-3xl md:text-4xl leading-[2.2] md:leading-[2.2]' : 'text-2xl md:text-3xl leading-relaxed'}`}
       >
         {before}
         <span className={`inline-block min-w-[5rem] mx-1 px-3 rounded-xl border-b-4 ${solved ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : 'bg-slate-100 border-slate-400 text-slate-400'}`}>
@@ -825,7 +825,7 @@ function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build'
       <div
         dir={rtl ? 'rtl' : 'ltr'}
         lang={rtl ? 'ar' : undefined}
-        className={`min-h-[5rem] rounded-3xl border-4 border-dashed border-emerald-300 bg-emerald-50/60 p-4 flex flex-wrap gap-2 items-center justify-center ${rtl ? 'font-arabic text-3xl md:text-4xl leading-[2]' : 'text-xl font-bold'}`}
+        className={`min-h-[5rem] rounded-3xl border-4 border-dashed border-emerald-300 bg-emerald-50/60 p-4 flex flex-wrap gap-2 items-center justify-center ${rtl ? 'font-arabic text-3xl md:text-4xl leading-[2] md:leading-[2]' : 'text-xl font-bold'}`}
       >
         {placed === 0 && <span className="text-base font-sans text-muted-foreground" dir="ltr">Tap the first word…</span>}
         {game.words.slice(0, placed).map((w, i) => (
@@ -840,7 +840,7 @@ function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build'
               type="button"
               onClick={() => tap(i)}
               lang={rtl ? 'ar' : undefined}
-              className={`rounded-2xl px-4 py-2 text-white shadow-md active:scale-95 ${rtl ? 'font-arabic text-2xl md:text-3xl' : 'text-lg font-bold'} ${wrong === i ? wrongTile(rtl) : TILE_COLOURS[pos % TILE_COLOURS.length]}`}
+              className={`rounded-2xl px-4 py-2 text-white shadow-md active:scale-95 ${rtl ? 'font-arabic text-2xl md:text-3xl leading-[1.8] md:leading-[1.8]' : 'text-lg font-bold'} ${wrong === i ? wrongTile(rtl) : TILE_COLOURS[pos % TILE_COLOURS.length]}`}
             >
               {w}
             </button>

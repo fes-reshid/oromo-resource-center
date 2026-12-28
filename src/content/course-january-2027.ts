@@ -10,6 +10,7 @@ export interface Quote {
   arabic?: string;
   english: string;
   source: string;
+  audio?: string; // a recording in public/sounds, without “.mp3”
 }
 
 export interface Step {
@@ -344,9 +345,10 @@ export const COURSE: CourseModule[] = [
             source: 'Ibn ‘Umar · Sahih al-Bukhari 735 · Sahih Muslim 390 (raising them to the ears is also reported: Sahih Muslim 391)',
           },
           {
-            arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ',
+            arabic: 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلاَ إِلَهَ غَيْرُكَ',
             english: 'Glory be to You, O Allah, and praise. Blessed is Your name, exalted is Your majesty, and there is no god but You.',
-            source: 'An opening du‘a · Sunan Abi Dawud 775 · Jami‘ at-Tirmidhi 243',
+            source: 'An opening du‘a · Sunan Abi Dawud 775 · Jami‘ at-Tirmidhi 243 · Hisnul Muslim',
+            audio: 'opening',
           },
           {
             arabic: 'لَا صَلَاةَ لِمَنْ لَمْ يَقْرَأْ بِفَاتِحَةِ الْكِتَابِ',
@@ -393,7 +395,8 @@ export const COURSE: CourseModule[] = [
           {
             arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
             english: 'Glory be to my Lord, the Most Great. (said in ruku‘)',
-            source: 'Hudhayfah · Sahih Muslim 772',
+            source: 'Hudhayfah · Sahih Muslim 772 · Hisnul Muslim',
+            audio: 'ruku',
           },
           {
             arabic: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ … رَبَّنَا وَلَكَ الْحَمْدُ',
@@ -446,7 +449,8 @@ export const COURSE: CourseModule[] = [
           {
             arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
             english: 'Glory be to my Lord, the Most High. (said in sujud)',
-            source: 'Hudhayfah · Sahih Muslim 772',
+            source: 'Hudhayfah · Sahih Muslim 772 · Hisnul Muslim',
+            audio: 'sujud',
           },
           {
             arabic: 'أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ، فَأَكْثِرُوا الدُّعَاءَ',
@@ -456,7 +460,8 @@ export const COURSE: CourseModule[] = [
           {
             arabic: 'رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي',
             english: 'My Lord, forgive me. My Lord, forgive me. (between the two sujud)',
-            source: 'Hudhayfah · Sunan Abi Dawud 874 · Sunan Ibn Majah 897',
+            source: 'Hudhayfah · Sunan Abi Dawud 874 · Sunan Ibn Majah 897 · Hisnul Muslim',
+            audio: 'between',
           },
         ],
         remember: 'Seven parts on the ground. “Subhana rabbiyal-a‘la”. Between the two sujud: “Rabbighfir li”.',
@@ -498,17 +503,19 @@ export const COURSE: CourseModule[] = [
         quotes: [
           {
             arabic:
-              'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+              'التَّحِيَّاتُ لِلَّهِ، وَالصَّلَوَاتُ، وَالطَّيِّبَاتُ، السَّلاَمُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلاَمُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لاَ إِلَٰهَ إِلاَّ اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ',
             english:
               'All greetings, prayers and good things are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and Messenger.',
-            source: 'Tashahhud of Ibn Mas‘ud · Sahih al-Bukhari 831 · Sahih Muslim 402',
+            source: 'Tashahhud of Ibn Mas‘ud · Sahih al-Bukhari 831 · Sahih Muslim 402 · Hisnul Muslim',
+            audio: 'tahiyyat',
           },
           {
             arabic:
-              'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
+              'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',
             english:
               'O Allah, send prayers on Muhammad and the family of Muhammad, as You sent prayers on Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious.',
-            source: 'Ka‘b ibn ‘Ujrah · Sahih al-Bukhari 3370',
+            source: 'Ka‘b ibn ‘Ujrah · Sahih al-Bukhari 3370 · Hisnul Muslim',
+            audio: 'salawat',
           },
           {
             arabic: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',

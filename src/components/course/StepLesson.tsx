@@ -6,6 +6,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { COURSE, type CourseModule, type Lesson } from '@/content/course-january-2027';
 import { QuizRun, shuffled } from './games';
+import { Listen } from './Listen';
 import type { GameProgress } from './useCourseProgress';
 
 // ---------------------------------------------------------------------------
@@ -22,7 +23,7 @@ import type { GameProgress } from './useCourseProgress';
 // ---------------------------------------------------------------------------
 
 interface Word { arabic: string; translit: string; english: string; oromo: string }
-interface StepContent { arabic: string; english: string; oromo: string; source: string; words: Word[] }
+interface StepContent { arabic: string; english: string; oromo: string; source: string; audio?: string; words: Word[] }
 
 const CONTENT: Record<string, StepContent> = {
   'maratib-1': {
@@ -96,7 +97,8 @@ const CONTENT: Record<string, StepContent> = {
     arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
     english: 'Glory be to my Lord, the Most Great.',
     oromo: 'Ulfinni kan Gooftaa koo isa guddaa ti.',
-    source: 'Hudhayfah · Sahih Muslim 772 (said in ruku‘)',
+    source: 'Hudhayfah · Sahih Muslim 772 (said in ruku‘) · Hisnul Muslim',
+    audio: 'ruku',
     words: [
       { arabic: 'سُبْحَانَ', translit: 'subhana', english: 'Glory be to', oromo: 'Ulfinni' },
       { arabic: 'رَبِّيَ', translit: 'rabbiya', english: 'my Lord', oromo: 'Gooftaa koo' },
@@ -107,7 +109,8 @@ const CONTENT: Record<string, StepContent> = {
     arabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
     english: 'Glory be to my Lord, the Most High.',
     oromo: 'Ulfinni kan Gooftaa koo isa ol ta\'e dha.',
-    source: 'Hudhayfah · Sahih Muslim 772 (said in sujud)',
+    source: 'Hudhayfah · Sahih Muslim 772 (said in sujud) · Hisnul Muslim',
+    audio: 'sujud',
     words: [
       { arabic: 'سُبْحَانَ', translit: 'subhana', english: 'Glory be to', oromo: 'Ulfinni' },
       { arabic: 'رَبِّيَ', translit: 'rabbiya', english: 'my Lord', oromo: 'Gooftaa koo' },
@@ -162,7 +165,8 @@ const MatnStep = ({ content, dayLabel }: { content: StepContent; dayLabel: strin
   <Panel>
     <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">{dayLabel ? `${dayLabel} · Matn` : 'Matn'}</p>
     <div className="rounded-3xl border-2 border-emerald-100 bg-emerald-50/60 p-5 md:p-6 space-y-4 text-center">
-      <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl leading-[2.2] text-foreground">{content.arabic}</p>
+      <p dir="rtl" lang="ar" className="font-arabic text-3xl md:text-4xl leading-[2.2] md:leading-[2.2] text-foreground">{content.arabic}</p>
+      <Listen line={{ ar: content.arabic, audio: content.audio }} />
       <p className="text-lg text-foreground/90">“{content.english}”</p>
       <p className="text-lg text-emerald-800" lang="om">“{content.oromo}”</p>
       <p className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1.5">
@@ -216,7 +220,7 @@ const MemoriseStep = ({ content, onComplete }: { content: StepContent; onComplet
         onClick={() => setRevealed((r) => !r)}
         className="w-full text-center rounded-2xl bg-emerald-50 hover:bg-emerald-100 transition p-6"
       >
-        <p dir="rtl" lang="ar" className="font-arabic text-2xl md:text-3xl">{content.arabic}</p>
+        <p dir="rtl" lang="ar" className="font-arabic text-2xl md:text-3xl leading-[1.8] md:leading-[1.8]">{content.arabic}</p>
         {revealed && (
           <div className="mt-3 space-y-1">
             <p className="text-sm text-emerald-800">{content.english}</p>
