@@ -231,7 +231,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
               </Button>
             )}
             <Button variant="outline" className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={onOpenCourse}>
-              <BookOpen className="h-4 w-4 mr-2" />Workshop course
+              <BookOpen className="h-4 w-4 mr-2" />Salah Course
             </Button>
             <Button variant="outline" className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" onClick={load} disabled={loading}>
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh

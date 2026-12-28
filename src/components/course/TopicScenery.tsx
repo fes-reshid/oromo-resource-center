@@ -6,6 +6,8 @@ export const SCENES: Record<Scene, { sky: string; ground: string; road: string; 
   garden: { sky: 'from-sky-300 to-sky-100', ground: 'from-lime-300 via-green-300 to-emerald-400', road: '#f6e3b4', roadEdge: '#c79a4b', ink: 'text-emerald-950', button: 'bg-emerald-600' },
   dawn: { sky: 'from-violet-300 via-rose-200 to-amber-100', ground: 'from-amber-100 via-orange-200 to-amber-300', road: '#fff6df', roadEdge: '#c98a3d', ink: 'text-amber-950', button: 'bg-orange-600' },
   mountains: { sky: 'from-sky-400 to-cyan-100', ground: 'from-teal-200 via-teal-300 to-emerald-500', road: '#f1ead8', roadEdge: '#8d7a55', ink: 'text-teal-950', button: 'bg-teal-700' },
+  sea: { sky: 'from-cyan-400 to-sky-100', ground: 'from-cyan-200 via-sky-300 to-blue-500', road: '#fdeec4', roadEdge: '#b98a3e', ink: 'text-sky-950', button: 'bg-blue-700' },
+  orchard: { sky: 'from-fuchsia-300 via-orange-200 to-yellow-100', ground: 'from-yellow-200 via-lime-300 to-green-500', road: '#fff4d6', roadEdge: '#a06a34', ink: 'text-green-950', button: 'bg-fuchsia-800' },
   night: { sky: 'from-slate-950 to-indigo-900', ground: 'from-indigo-900 via-indigo-800 to-blue-900', road: '#e9d9a8', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-indigo-600' },
 };
 
@@ -43,6 +45,25 @@ export const Horizon = ({ scene }: { scene: Scene }) => (
         <path d="M0 120 V112 Q200 98 400 112 V120 Z" fill="#99f6e4" />
       </>
     )}
+    {scene === 'sea' && (
+      <>
+        <circle cx="70" cy="30" r="16" fill="#fff3a8" />
+        <path d="M0 120 V84 H400 V120 Z" fill="#38a9d8" />
+        <path d="M255 86 Q310 52 372 86 Z" fill="#7cc06a" /><path d="M245 88 Q312 78 384 88 Z" fill="#f3dc9d" />
+        <path d="M120 84 V48 L152 80 Z" fill="#fff" /><path d="M116 84 V56 L94 80 Z" fill="#fde68a" /><path d="M88 84 H158 L146 98 H100 Z" fill="#92502a" />
+        <path d="M0 106 Q25 98 50 106 T100 106 T150 106 T200 106 T250 106 T300 106 T350 106 T400 106 V120 H0 Z" fill="#a5e3f5" />
+      </>
+    )}
+    {scene === 'orchard' && (
+      <>
+        <circle cx="205" cy="76" r="30" fill="#fb923c" />
+        <path d="M0 120 V88 Q110 56 230 90 T400 78 V120 Z" fill="#84b34c" />
+        {[40, 84, 128, 290, 334, 378].map((x, i) => (
+          <g key={x}><rect x={x - 2} y={82 - (i % 2) * 4} width="4" height="18" fill="#7c4a21" /><circle cx={x} cy={76 - (i % 2) * 4} r="13" fill="#3f7d2c" /><circle cx={x - 5} cy={73 - (i % 2) * 4} r="2.5" fill="#f97316" /><circle cx={x + 5} cy={79 - (i % 2) * 4} r="2.5" fill="#f97316" /></g>
+        ))}
+        <path d="M0 120 V108 Q200 92 400 108 V120 Z" fill="#fef08a" />
+      </>
+    )}
     {scene === 'night' && (
       <>
         <path d="M338 10 A24 24 0 1 0 356 50 A19 19 0 1 1 338 10 Z" fill="#fde68a" />
@@ -78,6 +99,16 @@ export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => 
         <g><path d="M6 56 L16 36 L30 30 L44 40 L54 56 Z" fill="#78909c" /><path d="M16 36 L30 30 L28 44 L18 50 Z" fill="#b0bec5" /></g>
       ) : (
         <g><rect x="27" y="46" width="6" height="11" fill="#7c4a21" /><path d="M30 4 L46 26 H14 Z M30 16 L49 38 H11 Z M30 28 L52 49 H8 Z" fill="#0f766e" /></g>
+      ))}
+      {scene === 'sea' && (odd ? (
+        <g fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"><path d="M6 24 Q14 16 22 24 T38 24 T54 24" /><path d="M6 40 Q14 32 22 40 T38 40 T54 40" /></g>
+      ) : (
+        <g><path d="M30 6 V40 L52 36 Z" fill="#fff" /><path d="M26 12 V40 L10 36 Z" fill="#fde68a" /><path d="M6 43 H54 L45 55 H15 Z" fill="#92502a" /></g>
+      ))}
+      {scene === 'orchard' && (odd ? (
+        <g><path d="M12 32 H48 L43 55 H17 Z" fill="#b7793b" /><path d="M14 40 H46 M16 48 H44" stroke="#8a5527" strokeWidth="2" /><circle cx="20" cy="27" r="7" fill="#f97316" /><circle cx="32" cy="23" r="7" fill="#fb923c" /><circle cx="42" cy="28" r="6" fill="#f97316" /></g>
+      ) : (
+        <g><rect x="27" y="36" width="6" height="21" fill="#7c4a21" /><circle cx="30" cy="23" r="19" fill="#3f7d2c" />{[[20, 18], [33, 12], [40, 25], [26, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.5" fill="#f97316" />)}</g>
       ))}
       {scene === 'night' && (odd ? (
         <g><path d="M30 8 L34 26 L52 30 L34 34 L30 52 L26 34 L8 30 L26 26 Z" fill="#fde68a" opacity=".85" /></g>

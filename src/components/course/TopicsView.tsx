@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, DoorClosed, DoorOpen, Download, Lock, Maximize2, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, Brain, Check, DoorClosed, DoorOpen, Download, Lock, Maximize2, Star, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TOPICS, type Topic, type TopicLesson as Lesson } from '@/content/course-topics';
 import { QuizRun, Stars } from './games';
+import MemoriseHelper from './MemoriseHelper';
 import TopicLesson from './TopicLesson';
 import { Decor, Horizon, Lantern, SCENES } from './TopicScenery';
 import type { GameProgress } from './useCourseProgress';
 
 interface Props {
+  progressKey: string;
   progress: GameProgress;
   unlockAll: boolean; // teachers can open any lesson
   onGame: (id: string, stars: number) => void;
@@ -129,7 +131,7 @@ const Road = ({ topic, progress, unlockAll, onOpen, onTopic }: {
   );
 };
 
-const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) => {
+const TopicsView = ({ progressKey, progress, unlockAll, onGame, onCorrect, onQuiz }: Props) => {
   const [params, setParams] = useSearchParams();
   const topic = TOPICS.find((t) => t.id === params.get('topic')) ?? TOPICS.find((t) => !topicDone(t, progress)) ?? TOPICS[TOPICS.length - 1];
   const part = params.get('part');
@@ -140,6 +142,9 @@ const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) =
   const openTopic = (id: string) => setParams({ topic: id });
   const backToList = () => openTopic(topic.id);
   useEffect(() => { if (part) window.scrollTo({ top: 0, behavior: 'smooth' }); }, [part]);
+
+  const salahLessons = TOPICS.filter((t) => !t.extra).flatMap((t) => t.lessons);
+  const finishedLessons = salahLessons.filter((l) => lessonDone(l, progress)).length;
 
   if (lesson && (unlockAll || lessonDone(lesson, progress) || doneBefore(index))) {
     return (
@@ -160,6 +165,8 @@ const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) =
     );
   }
 
+  if (part === 'memorise') return <MemoriseHelper key={topic.id} topic={topic} progressKey={progressKey} onBack={backToList} />;
+
   if (part === 'challenge' && (unlockAll || doneBefore(topic.lessons.length))) {
     return (
       <article className="mx-auto max-w-3xl space-y-5">
@@ -178,15 +185,25 @@ const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) =
 
   return (
     <div className="space-y-5">
-      <nav aria-label="Choose a topic" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <header className="rounded-[1.6rem] border-[3px] border-amber-300 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 px-5 py-7 text-center text-white shadow-xl">
+        <p dir="rtl" lang="ar" className="font-arabic text-2xl leading-[1.8] text-amber-200 md:text-3xl">صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي</p>
+        <p className="text-2xl md:text-3xl" style={{ fontFamily: 'Marcellus, serif' }}>“Pray as you have seen me praying.”</p>
+        <p className="mt-1 text-sm text-white/90">The Prophet ﷺ, Sahih al-Bukhari 631</p>
+        <div className="mx-auto mt-4 max-w-md">
+          <div className="h-3.5 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${(finishedLessons / salahLessons.length) * 100}%` }} /></div>
+          <p className="mt-1.5 text-sm font-bold">{finishedLessons} of {salahLessons.length} salah lessons finished</p>
+        </div>
+      </header>
+      <nav aria-label="Choose a topic" className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {TOPICS.map((t) => {
           const doneCount = t.lessons.filter((l) => lessonDone(l, progress)).length;
           const active = t.id === topic.id;
           return (
             <button key={t.id} type="button" aria-current={active ? 'true' : undefined} onClick={() => openTopic(t.id)} className={`relative flex flex-col overflow-hidden rounded-2xl border-[3px] bg-white text-left shadow transition hover:-translate-y-0.5 ${active ? 'border-amber-500 ring-4 ring-amber-200' : 'border-white'}`}>
-              <span className={`relative block h-14 w-full shrink-0 bg-gradient-to-b ${SCENES[t.scene].sky}`}><Horizon scene={t.scene} /></span>
+              <span className={`relative block h-14 w-full shrink-0 sm:h-24 bg-gradient-to-b ${SCENES[t.scene].sky}`}><Horizon scene={t.scene} /></span>
               <span className="block bg-white px-3 py-2">
                 <span className="block font-bold leading-tight">{t.title}</span>
+                {t.extra && <span className="mt-0.5 inline-block rounded-full bg-indigo-100 px-2 text-xs font-bold text-indigo-950">Extra topic</span>}
                 <span className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-slate-600">
                   {topicDone(t, progress) ? <><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />Finished</> : `${doneCount} of ${t.lessons.length} lessons`}
                 </span>
@@ -195,6 +212,13 @@ const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) =
           );
         })}
       </nav>
+      <button type="button" onClick={() => setParams({ topic: topic.id, part: 'memorise' })} className="flex w-full items-center gap-4 rounded-[1.6rem] border-[3px] border-amber-300 bg-gradient-to-r from-emerald-950 to-emerald-700 p-4 text-left text-white shadow-md transition hover:-translate-y-0.5 md:p-5">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-amber-400 text-emerald-950"><Brain className="h-7 w-7" /></span>
+        <span>
+          <span className="block text-xl md:text-2xl" style={{ fontFamily: 'Marcellus, serif' }}>Memorising helper</span>
+          <span className="block text-sm text-white/90">Learn all {topic.lessons.reduce((n, l) => n + l.lines.length, 0)} lines of this topic by heart, one step at a time.</span>
+        </span>
+      </button>
       {topic.poster && (
         <section aria-label="Poster" className="flex items-center gap-4 rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-4 shadow-md md:gap-6 md:p-5">
           <a href={topic.poster.src} target="_blank" rel="noreferrer" className="shrink-0">

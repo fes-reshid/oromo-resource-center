@@ -47,7 +47,7 @@ const Course = () => {
   const [view, setView] = useState<View>({ kind: 'loading' });
 
   useEffect(() => {
-    document.title = 'Islamic Learning Academy | Oromo Resource Centre Inc';
+    document.title = 'The Salah Course | Oromo Resource Centre Inc';
     const stored = loadSession();
     if (!isPortalConfigured() || !stored) {
       setView({ kind: 'signedOut' });
@@ -88,8 +88,8 @@ const Course = () => {
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-primary-foreground max-w-3xl">
             <BookOpen className="h-10 w-10 mx-auto mb-2" />
-            <h1 className="text-3xl md:text-5xl font-extrabold">Islamic Learning Academy</h1>
-            <p className="opacity-90 mt-1">Qur’an • Islamic Studies • Tajweed • Seerah • Adab</p>
+            <h1 className="text-3xl md:text-5xl font-extrabold">The Salah Course</h1>
+            <p className="opacity-90 mt-1">From wudu to the final salam</p>
           </div>
         </div>
       </section>
@@ -102,7 +102,7 @@ const Course = () => {
             <CardContent className="py-12 text-center space-y-4">
               <Lock className="h-10 w-10 text-primary mx-auto" />
               <h2 className="text-2xl font-bold">Please sign in first</h2>
-              <p className="text-muted-foreground">The workshop course is for registered students. Sign in on the Student Portal with your username and password, then open the course.</p>
+              <p className="text-muted-foreground">The Salah Course is for registered students. Sign in on the Student Portal with your username and password, then open the course.</p>
               <Button asChild size="lg"><Link to="/students?next=course">Go to the Student Portal</Link></Button>
               <p className="text-sm"><Link to="/parents" className="text-primary underline">Parents: see how the course works</Link></p>
             </CardContent>

@@ -485,7 +485,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   };
 
   const topics = (
-    <TopicsView progress={progress} unlockAll={isAdmin} onGame={recordGame} onCorrect={markCorrect} onQuiz={recordQuiz} />
+    <TopicsView progressKey={progressKey} progress={progress} unlockAll={isAdmin} onGame={recordGame} onCorrect={markCorrect} onQuiz={recordQuiz} />
   );
 
   // Students see only the topics.

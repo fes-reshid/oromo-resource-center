@@ -99,8 +99,8 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
         <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6" /></div>
         <div className="flex-1">
           <p className="text-sm opacity-90">January Islamic Workshop</p>
-          <p className="text-xl font-bold">Go to course</p>
-          <p className="text-sm opacity-90">Maratib ad-Din and Sifat Salat an-Nabi ﷺ: lessons, hadith and quizzes</p>
+          <p className="text-xl font-bold">The Salah Course</p>
+          <p className="text-sm opacity-90">Learn your whole salah, from wudu to the final salam</p>
         </div>
         {!COURSE_OPEN_FOR_STUDENTS && (
           <span className="shrink-0 rounded-full bg-secondary text-secondary-foreground text-sm font-semibold px-3 py-1">Coming soon</span>
