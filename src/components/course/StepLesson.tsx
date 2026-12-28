@@ -341,7 +341,7 @@ const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <button type="button" onClick={onHome} className="inline-flex items-center gap-2 rounded-full bg-white shadow px-4 py-2 text-sm font-bold text-emerald-700 hover:shadow-md">
-        <ArrowLeft className="h-4 w-4" /> Back to my map
+        <ArrowLeft className="h-4 w-4" /> Back to the course
       </button>
 
       <header className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-white p-6 md:p-8 shadow-xl">

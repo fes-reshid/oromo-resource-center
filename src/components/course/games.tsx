@@ -40,18 +40,21 @@ export function shuffled<T>(items: T[], seedText: string): T[] {
 }
 
 const ARABIC = /[\u0600-\u06FF]/;
-const isArabic = (text: string) => ARABIC.test(text);
+export const isArabic = (text: string) => ARABIC.test(text);
 
-const mistakeStars = (mistakes: number) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+export const mistakeStars = (mistakes: number) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
 
 const CHEERS = ['Masha’Allah!', 'Great job!', 'Well done!', 'Brilliant!', 'Super!', 'Excellent!'];
 const cheer = (n: number) => CHEERS[n % CHEERS.length];
 
-const TILE_COLOURS = [
-  'bg-sky-500 hover:bg-sky-600',
-  'bg-violet-500 hover:bg-violet-600',
-  'bg-amber-500 hover:bg-amber-600',
-  'bg-rose-500 hover:bg-rose-600',
+/** A wrong tap. Arabic is only dimmed: no red and no shaking on words of the Qur’an or a du‘a. */
+export const wrongTile = (arabic: boolean) => (arabic ? 'bg-slate-500 ring-4 ring-amber-300' : 'bg-rose-500 motion-safe:animate-shake');
+
+export const TILE_COLOURS = [
+  'bg-emerald-700 hover:bg-emerald-800',
+  'bg-amber-700 hover:bg-amber-800',
+  'bg-sky-800 hover:bg-sky-900',
+  'bg-violet-800 hover:bg-violet-900',
 ];
 
 // ---------------------------------------------------------------------------
@@ -96,7 +99,7 @@ export function Stars({ count, size = 'h-6 w-6' }: { count: number; size?: strin
   );
 }
 
-function ResultScreen({
+export function ResultScreen({
   stars,
   title,
   detail,
@@ -139,6 +142,7 @@ export function QuizRun({
   onFinish,
   onBack,
   backLabel = 'Back to the lesson',
+  onAgain,
 }: {
   lessonId: string;
   questions: QuizQuestion[];
@@ -146,6 +150,7 @@ export function QuizRun({
   onFinish: (stars: number) => void;
   onBack: () => void;
   backLabel?: string;
+  onAgain?: () => void;
 }) {
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
@@ -183,6 +188,7 @@ export function QuizRun({
   };
 
   const restart = () => {
+    onAgain?.();
     setRound((r) => r + 1);
     setIndex(0);
     setPicked(null);
@@ -372,8 +378,10 @@ function MatchGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'match'
                 setSelected(left);
                 setWrong(null);
               }}
-              className={`w-full rounded-2xl px-3 py-4 text-base md:text-lg font-extrabold shadow-md transition active:scale-95 ${
-                done ? 'bg-emerald-500 text-white' : selected === left ? 'bg-violet-600 text-white ring-4 ring-violet-200' : 'bg-white border-2 border-violet-300 text-violet-800'
+              dir={isArabic(left) ? 'rtl' : undefined}
+              lang={isArabic(left) ? 'ar' : undefined}
+              className={`w-full rounded-2xl px-3 shadow-md transition active:scale-95 ${isArabic(left) ? 'font-arabic text-xl md:text-2xl leading-[1.9] py-2' : 'text-base md:text-lg font-extrabold py-4'} ${
+                done ? 'bg-emerald-600 text-white' : selected === left ? 'bg-emerald-800 text-white ring-4 ring-amber-300' : 'bg-white border-2 border-emerald-300 text-emerald-900'
               }`}
             >
               {done && <Check className="inline h-5 w-5 mr-1" />}
@@ -392,7 +400,7 @@ function MatchGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'match'
               disabled={done || !selected}
               onClick={() => tapRight(right)}
               className={`w-full rounded-2xl px-3 py-4 text-sm md:text-base font-bold shadow-md text-left transition active:scale-95 ${
-                done ? 'bg-emerald-100 text-emerald-800' : wrong === right ? 'bg-rose-500 text-white motion-safe:animate-shake' : 'bg-amber-50 border-2 border-amber-300 text-amber-900 disabled:opacity-70'
+                done ? 'bg-emerald-100 text-emerald-800' : wrong === right ? 'bg-rose-500 text-white motion-safe:animate-shake' : 'bg-amber-50 border-2 border-amber-300 text-amber-950'
               }`}
             >
               {right}
@@ -401,7 +409,7 @@ function MatchGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'match'
         })}
       </div>
       <p className="col-span-2 text-center font-semibold text-muted-foreground">
-        {selected ? `Now tap what “${selected}” goes with.` : 'Tap a word on the left first.'}
+        {selected ? (isArabic(selected) ? 'Now tap what it goes with.' : `Now tap what “${selected}” goes with.`) : 'Tap one on the left first.'}
       </p>
     </div>
   );
@@ -636,7 +644,7 @@ function MemoryGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'memor
               onClick={() => flip(c.key)}
               aria-label={isOpen ? c.text : 'Hidden card'}
               className={`aspect-[4/5] rounded-2xl p-2 text-sm md:text-base font-bold shadow-md grid place-items-center text-center transition active:scale-95 ${
-                isFound ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-300' : isOpen ? (c.arabic ? 'bg-violet-600 text-white' : 'bg-amber-100 text-amber-900') : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white'
+                isFound ? 'bg-emerald-100 text-emerald-800 ring-2 ring-emerald-300' : isOpen ? (c.arabic ? 'bg-emerald-700 text-white' : 'bg-amber-100 text-amber-900') : 'bg-gradient-to-br from-emerald-950 to-emerald-700 text-amber-200'
               }`}
             >
               {isOpen ? <span className="motion-safe:animate-pop">{c.text}</span> : <Sparkles className="h-8 w-8 opacity-80" />}
@@ -707,7 +715,7 @@ function BlanksGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'blank
             onClick={() => pick(o)}
             disabled={solved}
             dir={isArabic(o) ? 'rtl' : undefined}
-            className={`rounded-2xl px-6 py-3 font-extrabold text-white shadow-md active:scale-95 ${isArabic(o) ? 'font-arabic text-2xl' : 'text-xl'} ${wrong === o ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[i % TILE_COLOURS.length]}`}
+            className={`rounded-2xl px-6 py-3 font-extrabold text-white shadow-md active:scale-95 ${isArabic(o) ? 'font-arabic text-2xl' : 'text-xl'} ${wrong === o ? wrongTile(isArabic(o)) : TILE_COLOURS[i % TILE_COLOURS.length]}`}
           >
             {o}
           </button>
@@ -832,7 +840,7 @@ function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build'
               type="button"
               onClick={() => tap(i)}
               lang={rtl ? 'ar' : undefined}
-              className={`rounded-2xl px-4 py-2 text-white shadow-md active:scale-95 ${rtl ? 'font-arabic text-2xl md:text-3xl' : 'text-lg font-bold'} ${wrong === i ? 'bg-rose-500 motion-safe:animate-shake' : TILE_COLOURS[pos % TILE_COLOURS.length]}`}
+              className={`rounded-2xl px-4 py-2 text-white shadow-md active:scale-95 ${rtl ? 'font-arabic text-2xl md:text-3xl' : 'text-lg font-bold'} ${wrong === i ? wrongTile(rtl) : TILE_COLOURS[pos % TILE_COLOURS.length]}`}
             >
               {w}
             </button>
@@ -848,11 +856,12 @@ function BuildGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'build'
 // Game wrapper
 // ---------------------------------------------------------------------------
 
-export function GamePlayer({ game, onResult, onBack, backLabel = 'More games' }: { game: Game; onResult: (best: number) => void; onBack: () => void; backLabel?: string }) {
+export function GamePlayer({ game, onResult, onBack, backLabel = 'More games', onAgain }: { game: Game; onResult: (best: number) => void; onBack: () => void; backLabel?: string; onAgain?: () => void }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState<{ stars: number; detail: string } | null>(null);
 
   const again = () => {
+    onAgain?.();
     setResult(null);
     setRound((r) => r + 1);
   };

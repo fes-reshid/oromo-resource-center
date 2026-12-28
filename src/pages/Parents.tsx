@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award, BookOpen, CalendarDays, Check, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Heart, KeyRound,
+  Award, BookHeart, BookOpen, CalendarDays, Check, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Heart, KeyRound,
   MapPin, Moon, Share2, ShieldCheck, Sparkles, Star, Trophy, UserPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,13 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 const schoolHero = '/lovable-uploads/gallery-1.jpg'; // real ORC photo, not a stock image
 import eventsContent from '@/content/upcoming-events.json';
-import { COURSE, GAMES, WORKSHOP } from '@/content/course-january-2027';
+import { StarMedal } from '@/components/course/CourseArt';
+import { ACTIVITIES } from '@/components/course/heartActivities';
+import { SALAH_LESSONS } from '@/components/course/topicProgress';
+import { WORKSHOP } from '@/content/course-january-2027';
+import { SALAH_LINES } from '@/content/course-passages';
+import { PARTS } from '@/content/course-plan';
+import { TOPICS } from '@/content/course-topics';
 
 const PAGE_URL = 'https://oromorc.org/parents';
 
@@ -23,18 +29,21 @@ type WorkshopEvent = {
 
 const workshopEvent = (eventsContent.events as WorkshopEvent[]).find((e) => e.title === WORKSHOP.title);
 
-const lessonCount = COURSE.reduce((n, m) => n + m.lessons.length, 0);
-const questionCount = COURSE.reduce((n, m) => n + m.lessons.reduce((q, l) => q + l.quiz.length, 0), 0);
+// The last part has no lessons of its own.
+const LAST_PART = [
+  { title: 'Practise my whole salah', blurb: 'All five prayers, every position and every word' },
+  { title: 'The final challenge', blurb: '15 questions from the whole course' },
+];
 
 const Parents = () => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    document.title = 'For Parents: January Workshop Course | Oromo Resource Centre Inc';
+    document.title = 'For Parents: The Salah Course | Oromo Resource Centre Inc';
   }, []);
 
   const share = async () => {
-    const data = { title: 'January Workshop Course for children', text: 'How our children use the January workshop course at the Oromo Resource Centre', url: PAGE_URL };
+    const data = { title: 'The Salah Course for children', text: 'How our children learn their salah at the Oromo Resource Centre', url: PAGE_URL };
     try {
       if (navigator.share) {
         await navigator.share(data);
@@ -69,13 +78,13 @@ const Parents = () => {
     {
       icon: Sparkles,
       title: 'Sign in on the Student Portal',
-      text: 'Your child signs in, chooses their own password, then presses “Open the workshop course”.',
+      text: 'Your child signs in, chooses their own password, then presses “The Salah Course”.',
       action: { to: '/students?next=course', label: 'Student sign-in' },
     },
     {
       icon: Gamepad2,
       title: 'Learn, play and collect stars',
-      text: `${lessonCount} short lessons, ${questionCount} quiz questions and ${GAMES.length} games. Children earn points, stars, levels and badges as they go.`,
+      text: `${SALAH_LESSONS.length} short lessons, with games and a challenge for every topic. Each day the course shows three things to do: learn, remember and practise.`,
     },
   ];
 
@@ -85,14 +94,14 @@ const Parents = () => {
 
       <section className="relative h-72 overflow-hidden">
         <img src={schoolHero} alt="" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-emerald-950/85 to-emerald-900/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-emerald-950/85 to-emerald-900/50" />
         <Moon aria-hidden className="absolute right-6 top-6 h-24 w-24 text-amber-300/20" />
         <Star aria-hidden className="absolute left-10 top-10 h-5 w-5 fill-amber-300/50 text-amber-300/50" />
         <div className="absolute inset-0 flex items-center justify-center px-4">
           <div className="text-center text-white max-w-3xl">
             <HandHeart className="h-10 w-10 mx-auto mb-2" />
             <h1 className="text-3xl md:text-5xl font-extrabold">For Parents</h1>
-            <p className="opacity-90 mt-2 text-lg">How your child uses the January Workshop course</p>
+            <p className="opacity-90 mt-2 text-lg">How your child learns their salah with us</p>
           </div>
         </div>
       </section>
@@ -102,8 +111,8 @@ const Parents = () => {
           <p className="text-xl md:text-2xl font-bold">{WORKSHOP.title}</p>
           <p className="text-muted-foreground">{WORKSHOP.titleOromo}</p>
           <p className="max-w-2xl mx-auto text-lg leading-relaxed">
-            Alongside the classes with {WORKSHOP.teacher}, registered children get their own online course. It helps them go over
-            each day’s lesson at home with short readings, quizzes and games.
+            Alongside the classes with {WORKSHOP.teacher}, registered children get their own online Salah Course. It takes them from
+            wudu to the final salam, and helps them learn every word by heart at home.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button size="lg" className="rounded-full" onClick={share}>
@@ -120,25 +129,49 @@ const Parents = () => {
           <h2 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2">
             <BookOpen className="h-7 w-7 text-emerald-600" /> What your child will learn
           </h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {COURSE.map((m, i) => (
-              <div key={m.id} className="rounded-[2rem] bg-white shadow-xl overflow-hidden">
-                <div className={`p-6 text-white bg-gradient-to-br ${i === 0 ? 'from-emerald-500 to-teal-600' : 'from-amber-500 to-orange-600'}`}>
-                  <p dir="rtl" lang="ar" className="font-arabic text-3xl text-right leading-relaxed">{m.arabicTitle}</p>
-                  <h3 className="text-2xl font-extrabold">{m.title}</h3>
-                  <p className="text-white/90">{m.subtitle}</p>
+          <ol className="grid gap-5 md:grid-cols-2">
+            {PARTS.map((part) => (
+              <li key={part.number} className="overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] shadow-lg">
+                <div className="relative flex items-center gap-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-5 text-white">
+                  <span aria-hidden className="orc-pattern absolute inset-0" />
+                  <StarMedal size="h-16 w-16"><b className="text-2xl">{part.number}</b></StarMedal>
+                  <div className="relative">
+                    <h3 className="font-marcellus text-2xl">{part.title}</h3>
+                    <p className="text-emerald-50">{part.blurb}</p>
+                  </div>
                 </div>
-                <ul className="p-6 space-y-2">
-                  {m.lessons.map((l) => (
-                    <li key={l.id} className="flex gap-2">
-                      <Star className="h-4 w-4 mt-1 shrink-0 fill-amber-400 text-amber-400" />
-                      <span>{l.title}</span>
+                <ul className="space-y-3 p-5">
+                  {(part.topics.length ? part.topics.map((id) => TOPICS.find((t) => t.id === id)!) : LAST_PART).map(({ title, blurb }) => (
+                    <li key={title} className="flex gap-3">
+                      <Star aria-hidden className="mt-1 h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
+                      <span><b className="block">{title}</b><span className="text-slate-700">{blurb}</span></span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </li>
             ))}
+          </ol>
+        </section>
+
+        <section className="space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2">
+              <BookHeart className="h-7 w-7 shrink-0 text-emerald-600" /> How your child learns the words by heart
+            </h2>
+            <p className="max-w-3xl text-lg leading-relaxed">
+              There are {SALAH_LINES.length} lines to learn, from wudu to the final salam. Your child learns one line, then plays with it until they can say it without looking.
+              The course brings each line back after a few days, so it is not forgotten.
+            </p>
           </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Object.values(ACTIVITIES).map(({ title, text, icon: Icon, colour }) => (
+              <li key={title} className="rounded-3xl bg-white p-5 shadow-md">
+                <span className={`grid h-12 w-12 place-items-center rounded-2xl text-white ${colour}`}><Icon aria-hidden className="h-6 w-6" /></span>
+                <p className="mt-3 text-lg font-extrabold">{title}</p>
+                <p className="text-slate-700">{text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="space-y-6">
@@ -176,7 +209,7 @@ const Parents = () => {
                 'Each child signs in with their own login and sees only their own details.',
                 'There is no public scoreboard. Points, stars and badges are kept on your child’s own device.',
                 'There is no chat or messaging with other people in the course.',
-                'Every lesson shows where its Qur’an verses and hadith come from.',
+                'Every line your child learns shows where it comes from.',
               ].map((t) => (
                 <li key={t} className="flex gap-2"><Check className="h-5 w-5 mt-0.5 shrink-0 text-emerald-600" /><span>{t}</span></li>
               ))}
@@ -188,9 +221,10 @@ const Parents = () => {
             </h2>
             <ul className="space-y-2">
               {[
+                'Listen to one text a day. Open “Say it to someone” in the course, and follow the words while your child says them.',
                 'Ask your child to teach you what they learned today.',
-                'Pray one salah together and go over the steps from the course.',
-                'Celebrate each new badge and level with them.',
+                'Pray one salah together, slowly.',
+                'Print the memorising chart from “Learn it by heart”, and sign it when your child knows a text.',
                 'Where scholars differ on a detail, follow what the teacher says in class.',
               ].map((t) => (
                 <li key={t} className="flex gap-2"><Star className="h-5 w-5 mt-0.5 shrink-0 fill-amber-400 text-amber-400" /><span>{t}</span></li>

@@ -475,3 +475,8 @@
 }
 
 @media (min-width: 768px) and (max-height: 850px) { .orc-giving-card { position: static; } }
+
+/* A faint eight-pointed star pattern for the Salah Course panels. */
+.orc-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23fcd34d' stroke-opacity='.16'%3E%3Cpath d='M19 19h26v26H19z'/%3E%3Cpath d='M32 13.600 50.400 32 32 50.400 13.600 32z'/%3E%3Cpath d='M0 32h13.600M50.400 32H64M32 0v13.600M32 50.400V64'/%3E%3C/svg%3E");
+}

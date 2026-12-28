@@ -9,8 +9,8 @@
 // index.html (with its relative asset paths adjusted one level deeper)
 // so crawlers get valid <meta> tags immediately, while real visitors still
 // get the exact same SPA — React Router takes over from there as normal.
-// Routes with route-specific content (currently just /events) get their own
-// tailored title/description/image, built from whichever event is current.
+// Routes with route-specific content (see OVERRIDES) get their own tailored
+// title/description/image. For /events it is built from whichever event is current.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -80,9 +80,14 @@ const OVERRIDES = featuredEvent
     }
   : {};
 
+OVERRIDES['/course'] = {
+  title: 'The Salah Course | Oromo Resource Centre Inc',
+  description: 'Learn your whole salah by heart, from wudu to the final salam. For students of the January Islamic workshop.',
+};
+
 OVERRIDES['/parents'] = {
-  title: 'For Parents: January Workshop Course | Oromo Resource Centre Inc',
-  description: 'How children use the January Islamic workshop course: lessons on Maratib ad-Din and the Prophet’s prayer ﷺ, quizzes, games and badges.',
+  title: 'For Parents: The Salah Course | Oromo Resource Centre Inc',
+  description: 'How children learn their whole salah with us, from wudu to the final salam: short lessons, memorising games and practice at home.',
 };
 
 function replaceMetaContent(html, property, newContent) {

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass, Crown, Footprints, Gamepad2,
-  GraduationCap, Layers, Leaf, Lightbulb, ListOrdered, Lock, LogOut, MapPin, Moon, Puzzle, ScrollText,
-  Sparkles, Sprout, Star, Target, Timer, Trophy, Zap, type LucideIcon,
+  ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass, Crown,
+  Footprints, Gamepad2, GraduationCap, Layers, Lightbulb, ListOrdered, Lock, MapPin, Moon, Puzzle, ScrollText,
+  Sparkles, Star, Target, Timer, Trophy, Zap, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Minimisable from '@/components/Minimisable';
@@ -13,9 +13,10 @@ import {
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
-import TopicsView from './TopicsView';
+import ClassPlan from './ClassPlan';
+import SalahCourse from './SalahCourse';
 import {
-  XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
+  XP, badgesFor, isScoreGame, levelFor, scoreStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
 } from './useCourseProgress';
 
@@ -45,8 +46,6 @@ const THEME: Record<string, { grad: string; soft: string; text: string; node: st
   seerah: { grad: 'from-amber-500 to-orange-600', soft: 'bg-amber-50', text: 'text-amber-700', node: 'bg-amber-500', ring: 'ring-amber-200' },
   akhlaq: { grad: 'from-rose-500 to-pink-600', soft: 'bg-rose-50', text: 'text-rose-700', node: 'bg-rose-500', ring: 'ring-rose-200' },
 };
-
-const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Star, Sparkles, Crown];
 
 const BADGE_ICONS: Record<string, LucideIcon> = {
   'first-step': Footprints,
@@ -102,59 +101,6 @@ const SectionTitle = ({ icon: Icon, children, colour = 'text-violet-600' }: { ic
     {children}
   </h3>
 );
-
-const PlayerCard = ({ progress, greetingName, isAdmin, onBackToPortal, onSignOut }: {
-  progress: GameProgress; greetingName: string; isAdmin: boolean; onBackToPortal: () => void; onSignOut: () => void;
-}) => {
-  const xp = totalXp(progress);
-  const lvl = levelFor(xp);
-  const LevelIcon = LEVEL_ICONS[lvl.index] ?? Sprout;
-  const badges = badgesFor(progress).filter((b) => b.earned).length;
-  const done = ALL_LESSON_IDS.filter((id) => progress.done.includes(id)).length;
-  return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-2xl p-6 md:p-8">
-      <Sky />
-      <div className="relative flex flex-col lg:flex-row lg:items-center gap-6">
-        <div className="flex items-center gap-4 flex-1">
-          <div className="h-20 w-20 md:h-24 md:w-24 shrink-0 rounded-full bg-white/20 ring-4 ring-white/40 grid place-items-center motion-safe:animate-soft-bounce">
-            <LevelIcon className="h-10 w-10 md:h-12 md:w-12" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-white/85">Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold leading-tight">Level {lvl.index + 1}: {lvl.current.name}</h2>
-            <div className="mt-2 h-4 w-full max-w-md rounded-full bg-white/25 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-amber-300 to-yellow-200 transition-all" style={{ width: `${lvl.pct}%` }} />
-            </div>
-            <p className="text-sm text-white/85 mt-1">
-              {lvl.next ? `${lvl.next.min - xp} XP to ${lvl.next.name}` : 'Top level reached. Masha’Allah!'}
-            </p>
-            {isAdmin && <span className="inline-block mt-2 rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">Teacher view</span>}
-          </div>
-        </div>
-        <div className="grid grid-cols-4 gap-2 md:gap-3">
-          {[
-            { icon: Zap, value: xp, label: 'XP' },
-            { icon: Star, value: totalStars(progress), label: 'Stars' },
-            { icon: Trophy, value: badges, label: 'Badges' },
-            { icon: Check, value: `${done}/${ALL_LESSON_IDS.length}`, label: 'Lessons' },
-          ].map(({ icon: Icon, value, label }) => (
-            <div key={label} className="rounded-2xl bg-white/15 px-2 py-3 text-center min-w-[4.25rem]">
-              <Icon className="h-5 w-5 mx-auto text-amber-200" />
-              <p className="text-xl md:text-2xl font-extrabold">{value}</p>
-              <p className="text-[11px] uppercase tracking-wide text-white/80">{label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="relative mt-5 flex flex-wrap gap-2">
-        <Button size="sm" variant="secondary" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
-        <Button size="sm" variant="ghost" className="rounded-full text-white hover:bg-white/15 hover:text-white" onClick={onSignOut}>
-          <LogOut className="h-4 w-4 mr-1.5" /> Sign out
-        </Button>
-      </div>
-    </section>
-  );
-};
 
 // A winding path of lesson stops for one topic.
 const JourneyMap = ({ module, progress, onOpen }: { module: CourseModule; progress: GameProgress; onOpen: (id: string) => void }) => {
@@ -305,7 +251,7 @@ const LessonView = ({
     <article className="max-w-3xl mx-auto space-y-8">
       <Confetti burst={burst} />
       <button type="button" onClick={onHome} className="inline-flex items-center gap-2 rounded-full bg-white shadow px-4 py-2 text-sm font-bold text-violet-700 hover:shadow-md">
-        <ArrowLeft className="h-4 w-4" /> Back to my map
+        <ArrowLeft className="h-4 w-4" /> Back to the course
       </button>
 
       <header className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${theme.grad} text-white p-6 md:p-8 shadow-xl`}>
@@ -397,7 +343,7 @@ const LessonView = ({
           {prevId && <Button variant="outline" className="rounded-full" onClick={() => onOpen(prevId)}><ArrowLeft className="h-4 w-4 mr-1" />Back</Button>}
           {nextId
             ? <Button className="rounded-full" onClick={() => onOpen(nextId)}>Next stop<ArrowRight className="h-4 w-4 ml-1" /></Button>
-            : <Button className="rounded-full" onClick={onHome}>Back to my map<ArrowRight className="h-4 w-4 ml-1" /></Button>}
+            : <Button className="rounded-full" onClick={onHome}>Back to the course<ArrowRight className="h-4 w-4 ml-1" /></Button>}
         </div>
       </div>
     </article>
@@ -484,48 +430,34 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
 
-  const topics = (
-    <TopicsView progressKey={progressKey} progress={progress} unlockAll={isAdmin} onGame={recordGame} onCorrect={markCorrect} onQuiz={recordQuiz} />
+  const course = (
+    <SalahCourse
+      progressKey={progressKey}
+      greetingName={greetingName}
+      isAdmin={isAdmin}
+      progress={progress}
+      onGame={recordGame}
+      onCorrect={markCorrect}
+      onQuiz={recordQuiz}
+      onBackToPortal={onBackToPortal}
+      onSignOut={onSignOut}
+    />
   );
 
-  // Students see only the topics.
-  if (!isAdmin) {
-    return (
-      <>
-        <Confetti burst={burst} />
-        {levelUp && (
-          <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
-            <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
-              <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
-            </div>
-          </div>
-        )}
-        <div className="max-w-5xl mx-auto space-y-5">
-          {!params.get('part') && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.6rem] border-[3px] border-amber-200 bg-[#fffdf6] shadow-md px-5 py-4">
-              <div>
-                <p className="text-xl text-emerald-950" style={{ fontFamily: 'Marcellus, serif' }}>Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
-                <p className="text-sm font-semibold text-slate-700 flex flex-wrap gap-x-4">
-                  <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-amber-400 text-amber-500" /> {totalStars(progress)} stars</span>
-                  <span className="inline-flex items-center gap-1"><Zap className="h-4 w-4 text-amber-500" /> {xp} XP</span>
-                  <span className="inline-flex items-center gap-1"><Sprout className="h-4 w-4 text-emerald-600" /> {levelName}</span>
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
-                <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-1.5" /> Sign out</Button>
-              </div>
-            </div>
-          )}
-          {topics}
-        </div>
-      </>
-    );
-  }
+  const levelUpNote = levelUp && (
+    <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
+      <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
+        <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
+      </div>
+    </div>
+  );
+
+  // Students see only the Salah Course.
+  if (!isAdmin) return <><Confetti burst={burst} />{levelUpNote}{course}</>;
 
   let page: React.ReactNode;
-  if (params.get('part')) {
-    page = topics;
+  if (params.get('part') || params.get('topic')) {
+    page = course;
   } else if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
     // The lesson taught through seven short steps.
     page = (
@@ -561,42 +493,29 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     const badges = badgesFor(progress);
     page = (
       <div className="space-y-12">
-        <PlayerCard progress={progress} greetingName={greetingName} isAdmin={isAdmin} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
+        <Minimisable id="class-plan" title="Class plan for the workshop">
+          <ClassPlan onOpen={(to) => setParams({ ...to })} />
+        </Minimisable>
 
-        <section aria-label="Student course" className="space-y-4">
-          <p className="text-sm text-muted-foreground">This is the course students see. They open the lessons in order; you can open any of them. Everything below is for teachers only.</p>
-          {topics}
-        </section>
+        <Minimisable id="student-course" title="The Salah Course, as students see it">
+          <section aria-label="The course students see" className="space-y-4">
+            <p className="text-sm text-muted-foreground">This is the course students see. They open the lessons of a topic in order; you can open any of them. Everything below it is for teachers only.</p>
+            {course}
+          </section>
+        </Minimisable>
 
-        <nav className="flex flex-wrap justify-center gap-3" aria-label="Course sections">
-          {[
-            { id: 'journey', label: 'My map', icon: Compass, cls: 'bg-emerald-500' },
-            { id: 'games', label: 'Games', icon: Gamepad2, cls: 'bg-sky-500' },
-            { id: 'badges', label: 'Badges', icon: Trophy, cls: 'bg-amber-500' },
-          ].map(({ id, label, icon: Icon, cls }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
-              className={`${cls} text-white rounded-full px-5 py-2.5 font-extrabold shadow-md inline-flex items-center gap-2 hover:brightness-110`}
-            >
-              <Icon className="h-5 w-5" /> {label}
-            </button>
-          ))}
-        </nav>
-
-        <Minimisable id="course-map" title="My learning map" className="scroll-mt-24">
+        <Minimisable id="course-map" title="Older lessons: Maratib ad-Din, the Prophet’s prayer ﷺ, his life and good manners" defaultOpen={false}>
         <section id="journey" className="scroll-mt-24 space-y-6">
-          <SectionTitle icon={Compass} colour="text-emerald-600">My learning map</SectionTitle>
+          <SectionTitle icon={Compass} colour="text-emerald-600">Older lessons</SectionTitle>
           <div className="grid lg:grid-cols-2 gap-8 items-start">
             {COURSE.map((m) => <JourneyMap key={m.id} module={m} progress={progress} onOpen={openLesson} />)}
           </div>
         </section>
         </Minimisable>
 
-        <Minimisable id="course-games" title="Game zone">
+        <Minimisable id="course-games" title="Older games" defaultOpen={false}>
         <section id="games" className="scroll-mt-24 space-y-6">
-          <SectionTitle icon={Gamepad2} colour="text-sky-600">Game zone</SectionTitle>
+          <SectionTitle icon={Gamepad2} colour="text-sky-600">Older games</SectionTitle>
           <p className="text-muted-foreground -mt-3">Play to practise what you learned. Every star gives you {XP.perStar} XP.</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {GAMES.map((g, i) => <GameCard key={g.id} game={g} index={i} best={progress.games[g.id]} onPlay={() => openGame(g.id)} />)}
@@ -604,9 +523,9 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
         </section>
         </Minimisable>
 
-        <Minimisable id="course-badges" title="My badges">
+        <Minimisable id="course-badges" title="Older badges" defaultOpen={false}>
         <section id="badges" className="scroll-mt-24 space-y-6">
-          <SectionTitle icon={Trophy} colour="text-amber-500">My badges</SectionTitle>
+          <SectionTitle icon={Trophy} colour="text-amber-500">Older badges</SectionTitle>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
           </div>
@@ -624,13 +543,7 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   return (
     <>
       <Confetti burst={burst} />
-      {levelUp && (
-        <div role="status" className="fixed inset-x-0 top-24 z-50 flex justify-center px-4 pointer-events-none">
-          <div className="rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-3 text-lg font-extrabold shadow-2xl motion-safe:animate-pop flex items-center gap-2">
-            <Crown className="h-6 w-6" /> Level up! You reached {levelUp}
-          </div>
-        </div>
-      )}
+      {levelUpNote}
       {page}
     </>
   );

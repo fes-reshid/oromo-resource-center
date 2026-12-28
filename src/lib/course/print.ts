@@ -1,0 +1,124 @@
+import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
+import { PASSAGES, type Passage } from '@/content/course-passages';
+import { TOPICS } from '@/content/course-topics';
+import { canHide, firstLetter, wordsOf } from '@/components/course/memoriseLevels';
+
+// Paper copies for the workshop. Each opens in its own window with a Print button. No student details are used.
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const arabic = (html: string, cls = '') => `<span dir="rtl" lang="ar" class="ar ${cls}">${html}</span>`;
+
+function openPrint({ title, intro, body, css, landscape }: { title: string; intro: string; body: string; css: string; landscape?: boolean }) {
+  const win = window.open('', '_blank');
+  if (!win) {
+    window.alert('Please allow pop-ups for this site, then try again.');
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Nunito:wght@400;700;800&display=swap">
+<style>
+  @page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 11mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 11pt/1.35 Nunito, Arial, sans-serif; color: #10231d; margin: 0 auto; max-width: ${landscape ? '275mm' : '188mm'}; }
+  h1, h2, h3 { font-family: Marcellus, Georgia, serif; font-weight: 400; margin: 0; color: #064e3b; }
+  h1 { font-size: 23pt; }
+  h2 { font-size: 15pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0; }
+  .top { border-bottom: 3px double #d99a2b; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  .name { white-space: nowrap; font-weight: 700; }
+  .name i { display: inline-block; width: 48mm; border-bottom: 1px solid #10231d; }
+  .ar { font-family: Amiri, 'Traditional Arabic', serif; }
+  .box { display: inline-block; width: 15px; height: 15px; border: 1.6px solid #0f766e; border-radius: 4px; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #064e3b; color: #fff; font-size: 9pt; padding: 5px; text-align: left; }
+  td { border: 1px solid #c9b98a; padding: 5px; vertical-align: top; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  footer { margin-top: 10px; font-size: 8.5pt; color: #475569; }
+  button { font: 700 11pt Nunito, Arial, sans-serif; margin: 12px 0; padding: 9px 18px; border: 0; border-radius: 99px; background: #047857; color: #fff; cursor: pointer; }
+  @media print { button { display: none; } }
+  @media screen { body { padding: 18px; } }
+  ${css}
+</style>
+</head>
+<body>
+  <button onclick="window.print()">Print this</button>
+  <div class="top"><div><h1>${esc(title)}</h1><p>${esc(intro)}</p></div>${landscape ? '' : '<p class="name">Name: <i></i></p>'}</div>
+  ${body}
+  <footer>The Salah Course, Oromo Resource Centre Inc. Your teacher’s explanation in class always comes first.</footer>
+</body>
+</html>`);
+  win.document.close();
+  win.focus();
+  // Offer to print once the Arabic font is in; the button is there if the browser blocks this.
+  const offer = () => { try { win.print(); } catch { /* the button still works */ } };
+  window.setTimeout(() => { void (win.document.fonts?.ready ?? Promise.resolve()).then(offer); }, 600);
+}
+
+/** The teacher's plan: all the classes on a landscape page, with room to write the date. */
+export function printClassPlan() {
+  const rows = CLASSES.map((c, i) => {
+    const part = PARTS.find((p) => p.number === c.part)!;
+    const first = CLASSES.findIndex((x) => x.part === c.part) === i;
+    return `${first ? `<tr class="part"><td colspan="7">Part ${part.number}: ${esc(part.title)}. ${esc(part.blurb)}</td></tr>` : ''}
+      <tr><td class="n">${i + 1}</td><td><b>${esc(c.title)}</b><br>${esc(c.teach)}</td><td>${esc(c.memorise)}</td><td>${esc(c.together)}</td><td>${esc(c.home)}</td><td></td><td class="n"><span class="box"></span></td></tr>`;
+  }).join('');
+  openPrint({
+    title: 'The Salah Course: class plan',
+    intro: `January Workshop 2027, ${CLASSES.length} classes`,
+    landscape: true,
+    css: `body { line-height: 1.26; } h1 { font-size: 19pt; } .top { padding-bottom: 5px; margin-bottom: 7px; } td { font-size: 8.7pt; padding: 3px 5px; } th { padding: 4px 5px; } footer { margin-top: 5px; } .n { text-align: center; font-weight: 800; } .part td { background: #fdf3d3; font-weight: 800; color: #064e3b; break-after: avoid; } .shape { background: #ecfdf5; border-radius: 8px; padding: 5px 10px; margin-bottom: 7px; font-size: 9pt; }`,
+    body: `<p class="shape"><b>Every class:</b> ${CLASS_SHAPE.map((s, i) => `<b>${i + 1}</b> ${esc(s)}`).join(' &nbsp; ')}</p>
+      <table><thead><tr><th style="width:4%">Class</th><th style="width:25%">Teach</th><th style="width:20%">Learn by heart</th><th style="width:22%">Do together</th><th style="width:17%">At home</th><th style="width:7%">Date</th><th style="width:5%">Done</th></tr></thead><tbody>${rows}</tbody></table>`,
+  });
+}
+
+/** A chart for the wall or the fridge: every text to learn, with boxes to tick. */
+export function printChart(topicId?: string) {
+  const topics = TOPICS.filter((t) => (topicId ? t.id === topicId : !t.extra));
+  openPrint({
+    title: 'My memorising chart',
+    intro: 'Tick a box each time. Ask someone to sign when you can say it from your heart.',
+    css: `td { vertical-align: middle; } .ar { font-size: 15pt; line-height: 1.7; display: block; text-align: right; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 12px; }`,
+    body: topics.map((t) => `<h2>${esc(t.title)}</h2>
+      <table><thead><tr><th style="width:46%">What to learn</th><th class="c">Said it 10 times</th><th class="c">Know the meaning</th><th class="c">By heart</th><th style="width:22%">I said it to</th></tr></thead><tbody>
+      ${PASSAGES.filter((p) => p.topic === t.id).map((p) => `<tr><td><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</td>${'<td class="c"><span class="box"></span></td>'.repeat(3)}<td></td></tr>`).join('')}
+      </tbody></table>`).join(''),
+  });
+}
+
+/** A practice sheet: read it, fill in the hidden words, say it from the first letters, then say it to someone. */
+export function printSheet(passage: Passage) {
+  const { items, list } = passage;
+  const row = (inner: string, i: number) => `<div class="line">${list ? `<b class="num">${i + 1}</b>` : ''}<div>${inner}</div></div>`;
+  let n = -1; // counts the words across all the lines
+  const read = items.map(({ line }, i) => row(`${arabic(esc(line.ar))}<div class="en"><p>${esc(line.en)}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
+  const gaps = items.map(({ line }, i) => {
+    const words = wordsOf(line);
+    // A list loses one word from every line. Other texts lose every third word.
+    return row(arabic(words.map((w, k) => {
+      n += 1;
+      return canHide(w) && (list ? k === i % words.filter(canHide).length : n % 3 === 2) ? '<u></u>' : esc(w);
+    }).join(' ')), i);
+  });
+  const letters = items.map(({ line }, i) => row(arabic(wordsOf(line).map((w) => (canHide(w) ? `${esc(firstLetter(w))}…` : esc(w))).join(' ')), i));
+  openPrint({
+    title: passage.title,
+    intro: passage.when,
+    css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
+      .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
+      .ar { font-size: ${list ? 17 : 23}pt; line-height: ${list ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${list ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }
+      .tr { font-style: italic; color: #475569; font-size: 10pt; } section { break-inside: avoid; }
+      ${list ? '.read .line > div { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; } .read .ar { flex: 1; text-align: right; } .read .en { flex: 1; text-align: left; } .two { columns: 2; column-gap: 9mm; }' : ''}
+      .sign { display: flex; gap: 10px; } .sign div { flex: 1; height: 17mm; border: 1.6px solid #d99a2b; border-radius: 9px; padding: 5px 8px; font-size: 9pt; }`,
+    body: `<section class="read"><h2>1. Read it aloud three times</h2>${read.join('')}</section>
+      <section><h2>2. Fill in the missing words, or say them</h2><div class="two">${gaps.join('')}</div></section>
+      <section><h2>3. Say it from the first letters</h2><div class="two">${letters.join('')}</div></section>
+      <section><h2>4. Say it from your heart to three people</h2><div class="sign"><div>Name</div><div>Name</div><div>Name</div></div></section>`,
+  });
+}

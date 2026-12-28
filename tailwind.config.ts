@@ -20,6 +20,7 @@ export default {
 		extend: {
 			fontFamily: {
 				arabic: ['Amiri', 'Traditional Arabic', 'serif'],
+				marcellus: ['Marcellus', 'serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
@@ -115,6 +116,14 @@ export default {
 					'0%, 100%': { transform: 'translateY(0)' },
 					'50%': { transform: 'translateY(-6px)' }
 				},
+				sway: {
+					'0%, 100%': { transform: 'rotate(-4deg)' },
+					'50%': { transform: 'rotate(4deg)' }
+				},
+				twinkle: {
+					'0%, 100%': { opacity: '1' },
+					'50%': { opacity: '0.25' }
+				},
 				'letter-drift': {
 					'0%, 100%': { transform: 'translateY(0)', opacity: '0.12' },
 					'50%': { transform: 'translateY(-14px)', opacity: '0.22' }
@@ -128,7 +137,9 @@ export default {
 				'confetti-fall': 'confetti-fall 1.6s ease-in forwards',
 				'float-up': 'float-up 1s ease-out forwards',
 				'soft-bounce': 'soft-bounce 1.6s ease-in-out infinite',
-				'letter-drift': 'letter-drift 7s ease-in-out infinite'
+				'letter-drift': 'letter-drift 7s ease-in-out infinite',
+				sway: 'sway 5s ease-in-out infinite',
+				twinkle: 'twinkle 3s ease-in-out infinite'
 			}
 		}
 	},

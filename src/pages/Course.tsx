@@ -83,18 +83,21 @@ const Course = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <section className={`relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 ${isOpen ? 'h-44' : 'h-72'}`}>
-        <CalligraphyBackdrop />
-        <div className="absolute inset-0 flex items-center justify-center px-4">
-          <div className="text-center text-primary-foreground max-w-3xl">
-            <BookOpen className="h-10 w-10 mx-auto mb-2" />
-            <h1 className="text-3xl md:text-5xl font-extrabold">The Salah Course</h1>
-            <p className="opacity-90 mt-1">From wudu to the final salam</p>
+      {/* The open course has its own painted banner. */}
+      {!isOpen && (
+        <section className="relative h-72 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800">
+          <CalligraphyBackdrop />
+          <div className="absolute inset-0 flex items-center justify-center px-4">
+            <div className="text-center text-primary-foreground max-w-3xl">
+              <BookOpen className="h-10 w-10 mx-auto mb-2" />
+              <h1 className="text-3xl md:text-5xl font-extrabold">The Salah Course</h1>
+              <p className="opacity-90 mt-1">From wudu to the final salam</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <main id="main-content" className="container mx-auto px-4 py-12 md:py-16 max-w-6xl">
+      <main id="main-content" className={`container mx-auto px-4 max-w-6xl ${isOpen ? 'py-5 md:py-8' : 'py-12 md:py-16'}`}>
         {view.kind === 'loading' && <p className="text-center text-muted-foreground py-20">Loading…</p>}
 
         {view.kind === 'signedOut' && (

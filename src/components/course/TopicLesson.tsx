@@ -31,7 +31,7 @@ function stepsFor(lesson: Lesson): { steps: StepKey[]; buildLine?: MatnLine } {
 }
 
 const Dots = ({ count, at }: { count: number; at: number }) => (
-  <div className="flex justify-center gap-1.5" aria-label={`${at + 1} of ${count}`}>
+  <div role="img" className="flex justify-center gap-1.5" aria-label={`${at + 1} of ${count}`}>
     {Array.from({ length: count }, (_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i === at ? 'w-7 bg-emerald-600' : i < at ? 'w-2.5 bg-emerald-400' : 'w-2.5 bg-slate-300'}`} />)}
   </div>
 );
@@ -203,10 +203,13 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
       </button>
 
       <div className="rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] overflow-hidden shadow-xl">
-        <header className="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-white text-center px-4 py-5">
-          <p className="text-sm text-amber-200">{topicTitle}, lesson {number} of {total}</p>
-          <p dir="rtl" lang="ar" className="font-arabic text-3xl leading-[1.7] text-amber-200">{lesson.arabicTitle}</p>
-          <h2 className="text-2xl md:text-3xl" style={{ fontFamily: 'Marcellus, serif' }}>{lesson.title}</h2>
+        <header className="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-white text-center px-4 py-5">
+          <span aria-hidden className="orc-pattern absolute inset-0" />
+          <div className="relative">
+            <p className="text-sm text-amber-200">{topicTitle}, lesson {number} of {total}</p>
+            <p dir="rtl" lang="ar" className="font-arabic text-3xl leading-[1.7] text-amber-200">{lesson.arabicTitle}</p>
+            <h2 className="font-marcellus text-2xl md:text-3xl">{lesson.title}</h2>
+          </div>
         </header>
 
         <nav aria-label="Steps of this lesson" className="flex justify-center gap-1 sm:gap-3 border-b-2 border-amber-200 bg-amber-50 px-2 py-3">

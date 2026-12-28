@@ -24,13 +24,13 @@ const Footer = () => {
               {content.description}
             </p>
             <div className="flex gap-4">
-              <a href={content.social.facebook} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
+              <a href={content.social.facebook} aria-label="Facebook" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
                 <Facebook className="h-5 w-5" />
               </a>
-              <a href={content.social.instagram} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
+              <a href={content.social.instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
                 <Instagram className="h-5 w-5" />
               </a>
-              <a href={content.social.website} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
+              <a href={content.social.website} aria-label="Website" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-primary-foreground/20 rounded-lg flex items-center justify-center hover:bg-primary-foreground/30 transition-colors">
                 <Globe className="h-5 w-5" />
               </a>
             </div>

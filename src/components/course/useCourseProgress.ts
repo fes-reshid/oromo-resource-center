@@ -39,6 +39,10 @@ export const LEVELS = [
   { name: 'Star Scholar', min: 900 },
   { name: 'Shining Star', min: 1100 },
   { name: 'Champion', min: 1300 },
+  { name: 'Golden Lantern', min: 1700 },
+  { name: 'Bright Moon', min: 2200 },
+  { name: 'Morning Sun', min: 2800 },
+  { name: 'Salah Star', min: 3500 },
 ] as const;
 
 export const SPEED_ID = 'speed-round';

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,9 +24,11 @@ import Students from "./pages/Students";
 import StudentRegister from "./pages/StudentRegister";
 import Attendance from "./pages/Attendance";
 import Course from "./pages/Course";
-import Parents from "./pages/Parents";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import NotFound from "./pages/NotFound";
+
+// Loaded when it is opened, because it brings the course lessons with it.
+const Parents = lazy(() => import("./pages/Parents"));
 
 const queryClient = new QueryClient();
 
@@ -56,7 +59,7 @@ const App = () => (
             <Route path="/students/register" element={<StudentRegister />} />
             <Route path="/students/attendance" element={<Attendance />} />
             <Route path="/course" element={<Course />} />
-            <Route path="/parents" element={<Parents />} />
+            <Route path="/parents" element={<Suspense fallback={null}><Parents /></Suspense>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
