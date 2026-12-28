@@ -22,6 +22,7 @@ import { baseUsername, nextFreeUsername } from '@/lib/students/username';
 import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
 import FamilyEmailPanel from './FamilyEmailPanel';
+import Minimisable from '@/components/Minimisable';
 import ProgressPanel from './ProgressPanel';
 import StudentSheet from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
@@ -370,7 +371,9 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         </TabsContent>
 
         <TabsContent value="students">
-          <FamilyEmailPanel session={session} students={students} onChanged={load} />
+          <Minimisable id="family-emails" title="Email families their logins" className="mb-6">
+            <FamilyEmailPanel session={session} students={students} onChanged={load} />
+          </Minimisable>
           <Card className="border border-amber-100 shadow-md rounded-3xl">
             <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="relative md:w-80">
