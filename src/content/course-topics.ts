@@ -22,7 +22,7 @@ export interface TopicLesson {
   arabicTitle: string;
   intro: string;
   lines: MatnLine[];
-  points?: string[];
+  points?: (string | { ar: string; en: string })[];
   note?: string;
   activity: Game;
 }
@@ -42,6 +42,19 @@ export interface Topic {
   reviewKey: string; // progress key for the challenge
   review: QuizQuestion[];
 }
+
+/** The nine conditions of salah, in order: listed in “The conditions of salah”, then learned in the two lessons after it. */
+const CONDITIONS: MatnLine[] = [
+  { ar: 'الْإِسْلَامُ', tr: 'Al-Islām', en: 'Being Muslim.' },
+  { ar: 'الْعَقْلُ', tr: 'Al-‘aql', en: 'Having a sound mind.' },
+  { ar: 'التَّمْيِيزُ', tr: 'At-tamyīz', en: 'Being old enough to understand.' },
+  { ar: 'رَفْعُ الْحَدَثِ', tr: 'Raf‘ul-ḥadath', en: 'Having wudu, and ghusl when it is needed.' },
+  { ar: 'إِزَالَةُ النَّجَاسَةِ', tr: 'Izālatun-najāsah', en: 'A clean body, clean clothes and a clean place.' },
+  { ar: 'سَتْرُ الْعَوْرَةِ', tr: 'Satrul-‘awrah', en: 'Covering the ‘awrah.' },
+  { ar: 'دُخُولُ الْوَقْتِ', tr: 'Dukhūlul-waqt', en: 'The time of that salah has come in.' },
+  { ar: 'اسْتِقْبَالُ الْقِبْلَةِ', tr: 'Istiqbālul-qiblah', en: 'Facing the Qiblah.' },
+  { ar: 'النِّيَّةُ', tr: 'An-niyyah', en: 'The intention in the heart.' },
+].map((c, i) => ({ ...c, label: `Condition ${i + 1}`, source: 'The 9 conditions of salah' }));
 
 export const TOPICS: Topic[] = [
   {
@@ -340,17 +353,7 @@ export const TOPICS: Topic[] = [
             source: 'Sahih al-Bukhari 1; Sahih Muslim 1907',
           },
         ],
-        points: [
-          'Being Muslim.',
-          'Having a sound mind.',
-          'Being old enough to understand (tamyiz).',
-          'Having wudu.',
-          'A clean body, clean clothes and a clean place.',
-          'Covering the ‘awrah.',
-          'The time of that salah has come in.',
-          'Facing the Qiblah.',
-          'Making the intention (niyyah) in the heart.',
-        ],
+        points: CONDITIONS.map(({ ar, en }) => ({ ar, en })),
         note: 'Conditions come before the prayer. Pillars are inside the prayer. You will meet the pillars in the next topic.',
         activity: {
           id: 'w1d2-conditions',
@@ -364,6 +367,49 @@ export const TOPICS: Topic[] = [
             { left: '‘Awrah', right: 'The parts of the body that must be covered' },
             { left: 'Waqt', right: 'The time of that salah has come in' },
             { left: 'Niyyah', right: 'The intention in the heart' },
+          ],
+        },
+      },
+      {
+        id: 'conditions-1-5',
+        memo: 'memo-conditions-1-5',
+        title: 'Conditions 1 to 5: ready and clean',
+        arabicTitle: 'الشُّرُوطُ التِّسْعَة',
+        intro: 'The first three are about the person who prays. The next two are about being clean.',
+        lines: CONDITIONS.slice(0, 5),
+        note: '“Hadath” is when we do not have wudu, or need ghusl. “Najasah” is something impure, like urine on our clothes.',
+        activity: {
+          id: 'play-conditions-1-5',
+          module: 'topics',
+          kind: 'match',
+          title: 'Match the conditions',
+          intro: 'Tap the Arabic, then tap what it means.',
+          pairs: CONDITIONS.slice(0, 5).map(({ ar, en }) => ({ left: ar, right: en.replace('.', '') })),
+        },
+      },
+      {
+        id: 'conditions-6-9',
+        memo: 'memo-conditions-6-9',
+        title: 'Conditions 6 to 9: before the takbir',
+        arabicTitle: 'تَمَامُ الشُّرُوط',
+        intro: 'Cover up, check the time, face the Qiblah and make your intention. Now you are ready for the opening takbir.',
+        lines: CONDITIONS.slice(5),
+        note: 'The place of the intention is the heart: you know which salah you are praying, and that it is for Allah.',
+        activity: {
+          id: 'play-conditions-6-9',
+          module: 'topics',
+          kind: 'sort',
+          title: 'Before the salah, or inside it?',
+          intro: 'Is it a condition we need before we start, or a part of the salah itself?',
+          buckets: ['A condition', 'Inside the salah'],
+          items: [
+            { text: 'Covering the ‘awrah', bucket: 0 },
+            { text: 'Bowing', bucket: 1 },
+            { text: 'Facing the Qiblah', bucket: 0 },
+            { text: 'Reciting al-Fatihah', bucket: 1 },
+            { text: 'The time has come in', bucket: 0 },
+            { text: 'Sujud', bucket: 1 },
+            { text: 'The intention in the heart', bucket: 0 },
           ],
         },
       },
@@ -426,6 +472,8 @@ export const TOPICS: Topic[] = [
       { question: '“Lā tuqbalu ṣalātun bighayri ṭuhūr” means no prayer is accepted without…', options: ['Purification', 'Shoes', 'A mosque'], answer: 0 },
       { question: 'How do we start the prayer?', options: ['Allāhu akbar', 'As-salāmu ‘alaykum', 'Amin'], answer: 0 },
       { question: 'How many conditions of salah did we learn?', options: ['Nine', 'Two', 'Twenty'], answer: 0 },
+      { question: 'What is the first condition of salah?', options: ['Being Muslim', 'Facing the Qiblah', 'The intention'], answer: 0 },
+      { question: '“Satrul-‘awrah” means…', options: ['Covering the parts of the body that must be covered', 'The time of the salah has come in', 'Having wudu'], answer: 0 },
     ],
   },
   {

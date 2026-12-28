@@ -91,7 +91,8 @@ export const PASSAGES: Passage[] = [
   { id: 'first-question', topic: 'salah', title: 'The first question', when: 'What we are asked about first', items: take('what-is-salah') },
   { id: 'to-remember-me', topic: 'salah', title: 'To remember Allah', when: 'Why we pray', items: take('why-we-pray', 0, 1) },
   { id: 'salah-protects', topic: 'salah', title: 'Salah protects us', when: 'What salah does for us', items: take('why-we-pray', 1) },
-  { id: 'three-conditions', topic: 'salah', title: 'Three conditions', when: 'The proofs for wudu, the Qiblah and the intention', items: take('conditions-of-salah'), loose: true },
+  { id: 'nine-conditions', topic: 'salah', title: 'The 9 conditions', when: 'What must be ready before we pray', list: true, items: [...take('conditions-1-5'), ...take('conditions-6-9')] },
+  { id: 'three-conditions', topic: 'salah', title: 'Three proofs', when: 'The proofs for wudu, the Qiblah and the intention', items: take('conditions-of-salah'), loose: true },
   { id: 'pray-like-me', topic: 'salah', title: 'Pray as I pray', when: 'The hadith of our whole course', items: take('how-we-pray') },
 
   { id: 'fourteen-pillars', topic: 'pillars', title: 'The 14 pillars', when: 'What salah cannot stand without', list: true, items: [...take('pillars-stand', 0, 3), ...take('pillars-bow'), ...take('pillars-finish')] },

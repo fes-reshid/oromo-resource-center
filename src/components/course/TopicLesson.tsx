@@ -80,12 +80,18 @@ const LearnStep = ({ lesson }: { lesson: Lesson }) => (
     <p className="text-xl leading-relaxed text-center">{lesson.intro}</p>
     {lesson.points && (
       <ol className="grid sm:grid-cols-2 gap-3">
-        {lesson.points.map((p, i) => (
-          <li key={p} className="flex gap-3 items-center rounded-2xl bg-emerald-50 p-3">
-            <span className="h-9 w-9 shrink-0 rounded-full bg-emerald-600 text-white font-extrabold grid place-items-center">{i + 1}</span>
-            <span className="font-semibold">{p}</span>
-          </li>
-        ))}
+        {lesson.points.map((p, i) => {
+          const { ar, en } = typeof p === 'string' ? { ar: '', en: p } : p;
+          return (
+            <li key={en} className="flex gap-3 items-center rounded-2xl bg-emerald-50 p-3">
+              <span className="h-9 w-9 shrink-0 rounded-full bg-emerald-700 text-white font-extrabold grid place-items-center">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                {ar && <span dir="rtl" lang="ar" className="block font-arabic text-2xl leading-[1.8] text-emerald-900">{ar}</span>}
+                <span className="font-semibold">{en}</span>
+              </span>
+            </li>
+          );
+        })}
       </ol>
     )}
     {!lesson.points && (

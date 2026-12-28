@@ -32,7 +32,7 @@ const Road = ({ topic, progress, unlockAll, onOpen, onTopic }: {
     ...topic.lessons.map((s, i) => ({
       id: s.id, title: s.title, done: doneFlags[i], open: unlockAll || doneFlags[i] || doneFlags.slice(0, i).every(Boolean), stars: progress.games[s.activity.id], kind: 'lesson' as const,
     })),
-    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || allLessons, stars: progress.quizBest[topic.reviewKey], kind: 'challenge' as const },
+    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || allLessons || challengeDone(topic, progress), stars: progress.quizBest[topic.reviewKey], kind: 'challenge' as const },
   ];
   const nextIndex = nodes.findIndex((n) => !n.done);
   const rows = nodes.length + 1;
