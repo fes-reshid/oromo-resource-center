@@ -138,12 +138,14 @@ export function QuizRun({
   onCorrect,
   onFinish,
   onBack,
+  backLabel = 'Back to the lesson',
 }: {
   lessonId: string;
   questions: QuizQuestion[];
   onCorrect: (index: number) => void;
   onFinish: (stars: number) => void;
   onBack: () => void;
+  backLabel?: string;
 }) {
   const [round, setRound] = useState(0);
   const [index, setIndex] = useState(0);
@@ -198,7 +200,7 @@ export function QuizRun({
         detail={`You got ${score} out of ${total} right.${stars < 3 ? ' Play again to win more stars.' : ''}`}
         onAgain={restart}
         onBack={onBack}
-        backLabel="Back to the lesson"
+        backLabel={backLabel}
       />
     );
   }

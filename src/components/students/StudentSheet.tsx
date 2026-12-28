@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, Plus, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,10 +37,72 @@ const Detail = ({ label, value }: { label: string; value?: string }) =>
     </div>
   ) : null;
 
+const FIELDS = [
+  { key: 'firstName', label: 'First name', required: true },
+  { key: 'lastName', label: 'Last name', required: true },
+  { key: 'dob', label: 'Date of birth' },
+  { key: 'program', label: 'Program' },
+  { key: 'parentName', label: 'Parent or guardian' },
+  { key: 'parentPhone', label: 'Parent mobile', type: 'tel' },
+  { key: 'parentEmail', label: 'Parent email', type: 'email', wide: true },
+  { key: 'emergencyName', label: 'Emergency contact name' },
+  { key: 'emergencyPhone', label: 'Emergency contact phone', type: 'tel' },
+] as const;
+const LONG_FIELDS = [{ key: 'medical', label: 'Medical / allergy' }, { key: 'notes', label: 'Notes' }] as const;
+type Details = Record<(typeof FIELDS)[number]['key'] | (typeof LONG_FIELDS)[number]['key'], string>;
+
+const EditDetails = ({ student, busy, onSave, onCancel }: { student: Student; busy: boolean; onSave: (d: Details) => void; onCancel: () => void }) => {
+  const [details, setDetails] = useState(
+    () => Object.fromEntries([...FIELDS, ...LONG_FIELDS].map(({ key }) => [key, student[key] ?? ''])) as Details,
+  );
+  // Some imported birthdays aren't in the date picker's format, so those stay as plain text.
+  const [dobType] = useState(/^(\d{4}-\d{2}-\d{2})?$/.test(details.dob) ? 'date' : 'text');
+  const set = (key: keyof Details, value: string) => setDetails((d) => ({ ...d, [key]: value }));
+  return (
+    <form
+      className="space-y-4 rounded-2xl border p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v.trim()])) as Details);
+      }}
+    >
+      <h3 className="font-semibold text-lg">Edit details</h3>
+      <div className="grid grid-cols-2 gap-3">
+        {FIELDS.map((f) => (
+          <div key={f.key} className={`space-y-1.5 ${'wide' in f ? 'col-span-2' : ''}`}>
+            <Label htmlFor={`edit-${f.key}`}>{f.label}</Label>
+            <Input
+              id={`edit-${f.key}`}
+              type={f.key === 'dob' ? dobType : 'type' in f ? f.type : 'text'}
+              required={'required' in f}
+              pattern={'required' in f ? '.*\\S.*' : undefined}
+              maxLength={120}
+              value={details[f.key]}
+              onChange={(e) => set(f.key, e.target.value)}
+            />
+          </div>
+        ))}
+      </div>
+      {LONG_FIELDS.map((f) => (
+        <div key={f.key} className="space-y-1.5">
+          <Label htmlFor={`edit-${f.key}`}>{f.label}</Label>
+          <Textarea id={`edit-${f.key}`} rows={2} value={details[f.key]} onChange={(e) => set(f.key, e.target.value)} />
+        </div>
+      ))}
+      <p className="text-sm text-muted-foreground">The username stays <span className="font-mono">{student.username}</span>, so the student signs in the same way.</p>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy}>Save details</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button>
+      </div>
+    </form>
+  );
+};
+
 const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Props) => {
   const { toast } = useToast();
   const [entries, setEntries] = useState<Doc<ProgressEntry>[]>([]);
   const [className, setClassName] = useState('');
+  const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
     date: today(), subject: SUBJECTS[0] as string, topic: '', score: 80, attendance: 'present' as Attendance, comment: '', teacher: '',
   });
@@ -49,6 +111,7 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
   useEffect(() => {
     if (!student) return;
     setClassName(student.className ?? '');
+    setEditing(false);
     listProgress(session, student.username).then(setEntries).catch(() => setEntries([]));
   }, [session, student]);
 
@@ -86,18 +149,30 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
         </SheetHeader>
 
         <div className="space-y-6 py-6">
-          <div className="grid grid-cols-2 gap-4">
-            <Detail label="Date of birth" value={student.dob} />
-            <Detail label="Parent or guardian" value={student.parentName} />
-            <Detail label="Parent mobile" value={student.parentPhone} />
-            <Detail label="Parent email" value={student.parentEmail} />
-            <Detail label="Emergency contact" value={[student.emergencyName, student.emergencyPhone].filter(Boolean).join(', ')} />
-            <Detail label="Last signed in" value={student.lastLoginAt ? formatDate(student.lastLoginAt) : 'Not yet'} />
-          </div>
-          {student.medical && (
-            <div className="rounded-lg bg-destructive/10 p-3 text-sm"><span className="font-semibold">Medical / allergy: </span>{student.medical}</div>
+          {editing ? (
+            <EditDetails
+              student={student}
+              busy={busy}
+              onCancel={() => setEditing(false)}
+              onSave={(details) => run(async () => { await updateStudent(session, student.username, details); setEditing(false); onChanged(); }, 'Details saved')}
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <Detail label="Date of birth" value={student.dob} />
+                <Detail label="Parent or guardian" value={student.parentName} />
+                <Detail label="Parent mobile" value={student.parentPhone} />
+                <Detail label="Parent email" value={student.parentEmail} />
+                <Detail label="Emergency contact" value={[student.emergencyName, student.emergencyPhone].filter(Boolean).join(', ')} />
+                <Detail label="Last signed in" value={student.lastLoginAt ? formatDate(student.lastLoginAt) : 'Not yet'} />
+              </div>
+              {student.medical && (
+                <div className="rounded-lg bg-destructive/10 p-3 text-sm"><span className="font-semibold">Medical / allergy: </span>{student.medical}</div>
+              )}
+              {student.notes && <p className="text-sm text-muted-foreground">{student.notes}</p>}
+              <Button variant="outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4 mr-2" />Edit details</Button>
+            </>
           )}
-          {student.notes && <p className="text-sm text-muted-foreground">{student.notes}</p>}
 
           <div className="flex items-end gap-3">
             <div className="flex-1 space-y-1.5">

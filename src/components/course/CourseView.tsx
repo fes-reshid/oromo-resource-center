@@ -13,8 +13,7 @@ import {
 } from '@/content/course-january-2027';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
-import DayView, { dayProgress } from './DayView';
-import { DAYS, todaysDay } from '@/content/week1-day1';
+import TopicsView from './TopicsView';
 import {
   XP, badgesFor, isScoreGame, levelFor, scoreStars, totalStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
@@ -129,7 +128,7 @@ const PlayerCard = ({ progress, greetingName, isAdmin, onBackToPortal, onSignOut
             <p className="text-sm text-white/85 mt-1">
               {lvl.next ? `${lvl.next.min - xp} XP to ${lvl.next.name}` : 'Top level reached. Masha’Allah!'}
             </p>
-            {isAdmin && <span className="inline-block mt-2 rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">Admin preview: this is what students see</span>}
+            {isAdmin && <span className="inline-block mt-2 rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">Teacher view</span>}
           </div>
         </div>
         <div className="grid grid-cols-4 gap-2 md:gap-3">
@@ -203,11 +202,6 @@ const JourneyMap = ({ module, progress, onOpen }: { module: CourseModule; progre
                   </span>
                   <span className="flex-1 min-w-0">
                     {isNext && <span className={`text-xs font-extrabold uppercase tracking-wide ${theme.text}`}>{finished === 0 ? 'Start here' : 'Up next'}</span>}
-                    {STEP_LESSON_IDS.includes(lesson.id) && (
-                      <span className="block text-xs font-bold uppercase tracking-wide text-amber-600">
-                        Week {COURSE.findIndex((m) => m.id === module.id) + 1} · Day {i + 1}
-                      </span>
-                    )}
                     <span className="block font-extrabold text-lg leading-snug">{lesson.title}</span>
                     <Stars count={stars} size="h-4 w-4" />
                   </span>
@@ -455,8 +449,6 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
   const lessonId = params.get('lesson');
   const gameId = params.get('game');
-  const dayId = params.get('day');
-  const dayPart = Number(params.get('part') ?? 0) || 0;
   const quizOpen = params.get('quiz') === '1';
 
   // Celebrate when the child moves up a level.
@@ -484,7 +476,6 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     return module && lesson ? { module, lesson } : null;
   }, [lessonId]);
   const game = GAMES.find((g) => g.id === gameId);
-  const day = DAYS.find((d) => d.id === dayId);
 
   const openLesson = (id: string) => setParams({ lesson: id });
   const openGame = (id: string) => setParams({ game: id });
@@ -493,9 +484,12 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
     if (section) window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 60);
   };
 
-  // Students see only today's lesson (by the date in Melbourne).
+  const topics = (
+    <TopicsView progress={progress} unlockAll={isAdmin} onGame={recordGame} onCorrect={markCorrect} onQuiz={recordQuiz} />
+  );
+
+  // Students see only the topics.
   if (!isAdmin) {
-    const today = todaysDay();
     return (
       <>
         <Confetti burst={burst} />
@@ -506,61 +500,34 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
             </div>
           </div>
         )}
-        <div className="max-w-4xl mx-auto space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2rem] bg-white shadow-md px-5 py-4">
-            <div>
-              <p className="font-extrabold text-lg">Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
-              <p className="text-sm text-muted-foreground inline-flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-amber-500" /> {xp} XP · Level {levelIndex + 1}: {levelName}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
-              <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-1.5" /> Sign out</Button>
-            </div>
-          </div>
-          {today ? (
-            <DayView
-              day={today}
-              part={Math.max(0, Math.min(dayPart, today.parts.length))}
-              progress={progress}
-              showHome={false}
-              onPart={(n) => setParams({ part: String(Math.max(0, Math.min(n, today.parts.length))) })}
-              onHome={() => setParams({ part: '0' })}
-              onMemorised={(key) => recordGame(key, 3)}
-              onActivity={(id, best) => recordGame(id, best)}
-              onCorrect={(i) => markCorrect(`${today.id}-review`, i)}
-              onReview={(stars) => recordQuiz(`${today.id}-review`, stars)}
-            />
-          ) : (
-            <div className="rounded-[2rem] bg-white shadow-xl p-8 text-center space-y-3">
-              <CalendarDays className="h-12 w-12 mx-auto text-emerald-600" />
-              <h2 className="text-2xl font-extrabold">No lesson for today yet</h2>
-              <p className="text-muted-foreground">Today’s lesson will appear here when your teacher sets it. Please check again later.</p>
+        <div className="max-w-5xl mx-auto space-y-5">
+          {!params.get('part') && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.6rem] border-[3px] border-amber-200 bg-[#fffdf6] shadow-md px-5 py-4">
+              <div>
+                <p className="text-xl text-emerald-950" style={{ fontFamily: 'Marcellus, serif' }}>Assalamu alaikum{greetingName ? `, ${greetingName}` : ''}!</p>
+                <p className="text-sm font-semibold text-slate-700 flex flex-wrap gap-x-4">
+                  <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-amber-400 text-amber-500" /> {totalStars(progress)} stars</span>
+                  <span className="inline-flex items-center gap-1"><Zap className="h-4 w-4 text-amber-500" /> {xp} XP</span>
+                  <span className="inline-flex items-center gap-1"><Sprout className="h-4 w-4 text-emerald-600" /> {levelName}</span>
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="rounded-full" onClick={onBackToPortal}>My portal</Button>
+                <Button size="sm" variant="ghost" className="rounded-full" onClick={onSignOut}><LogOut className="h-4 w-4 mr-1.5" /> Sign out</Button>
+              </div>
             </div>
           )}
+          {topics}
         </div>
       </>
     );
   }
 
   let page: React.ReactNode;
-  if (day) {
-    page = (
-      <DayView
-        day={day}
-        part={Math.max(0, Math.min(dayPart, day.parts.length))}
-        progress={progress}
-        onPart={(n) => setParams({ day: day.id, part: String(Math.max(0, Math.min(n, day.parts.length))) })}
-        onHome={() => home()}
-        onMemorised={(key) => recordGame(key, 3)}
-        onActivity={(id, best) => recordGame(id, best)}
-        onCorrect={(i) => markCorrect(`${day.id}-review`, i)}
-        onReview={(stars) => recordQuiz(`${day.id}-review`, stars)}
-      />
-    );
+  if (params.get('part')) {
+    page = topics;
   } else if (found && STEP_LESSON_IDS.includes(found.lesson.id)) {
-    // Week/Day pilot: the lesson taught through seven short steps.
+    // The lesson taught through seven short steps.
     page = (
       <StepLesson
         module={found.module}
@@ -596,39 +563,10 @@ const CourseView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPor
       <div className="space-y-12">
         <PlayerCard progress={progress} greetingName={greetingName} isAdmin={isAdmin} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
 
-        <Minimisable id="course-today" title="Today’s lesson">
-        <section aria-label="Daily lessons" className="space-y-4">
-          <p className="text-sm text-muted-foreground">Admin view: students who sign in see only the lesson set for today’s date (Melbourne time), not the map, games or badges.</p>
-          {DAYS.map((d) => {
-            const { done, total } = dayProgress(d, progress);
-            return (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setParams({ day: d.id, part: '0' })}
-                className="relative w-full overflow-hidden text-left rounded-[2rem] bg-gradient-to-br from-emerald-700 to-emerald-900 text-white shadow-xl p-6 md:p-7 transition hover:-translate-y-0.5 hover:shadow-2xl"
-              >
-                <Sky />
-                <div className="relative flex flex-col md:flex-row md:items-center gap-4">
-                  <span className="h-16 w-16 shrink-0 rounded-2xl bg-amber-400 text-emerald-950 grid place-items-center shadow motion-safe:animate-soft-bounce">
-                    <ScrollText className="h-8 w-8" />
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-sm font-extrabold uppercase tracking-wider text-amber-200">{todaysDay()?.id === d.id ? 'Today’s lesson' : d.date} · Week {d.week}, Day {d.day}</span>
-                    <span className="block text-2xl md:text-3xl font-extrabold">{d.title}</span>
-                    <span className="block text-white/85">{d.parts.length} short texts to memorise, each with its own activity, then a review quiz.</span>
-                    <span className="mt-2 flex items-center gap-3">
-                      <span className="h-3 w-40 rounded-full bg-white/20 overflow-hidden"><span className="block h-full bg-amber-300" style={{ width: `${(done / total) * 100}%` }} /></span>
-                      <span className="text-sm font-bold">{done}/{total}</span>
-                    </span>
-                  </span>
-                  <span className="rounded-full bg-white text-emerald-900 px-5 py-2 font-extrabold self-start md:self-center">{done === 0 ? 'Start' : done === total ? 'Review' : 'Carry on'}</span>
-                </div>
-              </button>
-            );
-          })}
+        <section aria-label="Student course" className="space-y-4">
+          <p className="text-sm text-muted-foreground">This is the course students see. They open the lessons in order; you can open any of them. Everything below is for teachers only.</p>
+          {topics}
         </section>
-        </Minimisable>
 
         <nav className="flex flex-wrap justify-center gap-3" aria-label="Course sections">
           {[

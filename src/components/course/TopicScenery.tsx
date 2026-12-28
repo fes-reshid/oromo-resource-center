@@ -1,0 +1,102 @@
+import type { Scene } from '@/content/course-topics';
+
+// The painted background of a topic. Plain SVG shapes, no people or animals.
+
+export const SCENES: Record<Scene, { sky: string; ground: string; road: string; roadEdge: string; ink: string; button: string }> = {
+  garden: { sky: 'from-sky-300 to-sky-100', ground: 'from-lime-300 via-green-300 to-emerald-400', road: '#f6e3b4', roadEdge: '#c79a4b', ink: 'text-emerald-950', button: 'bg-emerald-600' },
+  dawn: { sky: 'from-violet-300 via-rose-200 to-amber-100', ground: 'from-amber-100 via-orange-200 to-amber-300', road: '#fff6df', roadEdge: '#c98a3d', ink: 'text-amber-950', button: 'bg-orange-600' },
+  mountains: { sky: 'from-sky-400 to-cyan-100', ground: 'from-teal-200 via-teal-300 to-emerald-500', road: '#f1ead8', roadEdge: '#8d7a55', ink: 'text-teal-950', button: 'bg-teal-700' },
+  night: { sky: 'from-slate-950 to-indigo-900', ground: 'from-indigo-900 via-indigo-800 to-blue-900', road: '#e9d9a8', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-indigo-600' },
+};
+
+const Mosque = ({ fill }: { fill: string }) => (
+  <g fill={fill}>
+    <rect x="140" y="76" width="120" height="44" />
+    <path d="M160 76 C160 40 190 38 200 20 C210 38 240 40 240 76 Z" />
+    <rect x="112" y="36" width="12" height="84" /><path d="M110 36 L118 16 L126 36 Z" />
+    <rect x="276" y="36" width="12" height="84" /><path d="M274 36 L282 16 L290 36 Z" />
+  </g>
+);
+
+export const Horizon = ({ scene }: { scene: Scene }) => (
+  <svg aria-hidden viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+    {scene === 'garden' && (
+      <>
+        <circle cx="345" cy="30" r="17" fill="#fde047" />
+        <g fill="#fff" opacity=".85"><ellipse cx="70" cy="28" rx="26" ry="8" /><ellipse cx="88" cy="22" rx="16" ry="9" /></g>
+        <path d="M0 120 V92 Q90 58 190 90 T400 80 V120 Z" fill="#86d99a" />
+        <path d="M0 120 V106 Q120 84 240 106 T400 102 V120 Z" fill="#bef264" />
+      </>
+    )}
+    {scene === 'dawn' && (
+      <>
+        <circle cx="200" cy="88" r="46" fill="#fff3c4" />
+        <Mosque fill="#a8573a" />
+        <path d="M0 120 V108 Q200 94 400 108 V120 Z" fill="#fef3c7" />
+      </>
+    )}
+    {scene === 'mountains' && (
+      <>
+        <path d="M-20 120 L70 24 L160 120 Z" fill="#5d8d99" /><path d="M70 24 L50 46 L62 42 L70 51 L80 42 L90 45 Z" fill="#fff" />
+        <path d="M230 120 L330 14 L430 120 Z" fill="#4c7c8b" /><path d="M330 14 L308 38 L320 34 L330 45 L341 34 L353 38 Z" fill="#fff" />
+        <path d="M110 120 L205 44 L300 120 Z" fill="#7fb0b2" /><path d="M205 44 L186 60 L197 57 L205 66 L214 57 L225 60 Z" fill="#fff" />
+        <path d="M0 120 V112 Q200 98 400 112 V120 Z" fill="#99f6e4" />
+      </>
+    )}
+    {scene === 'night' && (
+      <>
+        <path d="M338 10 A24 24 0 1 0 356 50 A19 19 0 1 1 338 10 Z" fill="#fde68a" />
+        {[[30, 20], [75, 44], [120, 16], [180, 34], [230, 12], [290, 46], [310, 18], [55, 70], [255, 62]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="#fff" />
+        ))}
+        <g transform="translate(40 26) scale(.78)"><Mosque fill="#4f46a5" /></g>
+        <path d="M0 120 V112 Q200 100 400 112 V120 Z" fill="#312e81" />
+      </>
+    )}
+  </svg>
+);
+
+export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => {
+  const odd = variant % 2 === 1;
+  return (
+    <svg aria-hidden viewBox="0 0 60 60" className="h-14 w-14 md:h-20 md:w-20">
+      {scene === 'garden' && (odd ? (
+        <g>
+          <path d="M16 56 V38 M32 56 V30 M46 56 V42" stroke="#15803d" strokeWidth="3" />
+          <circle cx="16" cy="34" r="7" fill="#f472b6" /><circle cx="32" cy="25" r="8" fill="#fb7185" /><circle cx="46" cy="38" r="7" fill="#fff" />
+          <circle cx="16" cy="34" r="2.5" fill="#fde047" /><circle cx="32" cy="25" r="3" fill="#fde047" /><circle cx="46" cy="38" r="2.5" fill="#fde047" />
+        </g>
+      ) : (
+        <g><rect x="27" y="36" width="6" height="20" fill="#92400e" /><circle cx="30" cy="24" r="17" fill="#16a34a" /><circle cx="19" cy="31" r="10" fill="#22c55e" /><circle cx="41" cy="31" r="10" fill="#22c55e" /></g>
+      ))}
+      {scene === 'dawn' && (odd ? (
+        <g fill="#d6a45c"><path d="M4 56 Q20 34 36 56 Z" /><path d="M24 56 Q42 40 58 56 Z" fill="#c68d44" /></g>
+      ) : (
+        <g><path d="M28 57 Q26 38 31 22 L35 22 Q32 40 34 57 Z" fill="#92592b" /><path d="M33 22 Q18 8 6 22 Q20 16 33 22 Q22 20 14 36 Q24 24 33 22 Q48 8 58 22 Q44 16 33 22 Q46 22 50 36 Q42 24 33 22 Z" fill="#3f8f4f" stroke="#3f8f4f" strokeWidth="3" strokeLinejoin="round" /></g>
+      ))}
+      {scene === 'mountains' && (odd ? (
+        <g><path d="M6 56 L16 36 L30 30 L44 40 L54 56 Z" fill="#78909c" /><path d="M16 36 L30 30 L28 44 L18 50 Z" fill="#b0bec5" /></g>
+      ) : (
+        <g><rect x="27" y="46" width="6" height="11" fill="#7c4a21" /><path d="M30 4 L46 26 H14 Z M30 16 L49 38 H11 Z M30 28 L52 49 H8 Z" fill="#0f766e" /></g>
+      ))}
+      {scene === 'night' && (odd ? (
+        <g><path d="M30 8 L34 26 L52 30 L34 34 L30 52 L26 34 L8 30 L26 26 Z" fill="#fde68a" opacity=".85" /></g>
+      ) : (
+        <g><path d="M30 14 L56 54 H4 Z" fill="#7c3aed" /><path d="M30 14 L40 54 H20 Z" fill="#c4b5fd" /><path d="M30 28 L35 54 H25 Z" fill="#fde68a" /></g>
+      ))}
+    </svg>
+  );
+};
+
+/** The lantern that travels the road and shows which lesson is next. */
+export const Lantern = () => (
+  <svg aria-hidden viewBox="0 0 48 76" className="h-20 w-14 drop-shadow-lg">
+    <circle cx="24" cy="42" r="23" fill="#fde68a" opacity=".45" />
+    <circle cx="24" cy="7" r="5" fill="none" stroke="#b45309" strokeWidth="3" />
+    <path d="M12 24 Q24 6 36 24 Z" fill="#d97706" />
+    <path d="M10 26 H38 L34 60 H14 Z" fill="#fffbeb" stroke="#d97706" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M24 27 V59 M12 43 H36" stroke="#d97706" strokeWidth="2" />
+    <path d="M24 34 Q32 45 24 53 Q16 45 24 34 Z" fill="#f59e0b" />
+    <path d="M11 61 H37 L40 69 H8 Z" fill="#b45309" />
+  </svg>
+);

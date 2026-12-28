@@ -140,11 +140,7 @@ const CONTENT: Record<string, StepContent> = {
 
 export const STEP_LESSON_IDS = Object.keys(CONTENT);
 
-const weekDayLabel = (module: CourseModule, lesson: Lesson) => {
-  const week = COURSE.findIndex((m) => m.id === module.id) + 1;
-  const day = module.lessons.findIndex((l) => l.id === lesson.id) + 1;
-  return week > 0 && day > 0 ? `Week ${week} · Day ${day}` : null;
-};
+const stopLabel = (module: CourseModule, lesson: Lesson) => `Lesson ${module.lessons.indexOf(lesson) + 1}`;
 
 type StepKey = 'matn' | 'learn' | 'words' | 'memorise' | 'flashcard' | 'build' | 'quiz';
 
@@ -325,7 +321,7 @@ const StepLesson = ({ module, lesson, progress, onCorrect, onQuizDone, onSetDone
   const index = STEPS.findIndex((s) => s.key === step);
   const isDone = progress.done.includes(lesson.id);
   const content = CONTENT[lesson.id];
-  const dayLabel = weekDayLabel(module, lesson);
+  const dayLabel = stopLabel(module, lesson);
 
   // Reset to the first step whenever a different lesson is opened.
   useEffect(() => { setStep('matn'); setPassed(new Set()); }, [lesson.id]);
