@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, DoorClosed, DoorOpen, Lock, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, Check, DoorClosed, DoorOpen, Download, Lock, Maximize2, Star, Trophy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { TOPICS, type Topic, type TopicLesson as Lesson } from '@/content/course-topics';
 import { QuizRun, Stars } from './games';
 import TopicLesson from './TopicLesson';
@@ -194,6 +195,23 @@ const TopicsView = ({ progress, unlockAll, onGame, onCorrect, onQuiz }: Props) =
           );
         })}
       </nav>
+      {topic.poster && (
+        <section aria-label="Poster" className="flex items-center gap-4 rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-4 shadow-md md:gap-6 md:p-5">
+          <a href={topic.poster.src} target="_blank" rel="noreferrer" className="shrink-0">
+            <img src={topic.poster.src} alt={`Open the poster: ${topic.poster.title}`} width={1192} height={1718} className="h-auto w-24 rounded-lg shadow-lg transition hover:-translate-y-0.5 md:w-36" />
+          </a>
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-xl text-emerald-950 md:text-2xl" style={{ fontFamily: 'Marcellus, serif' }}>{topic.poster.title}</h3>
+              <p className="text-sm text-slate-700">The whole lesson on one poster, to read together or print for the wall.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" className="rounded-full"><a href={topic.poster.src} target="_blank" rel="noreferrer"><Maximize2 className="mr-1.5 h-4 w-4" />Open poster</a></Button>
+              <Button asChild size="sm" variant="outline" className="rounded-full"><a href={topic.poster.src} download><Download className="mr-1.5 h-4 w-4" />Download</a></Button>
+            </div>
+          </div>
+        </section>
+      )}
       <Road key={topic.id} topic={topic} progress={progress} unlockAll={unlockAll} onOpen={(id) => setParams({ topic: topic.id, part: id })} onTopic={openTopic} />
     </div>
   );

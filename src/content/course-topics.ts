@@ -36,6 +36,7 @@ export interface Topic {
   arabicTitle: string;
   blurb: string;
   important?: string; // shown at the top of every lesson in this topic
+  poster?: { src: string; title: string };
   lessons: TopicLesson[];
   reviewKey: string; // progress key for the challenge
   review: QuizQuestion[];
@@ -710,6 +711,7 @@ export const TOPICS: Topic[] = [
     arabicTitle: 'نَوَاقِضُ الْإِسْلَامِ الْعَشَرَةُ',
     blurb: 'The ten things that break Islam',
     important: 'We do not call a specific person a disbeliever without knowledge. This is for scholars.',
+    poster: { src: '/posters/ten-things-that-break-islam.jpg', title: 'The Ten Things That Break Islam' },
     lessons: [
       {
         id: 'ten-1-3',
