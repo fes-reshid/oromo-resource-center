@@ -25,13 +25,14 @@ export function nextFreeUsername(base: string, taken: Set<string>): string {
   return `${base}${n}`;
 }
 
-// A short, readable first password the family can type, e.g. "Huda-4827".
-const WORDS = ['Noor', 'Sabr', 'Huda', 'Iman', 'Salam', 'Rahma', 'Barakah', 'Shukr', 'Taqwa', 'Ilm', 'Jannah', 'Amaan'];
+// A short, readable first password the family can type, e.g. "huda4827".
+// Letters and numbers only, all lower case, so it's easy to type on any keyboard.
+const WORDS = ['noor', 'sabr', 'huda', 'iman', 'salam', 'rahma', 'barakah', 'shukr', 'taqwa', 'ilm', 'jannah', 'amaan'];
 
 export function makeFirstPassword(): string {
   const bytes = new Uint32Array(2);
   crypto.getRandomValues(bytes);
   const word = WORDS[bytes[0] % WORDS.length];
   const digits = String(bytes[1] % 10000).padStart(4, '0');
-  return `${word}-${digits}`;
+  return `${word}${digits}`;
 }
