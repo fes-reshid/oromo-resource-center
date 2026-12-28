@@ -248,43 +248,45 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
       </div>
 
       {/* Identity panel: a big gold-bordered cream card, like the Tuhfatul Atfaal portal's. */}
-      <div
-        className="rounded-[1.6rem] border-[3px] border-amber-200 bg-[#fffdf6] p-6 md:p-8 space-y-6"
-        style={{ boxShadow: '0 12px 30px 0 rgba(60,45,20,0.14)' }}
-      >
-        <div className="flex flex-wrap items-center justify-center gap-4 text-center sm:text-left sm:justify-start">
-          {[Inbox, Users, GraduationCap].map((Icon, i) => (
-            <span key={i} className="w-11 h-11 rounded-full bg-emerald-50 border border-amber-200 flex items-center justify-center text-emerald-700">
-              <Icon className="h-5 w-5" />
-            </span>
-          ))}
-          <div>
-            <h3 className="text-2xl text-emerald-900" style={{ fontFamily: 'Marcellus, serif' }}>ORC Teacher Portal</h3>
-            <p className="text-base text-muted-foreground" style={{ fontFamily: '"Cormorant Garamond", serif' }}>Oromo Resource Centre · Workshop management</p>
-          </div>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {STATS.map(({ icon: Icon, label, value, colour }) => (
-            <div key={label} className="rounded-2xl bg-white shadow-sm p-5 flex items-center gap-4 border border-amber-100 border-b-4" style={{ borderBottomColor: colour }}>
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-6 w-6" /></div>
-              <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-2xl font-bold leading-tight">{value}</p></div>
-            </div>
-          ))}
-        </div>
-
-        {withLogin > 0 && (
-          <div>
-            <div className="flex justify-between text-sm mb-2">
-              <span className="fd font-semibold">Students who have signed in</span>
-              <span className="text-muted-foreground">{signedIn} of {withLogin}</span>
-            </div>
-            <div className="h-3 rounded-full bg-[#e9edf5] overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#0f9d76] to-[#f2c46d] transition-all" style={{ width: `${Math.round((signedIn / withLogin) * 100)}%` }} />
+      <Minimisable id="admin-overview" title="ORC Teacher Portal">
+        <div
+          className="rounded-[1.6rem] border-[3px] border-amber-200 bg-[#fffdf6] p-6 md:p-8 space-y-6"
+          style={{ boxShadow: '0 12px 30px 0 rgba(60,45,20,0.14)' }}
+        >
+          <div className="flex flex-wrap items-center justify-center gap-4 text-center sm:text-left sm:justify-start">
+            {[Inbox, Users, GraduationCap].map((Icon, i) => (
+              <span key={i} className="w-11 h-11 rounded-full bg-emerald-50 border border-amber-200 flex items-center justify-center text-emerald-700">
+                <Icon className="h-5 w-5" />
+              </span>
+            ))}
+            <div>
+              <h3 className="text-2xl text-emerald-900" style={{ fontFamily: 'Marcellus, serif' }}>ORC Teacher Portal</h3>
+              <p className="text-base text-muted-foreground" style={{ fontFamily: '"Cormorant Garamond", serif' }}>Oromo Resource Centre · Workshop management</p>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {STATS.map(({ icon: Icon, label, value, colour }) => (
+              <div key={label} className="rounded-2xl bg-white shadow-sm p-5 flex items-center gap-4 border border-amber-100 border-b-4" style={{ borderBottomColor: colour }}>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: colour }}><Icon className="h-6 w-6" /></div>
+                <div><p className="text-sm text-muted-foreground">{label}</p><p className="fd text-2xl font-bold leading-tight">{value}</p></div>
+              </div>
+            ))}
+          </div>
+
+          {withLogin > 0 && (
+            <div>
+              <div className="flex justify-between text-sm mb-2">
+                <span className="fd font-semibold">Students who have signed in</span>
+                <span className="text-muted-foreground">{signedIn} of {withLogin}</span>
+              </div>
+              <div className="h-3 rounded-full bg-[#e9edf5] overflow-hidden">
+                <div className="h-full rounded-full bg-gradient-to-r from-[#0f9d76] to-[#f2c46d] transition-all" style={{ width: `${Math.round((signedIn / withLogin) * 100)}%` }} />
+              </div>
+            </div>
+          )}
+        </div>
+      </Minimisable>
 
       <Tabs value={activeTab} onValueChange={setTab} className="grid lg:grid-cols-[220px_1fr] gap-6 items-start">
         <TabsList className="h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0 lg:sticky lg:top-24">
@@ -303,141 +305,151 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <div className="min-w-0 space-y-4">
         <TabsContent value="registrations" className="mt-0">
-          <Card className="border border-amber-100 shadow-md rounded-3xl">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Registrations</CardTitle>
-                <CardDescription>Check each one, then give the student a login.</CardDescription>
-              </div>
-              <div className="flex flex-wrap gap-2 justify-end">
-                {bulkReady.length > 0 && (
-                  <Button size="sm" onClick={() => setBulkOpen(true)} disabled={busy}>
-                    <KeyRound className="h-4 w-4 mr-1" />
-                    {bulkProgress ? `Making ${bulkProgress.done} of ${bulkProgress.total}…` : `Give all logins (${bulkReady.length})`}
-                  </Button>
-                )}
-                <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show waiting only' : 'Show all'}</Button>
-              </div>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Parent</TableHead>
-                    <TableHead className="hidden md:table-cell">Program</TableHead>
-                    <TableHead className="hidden md:table-cell">Sent</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shownRegs.length === 0 && (
-                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'Nothing waiting.'}</TableCell></TableRow>
+          <Minimisable id="admin-registrations" title="Registrations">
+            <Card className="border border-amber-100 shadow-md rounded-3xl">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Registrations</CardTitle>
+                  <CardDescription>Check each one, then give the student a login.</CardDescription>
+                </div>
+                <div className="flex flex-wrap gap-2 justify-end">
+                  {bulkReady.length > 0 && (
+                    <Button size="sm" onClick={() => setBulkOpen(true)} disabled={busy}>
+                      <KeyRound className="h-4 w-4 mr-1" />
+                      {bulkProgress ? `Making ${bulkProgress.done} of ${bulkProgress.total}…` : `Give all logins (${bulkReady.length})`}
+                    </Button>
                   )}
-                  {shownRegs.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell>
-                        <p className="font-medium">{r.data.firstName} {r.data.lastName}</p>
-                        <div className="flex gap-1 mt-1">
-                          {(dupes.get(personKey(r.data)) ?? 0) > 1 && <Badge variant="outline" className="text-earth-brown border-accent">Possible duplicate</Badge>}
-                          {r.data.medical && <Badge variant="outline" className="text-destructive border-destructive/40">Medical note</Badge>}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm">{r.data.parentName}<br /><span className="text-muted-foreground">{r.data.parentPhone}</span></TableCell>
-                      <TableCell className="hidden md:table-cell text-sm">{r.data.program}</TableCell>
-                      <TableCell className="hidden md:table-cell text-sm">{formatDate(r.data.submittedAt)}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        {r.data.status === 'pending' ? (
-                          <>
-                            <Button size="sm" onClick={() => setApproving(r)}><GraduationCap className="h-4 w-4 mr-1" />Give login</Button>
-                            <Button size="icon" variant="ghost" aria-label="Decline" onClick={() => decline(r)}><X className="h-4 w-4" /></Button>
-                          </>
-                        ) : (
-                          <Badge variant={r.data.status === 'approved' ? 'secondary' : 'outline'} className="capitalize">
-                            {r.data.status === 'approved' ? `Login: ${r.data.username}` : r.data.status}
-                          </Badge>
-                        )}
-                      </TableCell>
+                  <Button variant="outline" size="sm" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show waiting only' : 'Show all'}</Button>
+                </div>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Parent</TableHead>
+                      <TableHead className="hidden md:table-cell">Program</TableHead>
+                      <TableHead className="hidden md:table-cell">Sent</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {shownRegs.length === 0 && (
+                      <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'Nothing waiting.'}</TableCell></TableRow>
+                    )}
+                    {shownRegs.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>
+                          <p className="font-medium">{r.data.firstName} {r.data.lastName}</p>
+                          <div className="flex gap-1 mt-1">
+                            {(dupes.get(personKey(r.data)) ?? 0) > 1 && <Badge variant="outline" className="text-earth-brown border-accent">Possible duplicate</Badge>}
+                            {r.data.medical && <Badge variant="outline" className="text-destructive border-destructive/40">Medical note</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm">{r.data.parentName}<br /><span className="text-muted-foreground">{r.data.parentPhone}</span></TableCell>
+                        <TableCell className="hidden md:table-cell text-sm">{r.data.program}</TableCell>
+                        <TableCell className="hidden md:table-cell text-sm">{formatDate(r.data.submittedAt)}</TableCell>
+                        <TableCell className="text-right whitespace-nowrap">
+                          {r.data.status === 'pending' ? (
+                            <>
+                              <Button size="sm" onClick={() => setApproving(r)}><GraduationCap className="h-4 w-4 mr-1" />Give login</Button>
+                              <Button size="icon" variant="ghost" aria-label="Decline" onClick={() => decline(r)}><X className="h-4 w-4" /></Button>
+                            </>
+                          ) : (
+                            <Badge variant={r.data.status === 'approved' ? 'secondary' : 'outline'} className="capitalize">
+                              {r.data.status === 'approved' ? `Login: ${r.data.username}` : r.data.status}
+                            </Badge>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </Minimisable>
         </TabsContent>
 
         <TabsContent value="progress">
-          <ProgressPanel session={session} students={students} onOpenStudent={setOpenStudent} />
+          <Minimisable id="admin-progress" title="Student progress">
+            <ProgressPanel session={session} students={students} onOpenStudent={setOpenStudent} />
+          </Minimisable>
         </TabsContent>
 
         <TabsContent value="students">
           <Minimisable id="family-emails" title="Email families their logins" className="mb-6">
             <FamilyEmailPanel session={session} students={students} onChanged={load} />
           </Minimisable>
-          <Card className="border border-amber-100 shadow-md rounded-3xl">
-            <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div className="relative md:w-80">
-                <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-9" placeholder="Search name, username, class, parent" value={search} onChange={(e) => setSearch(e.target.value)} />
-              </div>
-              <Button variant="outline" onClick={() => printAttendanceSheet(students, 10)} disabled={!students.length}><Printer className="h-4 w-4 mr-2" />Print attendance sheet</Button>
-              <Button variant="outline" onClick={exportCsv} disabled={!students.length}><Download className="h-4 w-4 mr-2" />Download list</Button>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Username</TableHead>
-                    <TableHead className="hidden md:table-cell">Class</TableHead>
-                    <TableHead className="hidden md:table-cell">Last sign-in</TableHead>
-                    <TableHead />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shownStudents.length === 0 && (
-                    <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'No students yet. Give a login from Registrations.'}</TableCell></TableRow>
-                  )}
-                  {shownStudents.map(({ id, data: s }) => (
-                    <TableRow key={id} className="cursor-pointer" onClick={() => setOpenStudent(id)}>
-                      <TableCell className="font-medium">{s.firstName} {s.lastName}{!s.active && <Badge variant="destructive" className="ml-2">Off</Badge>}</TableCell>
-                      <TableCell className="font-mono">{s.username}</TableCell>
-                      <TableCell className="hidden md:table-cell">{s.className || '–'}</TableCell>
-                      <TableCell className="hidden md:table-cell text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : 'Not yet'}</TableCell>
-                      <TableCell className="text-right"><Button size="sm" variant="outline">Open</Button></TableCell>
+          <Minimisable id="admin-student-list" title="Student list">
+            <Card className="border border-amber-100 shadow-md rounded-3xl">
+              <CardHeader className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="relative md:w-80">
+                  <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input className="pl-9" placeholder="Search name, username, class, parent" value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+                <Button variant="outline" onClick={() => printAttendanceSheet(students, 10)} disabled={!students.length}><Printer className="h-4 w-4 mr-2" />Print attendance sheet</Button>
+                <Button variant="outline" onClick={exportCsv} disabled={!students.length}><Download className="h-4 w-4 mr-2" />Download list</Button>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Username</TableHead>
+                      <TableHead className="hidden md:table-cell">Class</TableHead>
+                      <TableHead className="hidden md:table-cell">Last sign-in</TableHead>
+                      <TableHead />
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {shownStudents.length === 0 && (
+                      <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'No students yet. Give a login from Registrations.'}</TableCell></TableRow>
+                    )}
+                    {shownStudents.map(({ id, data: s }) => (
+                      <TableRow key={id} className="cursor-pointer" onClick={() => setOpenStudent(id)}>
+                        <TableCell className="font-medium">{s.firstName} {s.lastName}{!s.active && <Badge variant="destructive" className="ml-2">Off</Badge>}</TableCell>
+                        <TableCell className="font-mono">{s.username}</TableCell>
+                        <TableCell className="hidden md:table-cell">{s.className || '–'}</TableCell>
+                        <TableCell className="hidden md:table-cell text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : 'Not yet'}</TableCell>
+                        <TableCell className="text-right"><Button size="sm" variant="outline">Open</Button></TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </Minimisable>
         </TabsContent>
 
         {lead && (
           <TabsContent value="teachers">
-            <TeachersPanel session={session} />
+            <Minimisable id="admin-teachers" title="Teachers">
+              <TeachersPanel session={session} />
+            </Minimisable>
           </TabsContent>
         )}
 
         <TabsContent value="import" className="mt-0">
-          <Card className="border border-amber-100 shadow-md rounded-3xl">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5 text-primary" />Import registrations from a sheet</CardTitle>
-              <CardDescription>
-                In Google Sheets, select the rows with their headings, copy, and paste here. Children already listed (same name and parent mobile) are skipped.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Textarea rows={8} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={'Child First Name\tChild Last Name\tParent/Guardian Name\tParent Phone\t…'} className="font-mono text-xs" />
-              {pasted && (
-                <div className="text-sm space-y-1">
-                  <p>Found <b>{parsed.rows.length}</b> rows; <b>{freshRows.length}</b> are new.</p>
-                  {parsed.unknownHeadings.length > 0 && <p className="text-muted-foreground">Columns left out: {parsed.unknownHeadings.join(', ')}</p>}
-                </div>
-              )}
-              <Button disabled={busy || freshRows.length === 0} onClick={runImport}>Add {freshRows.length || ''} registrations</Button>
-            </CardContent>
-          </Card>
+          <Minimisable id="admin-import" title="Import registrations from a sheet">
+            <Card className="border border-amber-100 shadow-md rounded-3xl">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5 text-primary" />Import registrations from a sheet</CardTitle>
+                <CardDescription>
+                  In Google Sheets, select the rows with their headings, copy, and paste here. Children already listed (same name and parent mobile) are skipped.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Textarea rows={8} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={'Child First Name\tChild Last Name\tParent/Guardian Name\tParent Phone\t…'} className="font-mono text-xs" />
+                {pasted && (
+                  <div className="text-sm space-y-1">
+                    <p>Found <b>{parsed.rows.length}</b> rows; <b>{freshRows.length}</b> are new.</p>
+                    {parsed.unknownHeadings.length > 0 && <p className="text-muted-foreground">Columns left out: {parsed.unknownHeadings.join(', ')}</p>}
+                  </div>
+                )}
+                <Button disabled={busy || freshRows.length === 0} onClick={runImport}>Add {freshRows.length || ''} registrations</Button>
+              </CardContent>
+            </Card>
+          </Minimisable>
         </TabsContent>
         </div>
       </Tabs>
