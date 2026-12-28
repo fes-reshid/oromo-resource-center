@@ -458,7 +458,156 @@ export const WEEK1_DAY2: Day = {
   ],
 };
 
-export const DAYS: Day[] = [WEEK1_DAY1, WEEK1_DAY2];
+export const WEEK1_DAY3: Day = {
+  id: 'w1d3',
+  week: 1,
+  day: 3,
+  date: 'Monday 28 December 2026',
+  isoDate: '2026-12-28',
+  title: 'Arkan as-Salah: the 14 pillars of prayer',
+  parts: [
+    {
+      id: 'what-is-a-rukn',
+      title: 'What is a rukn?',
+      arabicTitle: 'مَا هُوَ الرُّكْن',
+      intro: 'A rukn (pillar) of salah is a required part. If someone leaves one out on purpose, the salah is not valid. There are fourteen pillars in all — today we learn all fourteen.',
+      lines: [
+        {
+          ar: 'ارْجِعْ فَصَلِّ فَإِنَّكَ لَمْ تُصَلِّ',
+          tr: 'Irji‘ fa ṣalli fa innaka lam tuṣalli',
+          en: 'Go back and pray, for you have not prayed.',
+          source: 'Sahih al-Bukhari 793; Sahih Muslim 397',
+        },
+      ],
+      note: 'The Prophet ﷺ said this to a man three times, because the man had rushed through his salah and left out its stillness. Then he taught him how to pray properly.',
+      activity: {
+        id: 'w1d3-what-is-a-rukn',
+        kind: 'match',
+        module: 'w1d3',
+        title: 'Words for today',
+        intro: 'Tap a word, then tap what it means.',
+        pairs: [
+          { left: 'Rukn', right: 'A required part of salah' },
+          { left: 'Tuma’ninah', right: 'Being still and calm in each pillar' },
+          { left: 'Tartib', right: 'Doing the pillars in the right order' },
+          { left: 'Niyyah', right: 'The intention in the heart' },
+        ],
+      },
+    },
+    {
+      id: 'pillars-1-4',
+      title: 'Pillars 1–4: from intention to al-Fatihah',
+      arabicTitle: 'الْأَرْكَانُ الْأَرْبَعَةُ الْأُولَى',
+      intro: 'Every salah begins the same way: we make the intention, stand, say the opening takbir, and recite al-Fatihah.',
+      lines: [
+        {
+          ar: 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
+          tr: 'Innamal-a‘mālu bin-niyyāt',
+          en: 'Actions are judged only by intentions.',
+          source: 'Sahih al-Bukhari 1; Sahih Muslim 1907',
+        },
+        {
+          ar: 'لَا صَلَاةَ لِمَنْ لَمْ يَقْرَأْ بِفَاتِحَةِ الْكِتَابِ',
+          tr: 'Lā ṣalāta liman lam yaqra’ bifātiḥatil-kitāb',
+          en: 'There is no prayer for the one who does not recite al-Fatihah.',
+          source: 'Sahih al-Bukhari 756',
+        },
+      ],
+      points: [
+        'Pillar 1 — Niyyah: the intention, in the heart.',
+        'Pillar 2 — Qiyam: standing, for those who are able.',
+        'Pillar 3 — Takbiratul-Ihram: saying "Allahu akbar" to begin.',
+        'Pillar 4 — Reciting al-Fatihah in every rak‘ah.',
+      ],
+      activity: {
+        id: 'w1d3-pillars-1-4',
+        kind: 'order',
+        module: 'w1d3',
+        title: 'Pillars 1 to 4 in order',
+        intro: 'Tap the first four pillars of salah in the right order.',
+        items: ['Niyyah (intention)', 'Qiyam (standing)', 'Takbiratul-Ihram (opening takbir)', 'Reciting al-Fatihah'],
+      },
+    },
+    {
+      id: 'pillars-5-8',
+      title: 'Pillars 5–8: ruku‘ to sitting between the two sujud',
+      arabicTitle: 'الرُّكُوعُ وَالسُّجُود',
+      intro: 'After reciting, we bow, rise, then prostrate twice with a sitting in between — with calm, unhurried movement each time.',
+      lines: [
+        {
+          ar: 'ثُمَّ ارْكَعْ حَتَّى تَطْمَئِنَّ رَاكِعًا، ثُمَّ ارْفَعْ حَتَّى تَعْتَدِلَ قَائِمًا، ثُمَّ اسْجُدْ حَتَّى تَطْمَئِنَّ سَاجِدًا',
+          tr: 'Thummarka‘ ḥattā taṭma’inna rāki‘ā, thummarfa‘ ḥattā ta‘tadila qā’imā, thummasjud ḥattā taṭma’inna sājidā',
+          en: 'Then bow until you are calm and still in your bowing, then rise until you stand up straight, then prostrate until you are calm and still in your prostration.',
+          source: 'Sahih al-Bukhari 793; Sahih Muslim 397',
+        },
+      ],
+      points: [
+        'Pillar 5 — Ruku‘: bowing.',
+        'Pillar 6 — I‘tidal: rising and standing up straight again.',
+        'Pillar 7 — Sujud: the two prostrations in every rak‘ah.',
+        'Pillar 8 — Sitting between the two sujud.',
+      ],
+      note: 'Notice the Prophet ﷺ repeats "until you are calm and still" for each pillar — this stillness, tuma’ninah, is itself a pillar (number 13) that must be in every one of these.',
+      activity: {
+        id: 'w1d3-pillars-5-8',
+        kind: 'order',
+        module: 'w1d3',
+        title: 'Pillars 5 to 8 in order',
+        intro: 'Tap these pillars of salah in the right order.',
+        items: ['Ruku‘ (bowing)', 'I‘tidal (standing straight again)', 'The first sujud', 'Sitting between the two sujud'],
+      },
+    },
+    {
+      id: 'pillars-9-14',
+      title: 'Pillars 9–14: finishing the salah',
+      arabicTitle: 'خِتَامُ الصَّلَاة',
+      intro: 'Salah ends with sitting for the tashahhud, sending salawat on the Prophet ﷺ, and the salam — all done calmly and in the right order.',
+      lines: [
+        {
+          ar: 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ',
+          tr: 'At-taḥiyyātu lillāhi waṣ-ṣalawātu waṭ-ṭayyibāt',
+          en: 'All compliments, prayers and good things are for Allah.',
+          source: 'Sahih al-Bukhari 831; Sahih Muslim 402',
+        },
+        {
+          ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
+          tr: 'Allāhumma ṣalli ‘alā Muḥammad',
+          en: 'O Allah, send blessings upon Muhammad.',
+          source: 'Sahih al-Bukhari 3370',
+        },
+      ],
+      points: [
+        'Pillar 9 — The final sitting (for the tashahhud).',
+        'Pillar 10 — Reciting the tashahhud in that sitting.',
+        'Pillar 11 — Sending salawat on the Prophet ﷺ in that sitting.',
+        'Pillar 12 — The salam, to close the salah.',
+        'Pillar 13 — Tuma’ninah: stillness and calm in every pillar.',
+        'Pillar 14 — Tartib: doing all the pillars in this order.',
+      ],
+      note: 'Fourteen pillars altogether. The schools of fiqh describe a few of them a little differently, so follow your teacher.',
+      activity: {
+        id: 'w1d3-pillars-9-14',
+        kind: 'order',
+        module: 'w1d3',
+        title: 'Pillars 9 to 14 in order',
+        intro: 'Tap the last six pillars of salah in the right order.',
+        items: ['The final sitting', 'Reciting the tashahhud', 'Salawat on the Prophet ﷺ', 'The salam', 'Tuma’ninah in every pillar', 'Tartib: the right order'],
+      },
+    },
+  ],
+  review: [
+    { question: 'How many arkan (pillars) does salah have?', options: ['14', '5', '20'], answer: 0 },
+    { question: 'What is a rukn?', options: ['A required part of salah', 'An extra, optional act', 'A type of du‘a'], answer: 0 },
+    { question: '"Innamal-a‘mālu bin-niyyāt" means actions are judged by…', options: ['Intentions', 'Wealth', 'Appearance'], answer: 0 },
+    { question: 'Which pillar comes right after Takbiratul-Ihram?', options: ['Reciting al-Fatihah', 'Ruku‘', 'The salam'], answer: 0 },
+    { question: 'I‘tidal means…', options: ['Standing up straight again after ruku‘', 'Bowing', 'Sitting for tashahhud'], answer: 0 },
+    { question: 'Tuma’ninah means…', options: ['Being calm and still in each pillar', 'Praying very fast', 'Facing the Qiblah'], answer: 0 },
+    { question: 'Tartib means…', options: ['Doing the pillars in the right order', 'Reciting loudly', 'Praying in a group'], answer: 0 },
+    { question: 'What do we send on the Prophet ﷺ in the final sitting?', options: ['Salawat', 'Zakah', 'Qiblah'], answer: 0 },
+  ],
+};
+
+export const DAYS: Day[] = [WEEK1_DAY1, WEEK1_DAY2, WEEK1_DAY3];
 
 /** Today's date in Melbourne, as YYYY-MM-DD. */
 export function melbourneToday(now = new Date()) {
