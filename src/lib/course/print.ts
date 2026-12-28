@@ -78,16 +78,16 @@ export function printClassPlan() {
   });
 }
 
-/** A chart for the wall or the fridge: every text to learn, with boxes to tick. */
+/** A chart for the wall or the fridge: every text to learn, with boxes to tick. The whole course fits on both sides of one sheet. */
 export function printChart(topicId?: string) {
   const topics = TOPICS.filter((t) => (topicId ? t.id === topicId : !t.extra));
   openPrint({
     title: 'My memorising chart',
     intro: 'Tick a box each time. Ask someone to sign when you can say it from your heart.',
-    css: `td { vertical-align: middle; } .ar { font-size: 15pt; line-height: 1.7; display: block; text-align: right; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 12px; }`,
+    css: `td { vertical-align: middle; padding: 2px 6px; } .what { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 10px; } .ar { font-size: 14.5pt; line-height: 1.8; margin-left: auto; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 11px; }`,
     body: topics.map((t) => `<h2>${esc(t.title)}</h2>
-      <table><thead><tr><th style="width:46%">What to learn</th><th class="c">Said it 10 times</th><th class="c">Know the meaning</th><th class="c">By heart</th><th style="width:22%">I said it to</th></tr></thead><tbody>
-      ${PASSAGES.filter((p) => p.topic === t.id).map((p) => `<tr><td><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</td>${'<td class="c"><span class="box"></span></td>'.repeat(3)}<td></td></tr>`).join('')}
+      <table><thead><tr><th style="width:54%">What to learn</th><th class="c">Said it 10 times</th><th class="c">Know the meaning</th><th class="c">By heart</th><th style="width:18%">I said it to</th></tr></thead><tbody>
+      ${PASSAGES.filter((p) => p.topic === t.id).map((p) => `<tr><td><div class="what"><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</div></td>${'<td class="c"><span class="box"></span></td>'.repeat(3)}<td></td></tr>`).join('')}
       </tbody></table>`).join(''),
   });
 }
