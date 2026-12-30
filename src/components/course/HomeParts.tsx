@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, Check, Lock, LogOut, Star, Trophy, UserRound, type LucideIcon } from 'lucide-react';
 import type { CoursePart } from '@/content/course-plan';
 import type { Topic } from '@/content/course-topics';
+import type { CourseId } from '@/lib/course/record';
 import { StarMedal } from './CourseArt';
 import { Stars } from './games';
 import { SaveNote, SaveText } from './SaveNote';
@@ -12,7 +13,7 @@ import type { DailyTask } from './useToday';
 
 // The pieces that every course home is made of. Each course brings its own artwork and words.
 
-export interface Place { course?: 'wudu'; topic?: string; part?: string; text?: string; play?: string } // course: only to go from the Salah Course to another one
+export interface Place { course?: CourseId; topic?: string; part?: string; text?: string; play?: string } // course: only to go from one course to another
 export interface Stat { icon: LucideIcon; value: string; label: string }
 export interface Task { id: DailyTask; title: string; text: string; to: Place }
 export interface Badge { title: string; how: string; icon: LucideIcon; won: boolean }
@@ -132,7 +133,6 @@ export const TopicCard = ({ topic, progress, onOpen, shape }: { topic: Topic; pr
       shape={shape}
       sky={`bg-gradient-to-b ${SCENES[topic.scene].sky}`}
       picture={<><Horizon scene={topic.scene} /><ArabicTag>{topic.arabicTitle}</ArabicTag></>}
-      tag={topic.extra ? 'Extra topic' : undefined}
       title={topic.title}
       text={topic.blurb}
       onOpen={onOpen}

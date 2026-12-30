@@ -22,6 +22,8 @@ type View =
   | { kind: 'student'; session: Session; student: Student; changingPassword: boolean }
   | { kind: 'noAccess'; session: Session };
 
+/** The page of a course. The Salah Course has no name in its address. */
+const addressOf = (course: string | null) => (course === 'wudu' || course === 'islam' ? `/course?course=${course}` : '/course');
 
 const Students = () => {
   const [view, setView] = useState<View>({ kind: 'loading' });
@@ -30,18 +32,18 @@ const Students = () => {
   const [params] = useSearchParams();
   // Students start on the course page. “My portal” there opens this page with ?show=portal.
   const showPortal = params.get('show') === 'portal';
-  // ?next=course or ?next=wudu: the course that sent someone here to sign in.
+  // ?next=course, ?next=wudu or ?next=islam: the course that sent someone here to sign in.
   const next = params.get('next');
   const openCourse = () => {
     window.scrollTo({ top: 0, behavior: 'instant' }); // the course opens at its top, also for someone who scrolled down to sign in
-    navigate(next === 'wudu' ? '/course?course=wudu' : '/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
+    navigate(addressOf(next), { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
   };
 
   const resolve = async (session: Session, username: string | null) => {
     try {
       const staff = await getStaff(session);
       if (staff) {
-        if ((next === 'course' || next === 'wudu') && !staff.mustChangePassword) return openCourse();
+        if (['course', 'wudu', 'islam'].includes(next ?? '') && !staff.mustChangePassword) return openCourse();
         return setView({ kind: 'admin', session, staff, changingPassword: Boolean(staff.mustChangePassword) });
       }
       const name = username ?? localStorage.getItem(USERNAME_KEY);
@@ -152,7 +154,7 @@ const Students = () => {
             session={view.session}
             student={view.student}
             onChangePassword={() => setView({ ...view, changingPassword: true })}
-            onOpenCourse={(course) => navigate(course === 'wudu' ? '/course?course=wudu' : '/course')}
+            onOpenCourse={(course) => navigate(addressOf(course))}
             onSignOut={signOut}
           />
         ))}

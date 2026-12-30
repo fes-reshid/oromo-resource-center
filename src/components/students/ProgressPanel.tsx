@@ -333,7 +333,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
           <Tile icon={LogIn} label="Signed in" value={`${signedIn} of ${inClass.length}`} hint="have used their login" />
           {practices && (
             <>
-              <Tile icon={Sprout} label="Started a course" value={`${inCourses.length} of ${inClass.length}`} hint="Salah Course or Wudu Course" />
+              <Tile icon={Sprout} label="Started a course" value={`${inCourses.length} of ${inClass.length}`} hint="Salah, Wudu or Ten Things" />
               <Tile icon={BookHeart} label="Lines known by heart" value={String(linesKnown)} hint="by all these students together" />
             </>
           )}

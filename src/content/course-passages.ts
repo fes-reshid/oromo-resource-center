@@ -41,6 +41,14 @@ const CUTS: Record<string, [number[], number[]]> = {
   'memo-say-salawat:1': [[4, 3, 3], [4, 4, 2]],
   'memo-say-salawat:2': [[4, 3], [4, 4]],
   'memo-say-salawat:3': [[4, 3, 3], [4, 4, 2]],
+  'is-memo-islam:0': [[2, 3], [1, 1]],
+  'is-memo-breaks:0': [[4, 3], [3, 2]],
+  'is-memo-kind:0': [[8, 4], [4, 3]],
+  'is-memo-4:1': [[2, 2], [1, 2]],
+  'is-memo-8:1': [[3, 2, 2], [2, 2, 3]],
+  'is-memo-strong:0': [[6, 2, 2, 2, 3], [5, 2, 2, 2, 3]],
+  'is-memo-dua:1': [[4, 5, 4], [4, 6, 5]],
+  'is-memo-dua:2': [[4, 3, 5, 3], [4, 3, 5, 2]],
 };
 
 const tidy = (s: string) => s.replace(/[،,]\s*$/, '');
@@ -116,9 +124,7 @@ export const PASSAGES: Passage[] = [
   { id: 'salawat', topic: 'words-of-salah', title: 'Salawat on the Prophet ﷺ', when: 'In the last sitting, after at-Tahiyyat', items: take('say-salawat') },
   { id: 'four-protections', topic: 'words-of-salah', title: 'The four protections', when: 'Just before the salam', items: take('say-ending', 0, 2) },
   { id: 'the-salam', topic: 'words-of-salah', title: 'The salam', when: 'To end the salah, right and then left', items: take('say-ending', 2) },
-
-  { id: 'ten-things', topic: 'ten-things', title: 'The ten things', when: 'What breaks Islam, to keep ours safe', list: true, items: [...take('ten-1-3'), ...take('ten-4-6'), ...take('ten-7-10')] },
 ].map(passage);
 
-/** Every line of the Salah Course that is learned by heart. Extra topics are not counted. */
-export const SALAH_LINES = PASSAGES.filter((p) => !TOPICS.find((t) => t.id === p.topic)?.extra).flatMap((p) => p.items);
+/** Every line of the Salah Course that is learned by heart. */
+export const SALAH_LINES = PASSAGES.flatMap((p) => p.items);

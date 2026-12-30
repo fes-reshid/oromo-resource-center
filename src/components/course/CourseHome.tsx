@@ -66,6 +66,20 @@ const WuduCard = ({ onOpen }: { onOpen: () => void }) => (
   />
 );
 
+/** The way to the course about the ten things. */
+const IslamCard = ({ onOpen }: { onOpen: () => void }) => (
+  <PictureCard
+    shape="wide"
+    sky={`bg-gradient-to-b ${SCENES.tree.sky}`}
+    picture={<><Horizon scene="tree" /><ArabicTag>نَوَاقِضُ الْإِسْلَام</ArabicTag></>}
+    title="Keep My Islam Safe"
+    text="The ten things that break Islam, and what keeps you safe from each one."
+    foot={<span className="text-sm font-semibold text-slate-700">With a living poster</span>}
+    action={<Go>Open</Go>}
+    onOpen={onOpen}
+  />
+);
+
 const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
   const stats = statsOf(progress, memory);
   const finalOpen = isAdmin || SALAH_LESSONS.every((l) => lessonDone(l, progress));
@@ -111,9 +125,7 @@ const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, on
         onOpen={() => onOpen({ part: 'memorise' })}
       />
 
-      {TOPICS.filter((t) => t.extra).map((t) => (
-        <section key={t.id} aria-label="Extra topic"><TopicCard shape="wide" topic={t} progress={progress} onOpen={() => onOpen({ topic: t.id })} /></section>
-      ))}
+      <section aria-label="Another course"><IslamCard onOpen={() => onOpen({ course: 'islam' })} /></section>
 
       <StarsAndBadges stats={stats} badges={salahBadges(progress, memory)} />
     </div>

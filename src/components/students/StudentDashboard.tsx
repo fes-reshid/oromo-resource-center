@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { COURSE_OPEN_FOR_STUDENTS } from '@/lib/students/config';
-import { ArrowRight, BookOpen, CalendarCheck, Droplets, GraduationCap, KeyRound, LogOut, Star, TrendingUp } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarCheck, Droplets, GraduationCap, KeyRound, LogOut, ShieldCheck, Star, TrendingUp } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ const Stat = ({ icon: Icon, label, value, hint }: { icon: typeof Star; label: st
 const COURSES = [
   { id: 'salah', title: 'The Salah Course', line: 'From wudu to the final salam', icon: GraduationCap },
   { id: 'wudu', title: 'The Wudu Course', line: 'The key to your salah', icon: Droplets },
+  { id: 'islam', title: 'Keep My Islam Safe', line: 'The ten things that break Islam', icon: ShieldCheck },
 ] as const;
 
 /** Opens a course, and shows how far the student is in it. */
@@ -124,7 +125,7 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
         {COURSES.map((c) => <CourseButton key={c.id} {...c} done={courses?.find((x) => x.id === c.id)} onOpen={() => onOpenCourse(c.id)} />)}
       </div>
 

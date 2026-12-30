@@ -10,14 +10,14 @@ const DEEP = '#0284c7';
 const GOLD = '#e7b84f';
 const EMERALD = '#0f6a54';
 
-const Drop = ({ x, y, k = 1, fill = WATER, delay }: { x: number; y: number; k?: number; fill?: string; delay?: number }) => (
+export const Drop = ({ x, y, k = 1, fill = WATER, delay }: { x: number; y: number; k?: number; fill?: string; delay?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     <path d="M0 -9 Q8 2 6 6 A6.6 6.6 0 0 1 -6 6 Q-8 2 0 -9 Z" fill={fill} className={delay === undefined ? '' : 'motion-safe:animate-drip'} style={delay === undefined ? undefined : { animationDelay: `${delay}s` }} />
   </g>
 );
 
 /** A hand with its fingers up. The palm is about 66 wide; the wrist ends at y = 132. */
-const Hand = ({ fill = SKIN, back }: { fill?: string; back?: boolean }) => (
+export const Hand = ({ fill = SKIN, back }: { fill?: string; back?: boolean }) => (
   <g>
     <g transform="rotate(-38 6 88)"><rect x="-8" y="40" width="17" height="56" rx="8.5" fill={fill} />{back && <rect x="-4.5" y="43" width="10" height="11" rx="4.5" fill={NAIL} />}</g>
     {[[0, 16], [17, 6], [34, 12], [51, 26]].map(([x, y]) => (
@@ -84,7 +84,7 @@ const WashPlace = ({ children }: { children: ReactNode }) => (
 );
 
 /** A quiet blue night, for bed and the light of the Last Day. */
-const Night = ({ children }: { children: ReactNode }) => (
+export const Night = ({ children }: { children: ReactNode }) => (
   <>
     <rect width="240" height="180" fill="#1e1b4b" /><path d="M0 0 H240 V60 Q120 90 0 60 Z" fill="#17153b" />
     {[[22, 24], [58, 48], [96, 18], [150, 30], [214, 60], [30, 84], [206, 22]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="#fde68a" />)}
@@ -93,14 +93,14 @@ const Night = ({ children }: { children: ReactNode }) => (
 );
 
 /** Rays of light around a point. */
-const Rays = ({ x, y, from, to, n = 16 }: { x: number; y: number; from: number; to: number; n?: number }) => (
+export const Rays = ({ x, y, from, to, n = 16 }: { x: number; y: number; from: number; to: number; n?: number }) => (
   <g stroke="#fcd34d" strokeWidth="4" strokeLinecap="round">{Array.from({ length: n }, (_, i) => <path key={i} d={`M${x} ${y - from} V${y - (i % 2 ? (from + to) / 2 : to)}`} transform={`rotate(${(i * 360) / n} ${x} ${y})`} />)}</g>
 );
 
 const Ring = ({ x, colour }: { x: number; colour: string }) => <circle cx={x} cy="88" r="36" fill="none" stroke={colour} strokeWidth="11" />;
 
 /** A small masjid with two minarets, standing on (x, y). */
-const Dome = ({ x, y, k = 1 }: { x: number; y: number; k?: number }) => (
+export const Dome = ({ x, y, k = 1 }: { x: number; y: number; k?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     <path d="M-44 0 V-34 H44 V0 Z" fill="#fff7dc" /><path d="M-32 -34 C-34 -64 -8 -66 0 -84 C8 -66 34 -64 32 -34 Z" fill={EMERALD} /><path d="M0 -84 V-94" stroke={GOLD} strokeWidth="3" /><path d="M3 -104 A6 6 0 1 0 3 -94 A4.8 4.8 0 1 1 3 -104 Z" fill={GOLD} />
     <path d="M-9 0 V-16 Q-9 -23 0 -28 Q9 -23 9 -16 V0 Z" fill="#92502a" /><path d="M-32 -10 V-22 Q-26 -30 -20 -22 V-10 Z M20 -10 V-22 Q26 -30 32 -22 V-10 Z" fill="#7dd3e0" />

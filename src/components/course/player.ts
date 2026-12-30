@@ -92,7 +92,7 @@ export function play(lines: Heard[], list?: string, repeat = false) {
       player.play().catch((e: DOMException) => { if (e.name !== 'AbortError') failed(); });
     } else if (speech && voice) {
       const start = Date.now();
-      speaking = new SpeechSynthesisUtterance(line.ar.replace(/[\u064B-\u0650\u0652]$/, '')); // we stop on the last letter without its vowel
+      speaking = new SpeechSynthesisUtterance(line.ar.replace(/ﷺ/g, 'صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ').replace(/[\u064B-\u0650\u0652]$/, '')); // we stop on the last letter without its vowel
       speaking.voice = voice;
       speaking.lang = voice.lang;
       speaking.rate = 0.85;

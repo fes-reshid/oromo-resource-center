@@ -46,7 +46,7 @@ export interface TopicLesson {
   activity: Game;
 }
 
-export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'night' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake';
+export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake' | 'sunrise' | 'library' | 'makkah' | 'madinah' | 'lamps' | 'tree';
 
 export interface Topic {
   scene: Scene;
@@ -54,7 +54,6 @@ export interface Topic {
   title: string;
   arabicTitle: string;
   blurb: string;
-  extra?: boolean; // taught alongside the Salah Course rather than part of it
   important?: string; // shown at the top of every lesson in this topic
   poster?: { src: string; title: string };
   lessons: TopicLesson[];
@@ -1574,200 +1573,6 @@ export const TOPICS: Topic[] = [
       { question: 'Salawat in the last sitting is…', options: ['A pillar', 'A sunnah', 'A condition'], answer: 0 },
       { question: 'How many things do we ask protection from before the salam?', options: ['Four', 'One', 'Ten'], answer: 0 },
       { question: 'Which words end the salah?', options: ['As-salamu ‘alaykum wa rahmatullah', 'Allahu akbar', 'Ameen'], answer: 0 },
-    ],
-  },
-  {
-    id: 'ten-things',
-    extra: true,
-    scene: 'night',
-    title: 'Keeping our Islam safe',
-    arabicTitle: 'نَوَاقِضُ الْإِسْلَامِ الْعَشَرَةُ',
-    blurb: 'The ten things that break Islam',
-    important: 'We do not call a specific person a disbeliever without knowledge. This is for scholars.',
-    poster: { src: '/posters/ten-things-that-break-islam.jpg', title: 'The Ten Things That Break Islam' },
-    lessons: [
-      {
-        id: 'ten-1-3',
-        memo: 'memo-ten-1-3',
-        title: 'Numbers 1 to 3',
-        arabicTitle: 'الشِّرْك',
-        intro: 'The most precious thing we have is our Islam. We learn what breaks it so that we can keep it safe.',
-        lines: [
-          {
-            label: 'Number 1',
-            ar: 'الشِّرْكُ بِاللَّهِ',
-            tr: 'Ash-shirku billāh',
-            en: 'Worshipping anyone besides Allah. Praying, asking, or bowing to anyone besides Allah.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 2',
-            ar: 'اتِّخَاذُ الْوَسَائِطِ بَيْنَ الْعَبْدِ وَرَبِّهِ',
-            tr: 'Ittikhādhul-wasā’iṭi baynal-‘abdi wa rabbih',
-            en: 'Taking mediators between you and Allah. Calling on them, asking them for help, and depending on them.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 3',
-            ar: 'عَدَمُ تَكْفِيرِ الْمُشْرِكِينَ، أَوِ الشَّكُّ فِي كُفْرِهِمْ، أَوْ تَصْحِيحُ مَذْهَبِهِمْ',
-            tr: '‘Adamu takfīril-mushrikīn, awish-shakku fī kufrihim, aw taṣḥīḥu madhhabihim',
-            en: 'Rejecting or doubting that those who do clear Shirk are disbelievers, or saying their way is right.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-        ],
-        activity: {
-          id: 'play-ten-1-3',
-          module: 'topics',
-          kind: 'match',
-          title: 'Words to know',
-          intro: 'Tap a word, then tap what it means.',
-          pairs: [
-            { left: 'Shirk', right: 'Worshipping anyone besides Allah' },
-            { left: 'Tawhid', right: 'Worshipping Allah alone' },
-            { left: 'Du‘a', right: 'Calling on Allah and asking Him' },
-            { left: 'Nawaqid', right: 'Things that break something' },
-          ],
-        },
-      },
-      {
-        id: 'ten-4-6',
-        memo: 'memo-ten-4-6',
-        title: 'Numbers 4 to 6',
-        arabicTitle: 'تَعْظِيمُ السُّنَّة',
-        intro: 'We love what the Prophet ﷺ taught, and we never joke about our religion.',
-        lines: [
-          {
-            label: 'Number 4',
-            ar: 'اعْتِقَادُ أَنَّ هَدْيَ غَيْرِ الرَّسُولِ ﷺ أَفْضَلُ مِنْ هَدْيِهِ',
-            tr: 'I‘tiqādu anna hadya ghayrir-rasūli afḍalu min hadyih',
-            en: 'Believing another way is better than the way of Prophet Muhammad ﷺ. Like believing human laws are better than the law of Allah and His Messenger.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 5',
-            ar: 'بُغْضُ شَيْءٍ مِمَّا جَاءَ بِهِ الرَّسُولُ ﷺ، وَلَوْ عَمِلَ بِهِ',
-            tr: 'Bughḍu shay’in mimmā jā’a bihir-rasūl, wa law ‘amila bih',
-            en: 'Hating something taught by Prophet Muhammad ﷺ, even if you do it.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 6',
-            ar: 'الِاسْتِهْزَاءُ بِالْإِسْلَامِ أَوْ بِثَوَابِهِ أَوْ بِعِقَابِهِ',
-            tr: 'Al-istihzā’u bil-islām, aw bithawābih, aw bi‘iqābih',
-            en: 'Making fun of Islam, its reward or its punishment.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-        ],
-        activity: {
-          id: 'play-ten-4-6',
-          module: 'topics',
-          kind: 'blanks',
-          title: 'Find the missing word',
-          intro: 'Pick the word that finishes each line.',
-          items: [
-            { text: 'The best way is the way of ___', answer: 'Prophet Muhammad ﷺ', options: ['Prophet Muhammad ﷺ', 'famous people', 'our friends'] },
-            { text: 'We ___ everything the Prophet ﷺ taught', answer: 'love', options: ['love', 'hide', 'forget'] },
-            { text: 'We never make ___ of Islam', answer: 'fun', options: ['fun', 'plans', 'sense'] },
-            { text: 'الِاسْتِهْزَاءُ ___', answer: 'بِالْإِسْلَامِ', options: ['بِالْإِسْلَامِ', 'بِالصَّلَاةِ', 'بِالْوُضُوءِ'] },
-          ],
-        },
-      },
-      {
-        id: 'ten-7-10',
-        memo: 'memo-ten-7-10',
-        title: 'Numbers 7 to 10',
-        arabicTitle: 'التَّمَسُّكُ بِالدِّين',
-        intro: 'The last four. The best way to stay safe is to keep learning Islam and living by it.',
-        lines: [
-          {
-            label: 'Number 7',
-            ar: 'السِّحْرُ، وَمِنْهُ الصَّرْفُ وَالْعَطْفُ',
-            tr: 'As-siḥru, wa minhuṣ-ṣarfu wal-‘aṭf',
-            en: 'Doing magic. Magic separates people falsely, and it is disbelief.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 8',
-            ar: 'مُظَاهَرَةُ الْمُشْرِكِينَ وَمُعَاوَنَتُهُمْ عَلَى الْمُسْلِمِينَ',
-            tr: 'Muẓāharatul-mushrikīna wa mu‘āwanatuhum ‘alal-muslimīn',
-            en: 'Helping those who fight Muslims, against Muslims.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 9',
-            ar: 'اعْتِقَادُ أَنَّ بَعْضَ النَّاسِ يَجُوزُ لَهُمُ الْخُرُوجُ عَنْ شَرِيعَةِ مُحَمَّدٍ ﷺ',
-            tr: 'I‘tiqādu anna ba‘ḍan-nāsi yajūzu lahumul-khurūju ‘an sharī‘ati Muḥammad',
-            en: 'Believing some people do not need to follow Prophet Muhammad ﷺ.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-          {
-            label: 'Number 10',
-            ar: 'الْإِعْرَاضُ عَنْ دِينِ اللَّهِ، فَلَا يَتَعَلَّمُهُ وَلَا يَعْمَلُ بِهِ',
-            tr: 'Al-i‘rāḍu ‘an dīnillāh, falā yata‘allamuhu wa lā ya‘malu bih',
-            en: 'Turning away from Islam completely, not learning it and not doing it.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-        ],
-        activity: {
-          id: 'play-ten-7-10',
-          module: 'topics',
-          kind: 'memory',
-          title: 'Memory Flip: Arabic words',
-          intro: 'Flip two cards at a time. Match each word with its meaning.',
-          show: 5,
-          pairs: [
-            { left: 'As-sihr', right: 'Magic' },
-            { left: 'Ad-din', right: 'The religion' },
-            { left: 'Shari‘ah', right: 'The law Allah sent' },
-            { left: 'Ta‘allum', right: 'Learning' },
-            { left: '‘Amal', right: 'Doing, acting on it' },
-          ],
-        },
-      },
-      {
-        id: 'ten-note',
-        memo: 'memo-ten-note',
-        title: 'The important note',
-        arabicTitle: 'تَنْبِيهٌ مُهِمٌّ',
-        intro: 'This list is for looking after our own Islam. It is not for judging other people.',
-        lines: [
-          {
-            label: 'Important note',
-            ar: 'لَا نُكَفِّرُ شَخْصًا مُعَيَّنًا إِلَّا بِعِلْمٍ، وَتَحَقُّقِ الشُّرُوطِ، وَانْتِفَاءِ الْمَوَانِعِ، وَهَذَا لِأَهْلِ الْعِلْمِ',
-            tr: 'Lā nukaffiru shakhṣan mu‘ayyanan illā bi‘ilm, wa taḥaqquqish-shurūṭ, wantifā’il-mawāni‘, wa hādhā li-ahlil-‘ilm',
-            en: 'We do not call a specific person a disbeliever without knowledge. This is for scholars.',
-            source: 'ORC poster: The Ten Things That Break Islam',
-          },
-        ],
-        note: 'If something here worries you, talk to your teacher or your parents. Allah loves to forgive those who turn back to Him.',
-        activity: {
-          id: 'play-ten-note',
-          module: 'topics',
-          kind: 'sort',
-          title: 'What should I do?',
-          intro: 'Is it a good thing to do with this lesson, or something to leave?',
-          buckets: ['I do this', 'I leave this'],
-          items: [
-            { text: 'Look after my own Islam', bucket: 0 },
-            { text: 'Tell a classmate they are not a Muslim', bucket: 1 },
-            { text: 'Ask my teacher when I am worried or unsure', bucket: 0 },
-            { text: 'Guess about what is in someone’s heart', bucket: 1 },
-            { text: 'Keep learning about Allah', bucket: 0 },
-            { text: 'Use this list to argue with people', bucket: 1 },
-          ],
-        },
-      },
-    ],
-    reviewKey: 'ten-things-review',
-    review: [
-      { question: 'How many things that break Islam are on the poster?', options: ['Ten', 'Five', 'Fourteen'], answer: 0 },
-      { question: 'What is number 1?', options: ['Shirk: worshipping anyone besides Allah', 'Being late for class', 'Forgetting a surah'], answer: 0 },
-      { question: 'Who do we call on and ask in our du‘a?', options: ['Allah alone', 'The stars', 'Anyone we like'], answer: 0 },
-      { question: 'Whose way is the best way?', options: ['The way of Prophet Muhammad ﷺ', 'The way of famous people', 'Any way'], answer: 0 },
-      { question: 'Can we joke about Islam?', options: ['No, never', 'Yes, with friends', 'Only at home'], answer: 0 },
-      { question: 'What does as-sihr mean?', options: ['Magic', 'Prayer', 'Kindness'], answer: 0 },
-      { question: 'Who may say that a specific person is a disbeliever?', options: ['Only scholars, with knowledge', 'Any student', 'Anyone who is angry'], answer: 0 },
-      { question: 'What is the best way to keep our Islam safe?', options: ['Keep learning it and living by it', 'Stop asking questions', 'Argue with people'], answer: 0 },
     ],
   },
 ];

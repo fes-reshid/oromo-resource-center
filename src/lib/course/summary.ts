@@ -1,11 +1,12 @@
 import { SALAH, lessonsOf, linesOf, type CourseBook } from '@/components/course/courseBook';
 import { lessonDone, nextStop } from '@/components/course/topicProgress';
 import { LEVELS, levelFor, totalStars, totalXp, type Level } from '@/components/course/useCourseProgress';
+import { ISLAM, ISLAM_LEVELS } from '@/components/course/islamBook';
 import { WUDU, WUDU_LEVELS } from '@/components/course/wuduBook';
 import type { CourseRecord, GameProgress, Memory } from './record';
 
 // What someone has done in the courses, for teachers and for “My portal”.
-// It needs the lessons of both courses, so load it only when it is shown: await import('@/lib/course/summary').
+// It needs the lessons of all the courses, so load it only when it is shown: await import('@/lib/course/summary').
 
 export interface CourseSummary {
   id: CourseBook['id'];
@@ -30,7 +31,7 @@ export interface Practice {
 
 const summaryOf = (book: CourseBook, progress: GameProgress, memory: Memory, levels: readonly Level[]): CourseSummary => {
   const [lessons, lines] = [lessonsOf(book), linesOf(book)];
-  const next = nextStop(progress, book.topics.filter((t) => !t.extra));
+  const next = nextStop(progress, book.topics);
   return {
     id: book.id,
     title: book.title,
@@ -45,9 +46,9 @@ const summaryOf = (book: CourseBook, progress: GameProgress, memory: Memory, lev
   };
 };
 
-export function practiceFrom({ salah, wudu, byHeart }: CourseRecord, lastOn?: string): Practice {
-  const courses = [summaryOf(SALAH, salah, byHeart, LEVELS), summaryOf(WUDU, wudu, byHeart, WUDU_LEVELS)];
+export function practiceFrom({ salah, wudu, islam, byHeart }: CourseRecord, lastOn?: string): Practice {
+  const courses = [summaryOf(SALAH, salah, byHeart, LEVELS), summaryOf(WUDU, wudu, byHeart, WUDU_LEVELS), summaryOf(ISLAM, islam, byHeart, ISLAM_LEVELS)];
   const stars = courses.reduce((n, c) => n + c.stars, 0);
-  const lines = new Set([...linesOf(SALAH), ...linesOf(WUDU)].filter((i) => byHeart[i.id]).map((i) => i.id)).size;
-  return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + Object.keys(byHeart).length > 0, lastOn };
+  const lines = new Set([SALAH, WUDU, ISLAM].flatMap(linesOf).filter((i) => byHeart[i.id]).map((i) => i.id)).size;
+  return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, lastOn };
 }

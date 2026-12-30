@@ -896,10 +896,10 @@ function PickGame({ game, round, picture, onEnd }: { game: Extract<Game, { kind:
               onClick={() => tap(item)}
               aria-pressed={isFound}
               disabled={isOut}
-              className={`relative overflow-hidden rounded-2xl border-[3px] text-center font-extrabold leading-tight shadow-md transition active:scale-95 ${isFound ? 'border-emerald-600 bg-emerald-700 text-white' : isOut ? `border-slate-300 bg-slate-100 text-slate-600 ${wrong === item.text ? 'motion-safe:animate-shake' : ''}` : 'border-amber-300 bg-white text-slate-900 hover:-translate-y-0.5'}`}
+              className={`relative flex flex-col overflow-hidden rounded-2xl border-[3px] text-center font-extrabold leading-tight shadow-md transition active:scale-95 ${isFound ? 'border-emerald-600 bg-emerald-700 text-white' : isOut ? `border-slate-300 bg-slate-100 text-slate-600 ${wrong === item.text ? 'motion-safe:animate-shake' : ''}` : 'border-amber-300 bg-white text-slate-900 hover:-translate-y-0.5'}`}
             >
-              {item.art && <span className={`block aspect-[4/3] ${isOut ? 'opacity-40' : ''}`}>{picture?.(item.art)}</span>}
-              <span className={`grid place-items-center px-2 ${item.art ? 'min-h-[2.9rem] py-1.5 text-sm sm:text-base' : 'min-h-[5rem] py-3 text-base sm:text-lg'}`}>{item.text}</span>
+              {item.art && <span className={`block aspect-[4/3] w-full ${isOut ? 'opacity-40' : ''}`}>{picture?.(item.art)}</span>}
+              <span className={`grid w-full flex-1 place-items-center px-2 ${item.art ? 'min-h-[2.9rem] py-1.5 text-sm sm:text-base' : 'min-h-[5rem] py-3 text-base sm:text-lg'}`}>{item.text}</span>
               {isFound && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-emerald-950 shadow"><Check className="h-4 w-4" strokeWidth={4} /></span>}
             </button>
           );

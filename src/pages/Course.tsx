@@ -57,13 +57,15 @@ type View =
 const COURSES = {
   course: { title: 'The Salah Course', line: 'From wudu to the final salam' },
   wudu: { title: 'The Wudu Course', line: 'The key to your salah' },
+  islam: { title: 'Keep My Islam Safe', line: 'The ten things that break Islam' },
 };
 
 const Course = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [view, setView] = useState<View>({ kind: 'loading' });
-  const next = params.get('course') === 'wudu' ? 'wudu' : 'course'; // the Student Portal opens the same course after the sign-in
+  const course = params.get('course');
+  const next = course === 'wudu' || course === 'islam' ? course : 'course'; // the Student Portal opens the same course after the sign-in
   const { title, line } = COURSES[next];
 
   useEffect(() => {

@@ -68,6 +68,7 @@ const ROUTES = [
   '/students/register',
   '/course',
   '/wudu',
+  '/ten-things',
   '/parents',
   '/listen',
 ];
@@ -90,6 +91,12 @@ OVERRIDES['/course'] = {
 OVERRIDES['/wudu'] = {
   title: 'The Wudu Course | Oromo Resource Centre Inc',
   description: 'Learn to make a beautiful wudu, step by step, and say the du‘a after it by heart with our teacher.',
+};
+
+OVERRIDES['/ten-things'] = {
+  title: 'Keep My Islam Safe | Oromo Resource Centre Inc',
+  description: 'The ten things that break Islam, and what keeps us safe from each one. A course for children, with a living poster, games and little stories.',
+  image: `${SITE_URL}/posters/ten-things-that-break-islam.jpg`,
 };
 
 OVERRIDES['/parents'] = {

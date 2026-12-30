@@ -88,7 +88,7 @@ const TextList = ({ book, topic, progress, memory, onOpen }: Pick<Props, 'book' 
         </div>
         {(topic ? [topic] : book.shelves).map((t) => (topic || texts.some((p) => p.topic === t.id)) && (
           <section key={t.id} aria-label={t.title} className="space-y-3">
-            {!topic && <h3 className="font-marcellus text-2xl text-emerald-950">{t.title}{t.extra && <span className="ml-2 align-middle rounded-full bg-indigo-100 px-2.5 py-0.5 font-sans text-xs font-bold text-indigo-950">Extra topic</span>}</h3>}
+            {!topic && <h3 className="font-marcellus text-2xl text-emerald-950">{t.title}</h3>}
             <ul className="grid gap-3 sm:grid-cols-2">
               {texts.filter((p) => p.topic === t.id).map((p) => <li key={p.id}><TextCard passage={p} memory={memory} onOpen={() => onOpen({ text: p.id })} /></li>)}
             </ul>

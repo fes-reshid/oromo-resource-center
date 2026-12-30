@@ -8,7 +8,7 @@ import { keyOf, soundTime, useNow } from './player';
 import { Sound } from './Sounds';
 
 // What a lesson can show with drawings: one big picture at a time, a text whose parts light up as they are read,
-// and the hadith the lesson comes from.
+// and the ayah or the hadith the lesson comes from.
 
 type Picture = (id: string) => ReactNode;
 
@@ -103,14 +103,15 @@ export const FollowAlong = ({ line, parts, picture, onDone }: { line: MatnLine; 
   );
 };
 
-/** The hadith a lesson comes from, to read together. */
+/** The ayah or the hadith a lesson comes from, to read together. */
 export const Proof = ({ line }: { line: MatnLine }) => (
   <figure className="rounded-3xl border-[3px] border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5 text-center">
-    <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800 px-3.5 py-1 text-sm font-bold text-white"><ScrollText aria-hidden className="h-4 w-4 text-amber-300" />The hadith</p>
+    <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800 px-3.5 py-1 text-sm font-bold text-white"><ScrollText aria-hidden className="h-4 w-4 text-amber-300" />{line.source.startsWith('Qur’an') ? 'The ayah' : 'The hadith'}</p>
     <Arabic className="!text-[1.7rem] md:!text-[1.9rem]">{line.ar}</Arabic>
     <Sound>{line.tr}</Sound>
     <blockquote className="mt-1 text-lg font-semibold text-slate-900">{line.en}</blockquote>
     <figcaption className="mt-1 text-sm text-slate-600">{line.source}</figcaption>
+    {line.audio && <div className="mt-3"><Listen line={line} /></div>}
   </figure>
 );
 

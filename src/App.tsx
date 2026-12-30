@@ -61,6 +61,7 @@ const App = () => (
             <Route path="/students/attendance" element={<Attendance />} />
             <Route path="/course" element={<Course />} />
             <Route path="/wudu" element={<Navigate to="/course?course=wudu" replace />} />
+            <Route path="/ten-things" element={<Navigate to="/course?course=islam" replace />} />
             <Route path="/parents" element={<Suspense fallback={null}><Parents /></Suspense>} />
             <Route path="/listen" element={<Suspense fallback={null}><Listen /></Suspense>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

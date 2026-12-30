@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, Brain, Medal, PenLine, Shapes, CalendarDays, Check, Clock, Compass,
   Footprints, Gamepad2, GraduationCap, Layers, Lightbulb, ListOrdered, Lock, MapPin, Moon, Puzzle, ScrollText,
@@ -387,7 +387,7 @@ const GameView = ({ game, best, onResult, onBack }: { game: Game; best: number |
 // Course home
 // ---------------------------------------------------------------------------
 
-const WuduCourse = lazy(() => import('./WuduCourse'));
+const OTHERS: Record<string, ComponentType<CourseProps>> = { wudu: lazy(() => import('./WuduCourse')), islam: lazy(() => import('./IslamCourse')) };
 
 const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPortal }: CourseProps) => {
   const [params, setParams] = useSearchParams();
@@ -522,11 +522,14 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
   );
 };
 
-/** The address says which course is open: ?course=wudu, or the Salah Course. */
+/** The address says which course is open: ?course=wudu, ?course=islam, or the Salah Course. */
 const CourseView = (props: CourseProps) => {
   const [params] = useSearchParams();
   useEffect(() => { saveNow(); }, [params]); // a new page often means that something has just been finished
-  return params.get('course') === 'wudu' ? <Suspense fallback={null}><WuduCourse {...props} /></Suspense> : <SalahView {...props} />;
+  // The ten things were once a topic of the Salah Course. Old links, also the ones on printed papers, open their own course.
+  if (!params.get('course') && [params.get('topic'), params.get('text')].includes('ten-things')) return <Navigate replace to={params.get('part') === 'memorise' ? '/course?course=islam&part=memorise&text=ten-things' : '/course?course=islam'} />;
+  const Other = OTHERS[params.get('course') ?? ''];
+  return Other ? <Suspense fallback={null}><Other {...props} /></Suspense> : <SalahView {...props} />;
 };
 
 export default CourseView;

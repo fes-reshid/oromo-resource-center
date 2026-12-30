@@ -6,7 +6,7 @@ import type { Session } from '@/lib/students/auth';
 import { listPractice } from '@/lib/students/api';
 import { formatDate } from './progressUi';
 
-// What a student has done in the Salah Course and the Wudu Course, for teachers.
+// What a student has done in the courses, for teachers.
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -17,7 +17,7 @@ const CourseBar = ({ course: c }: { course: CourseSummary }) => (
   </div>
 );
 
-/** Both courses in short. */
+/** All the courses in short. */
 export const PracticeBars = ({ practice }: { practice: Practice }) => (
   <div className="space-y-2">
     {practice.courses.map((c) => <CourseBar key={c.id} course={c} />)}

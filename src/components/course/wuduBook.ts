@@ -10,6 +10,7 @@ import type { Memory } from './useMemory';
 export const WUDU: CourseBook = {
   id: 'wudu',
   title: 'The Wudu Course',
+  address: 'wudu',
   topics: WUDU_TOPICS,
   shelves: [{ id: 'wd-dua', title: 'The du‘a after wudu' }, ...WUDU_TOPICS],
   passages: WUDU_PASSAGES,

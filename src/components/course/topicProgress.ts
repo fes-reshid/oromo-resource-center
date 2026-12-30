@@ -8,11 +8,10 @@ export const lessonDone = (l: TopicLesson, p: GameProgress) => (!l.lines.length 
 export const challengeDone = (t: Topic, p: GameProgress) => (p.quizBest[t.reviewKey] ?? 0) > 0;
 export const topicDone = (t: Topic, p: GameProgress) => t.lessons.every((l) => lessonDone(l, p)) && challengeDone(t, p);
 
-export const SALAH_TOPICS = TOPICS.filter((t) => !t.extra);
-export const SALAH_LESSONS = SALAH_TOPICS.flatMap((t) => t.lessons);
+export const SALAH_LESSONS = TOPICS.flatMap((t) => t.lessons);
 
 /** The first lesson or challenge a student has not finished, in course order. */
-export function nextStop(p: GameProgress, topics = SALAH_TOPICS): { topic: Topic; part: string; title: string } | null {
+export function nextStop(p: GameProgress, topics = TOPICS): { topic: Topic; part: string; title: string } | null {
   for (const topic of topics) {
     const lesson = topic.lessons.find((l) => !lessonDone(l, p));
     if (lesson) return { topic, part: lesson.id, title: lesson.title };

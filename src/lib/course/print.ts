@@ -100,7 +100,7 @@ export function printClassPlan() {
 
 /** A chart for the wall or the fridge: every text to learn, with boxes to tick. The whole course fits on both sides of one sheet. */
 export function printChart(topicId?: string) {
-  const topics = TOPICS.filter((t) => (topicId ? t.id === topicId : !t.extra));
+  const topics = TOPICS.filter((t) => !topicId || t.id === topicId);
   openPrint({
     title: 'My memorising chart',
     intro: 'Tick a box each time. Ask someone to sign when you can say it from your heart.',
@@ -133,7 +133,7 @@ export function printSheet(passage: Passage, book: CourseBook) {
     title: passage.title,
     intro: passage.when,
     course: book.title,
-    scan: onListen ? scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen') : scanCode(`https://oromorc.org/${book.id}`, 'Scan to open the course'),
+    scan: onListen ? scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen') : scanCode(`https://oromorc.org/${book.address}`, 'Scan to open the course'),
     css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
       .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
       .ar { font-size: ${list ? 17 : 23}pt; line-height: ${list ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${list ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }

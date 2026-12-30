@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookHeart, Download, Droplets, Footprints, Lock, Maximize2, MoonStar } from 'lucide-react';
+import { BookHeart, Download, Droplets, Footprints, Lock, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Topic } from '@/content/course-topics';
 import { storeOf } from '@/lib/course/record';
@@ -60,25 +60,25 @@ interface Props extends CourseProps {
   onQuiz: (key: string, stars: number) => void;
 }
 
-const TABS = 'grid grid-cols-2 gap-2 rounded-full border-[3px] border-amber-300 bg-[#fffdf6] p-1.5 shadow';
-const tab = (on: boolean) => `inline-flex items-center justify-center gap-2 rounded-full px-3 py-2.5 font-bold ${on ? 'bg-emerald-800 text-white' : 'text-emerald-900 hover:bg-emerald-50'}`;
+const TABS = 'grid rounded-full border-[3px] border-amber-300 bg-[#fffdf6] p-1.5 shadow';
+const tab = (on: boolean) => `inline-flex items-center justify-center rounded-full py-2.5 font-bold ${on ? 'bg-emerald-800 text-white' : 'text-emerald-900 hover:bg-emerald-50'}`;
 
-const COURSES = [['salah', 'Salah Course', MoonStar], ['wudu', 'Wudu Course', Droplets]] as const;
+const COURSES = [['salah', 'Salah', ' Course', MoonStar], ['wudu', 'Wudu', ' Course', Droplets], ['islam', 'Ten Things', '', ShieldCheck]] as const; // the second word only where there is room
 
 const CourseTabs = ({ active, onOpen }: { active: CourseBook['id']; onOpen: (id: CourseBook['id']) => void }) => (
-  <nav aria-label="Courses" className={`mx-auto mb-4 max-w-xl ${TABS}`}>
-    {COURSES.map(([id, label, Icon]) => (
-      <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id)} className={tab(id === active)}>
-        <Icon aria-hidden className={`h-5 w-5 shrink-0 ${id === active ? 'text-amber-300' : 'text-emerald-700'}`} />{label}
+  <nav aria-label="Courses" className={`mx-auto mb-4 max-w-2xl grid-cols-[1fr_1fr_1.35fr] gap-1 sm:grid-cols-3 sm:gap-2 ${TABS}`}>
+    {COURSES.map(([id, label, more, Icon]) => (
+      <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id)} className={`gap-1.5 whitespace-nowrap px-2 sm:gap-2 sm:px-3 ${tab(id === active)}`}>
+        <Icon aria-hidden className={`h-5 w-5 shrink-0 ${id === active ? 'text-amber-300' : 'text-emerald-700'}`} /><span>{label}{more && <span className="sr-only sm:not-sr-only">{more}</span>}</span>
       </button>
     ))}
   </nav>
 );
 
 const TopicTabs = ({ active, onOpen }: { active: 'lessons' | 'memorise'; onOpen: (part?: string) => void }) => (
-  <nav aria-label="This topic" className={TABS}>
+  <nav aria-label="This topic" className={`grid-cols-2 gap-2 ${TABS}`}>
     {([['lessons', 'Lessons', Footprints], ['memorise', 'Learn by heart', BookHeart]] as const).map(([id, label, Icon]) => (
-      <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id === 'lessons' ? undefined : id)} className={tab(id === active)}>
+      <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id === 'lessons' ? undefined : id)} className={`gap-2 px-3 ${tab(id === active)}`}>
         <Icon aria-hidden className="h-5 w-5" />{label}
       </button>
     ))}
@@ -122,12 +122,12 @@ const FinalChallenge = ({ final, onCorrect, onFinish, onHome }: { final: CourseB
 
 const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, isAdmin, progress, onGame, onCorrect, onQuiz, onBackToPortal, onSignOut }: Props) => {
   const [params, setParams] = useSearchParams();
-  const { memory, learned, recalled } = useMemory(progressKey); // a line known in one course is known in the other
+  const { memory, learned, recalled } = useMemory(progressKey); // a line known in one course is known in the others
   const { done: today, mark } = useToday(storeOf(book.id, progressKey));
   const top = useRef<HTMLDivElement>(null);
 
   const openCourse = (id: CourseBook['id'], to: Place = {}) => {
-    if ((to.course ?? id) !== book.id) window.scrollTo({ top: 0, behavior: 'instant' }); // the other course starts at its top
+    if ((to.course ?? id) !== book.id) window.scrollTo({ top: 0, behavior: 'instant' }); // another course starts at its top
     setParams(Object.fromEntries(Object.entries({ course: id === 'salah' ? undefined : id, ...to }).filter(([, v]) => v)) as Record<string, string>);
   };
   const open = (to: Place) => openCourse(book.id, to);

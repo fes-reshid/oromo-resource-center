@@ -13,15 +13,18 @@ export interface GameProgress {
 export interface Remembered { step: number; due: string } // due is a local date, YYYY-MM-DD
 export type Memory = Record<string, Remembered>;
 
-export type DailyTask = 'lesson' | 'lines' | 'salah' | 'wudu';
+export type CourseId = 'salah' | 'wudu' | 'islam';
+export type DailyTask = 'lesson' | 'lines' | 'salah' | 'wudu' | 'stories';
 export interface Ticks { date: string; done: DailyTask[] }
 
 export interface CourseRecord {
   salah: GameProgress;
   wudu: GameProgress;
-  byHeart: Memory; // a line known in one course is known in the other
+  islam: GameProgress;
+  byHeart: Memory; // a line known in one course is known in the others
   salahToday: Ticks;
   wuduToday: Ticks;
+  islamToday: Ticks;
 }
 
 export const GAPS = [1, 3, 7, 14, 30]; // days until a line is reviewed again, longer each time
@@ -38,7 +41,7 @@ export const dayFromNow = (days = 0) => {
 // ---------------------------------------------------------------------------
 
 /** The Salah Course is kept under the student’s own name, the way it always was. Another course adds its name. */
-export const storeOf = (course: 'salah' | 'wudu', key: string) => (course === 'salah' ? key : `${key}:${course}`);
+export const storeOf = (course: CourseId, key: string) => (course === 'salah' ? key : `${key}:${course}`);
 export const progressAt = (store: string) => `orc-course-2027-game:${store}`;
 export const memoryAt = (key: string) => `orc-memorise:${key}`;
 export const ticksAt = (store: string) => `orc-course-today:${store}`;
@@ -105,11 +108,11 @@ const joinTicks = (a: Ticks, b: Ticks): Ticks => {
 
 interface Part<T> { at: (key: string) => string; read: (key: string) => T; clean: (v: unknown) => T; join: (a: T, b: T) => T }
 
-const progressPart = (course: 'salah' | 'wudu'): Part<GameProgress> => {
+const progressPart = (course: CourseId): Part<GameProgress> => {
   const at = (key: string) => progressAt(storeOf(course, key));
   return { at, read: (key) => progressFrom(readText(at(key)), storeOf(course, key)), clean: cleanProgress, join: joinProgress };
 };
-const ticksPart = (course: 'salah' | 'wudu'): Part<Ticks> => {
+const ticksPart = (course: CourseId): Part<Ticks> => {
   const at = (key: string) => ticksAt(storeOf(course, key));
   return { at, read: (key) => ticksFrom(readText(at(key))), clean: cleanTicks, join: joinTicks };
 };
@@ -117,9 +120,11 @@ const ticksPart = (course: 'salah' | 'wudu'): Part<Ticks> => {
 const PARTS: { [K in keyof CourseRecord]: Part<CourseRecord[K]> } = {
   salah: progressPart('salah'),
   wudu: progressPart('wudu'),
+  islam: progressPart('islam'),
   byHeart: { at: memoryAt, read: (key) => memoryFrom(readText(memoryAt(key))), clean: cleanMemory, join: joinMemory },
   salahToday: ticksPart('salah'),
   wuduToday: ticksPart('wudu'),
+  islamToday: ticksPart('islam'),
 };
 const NAMES = Object.keys(PARTS) as (keyof CourseRecord)[];
 
