@@ -3,8 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 import { BookHeart, Download, Droplets, Footprints, Lock, Maximize2, MoonStar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Topic } from '@/content/course-topics';
+import { storeOf } from '@/lib/course/record';
 import { StarMedal } from './CourseArt';
-import { lessonsOf, storeOf, type CourseBook } from './courseBook';
+import { lessonsOf, type CourseBook } from './courseBook';
 import { BackButton, CoursePanel } from './CoursePanel';
 import { QuizRun, shuffled } from './games';
 import type { Place } from './HomeParts';
@@ -22,7 +23,7 @@ import { useToday, type DailyTask } from './useToday';
 // Every course but the Salah Course also has its name in the address: &course=…
 
 export interface CourseProps {
-  progressKey: string; // keeps each student’s progress apart on a shared device
+  progressKey: string; // keeps each student’s stars apart on a shared device
   greetingName: string;
   isAdmin: boolean; // teachers can open any lesson
   onBackToPortal: () => void;

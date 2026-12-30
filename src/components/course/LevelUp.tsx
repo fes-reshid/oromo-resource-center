@@ -3,7 +3,7 @@ import { Crown } from 'lucide-react';
 import { Confetti } from './games';
 import { levelFor, type Level } from './useCourseProgress';
 
-/** Celebrates when the student moves up a level. */
+/** Celebrates when the student moves up a level. Stars that come from another device are no reason to: give it a new key then. */
 export const LevelUp = ({ xp, levels }: { xp: number; levels?: readonly Level[] }) => {
   const { index, current: { name } } = levelFor(xp, levels);
   const last = useRef(index);

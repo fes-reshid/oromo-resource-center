@@ -1,42 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useKept } from '@/lib/course/device';
+import { GAPS, dayFromNow, memoryAt, memoryFrom, type Memory, type Remembered } from '@/lib/course/record';
 
 // Which lines a student knows by heart, and when each is ready to review.
-// Saved in this browser only, per login, like the rest of the course progress.
 
-export interface Remembered { step: number; due: string } // due is a local date, YYYY-MM-DD
-export type Memory = Record<string, Remembered>;
+export type { Memory };
 
-const GAPS = [1, 3, 7, 14, 30]; // days until the next review, longer each time
-
-const storeKey = (key: string) => `orc-memorise:${key}`;
-const dayFromNow = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-export const isDue = (r?: Remembered) => Boolean(r && r.due <= dayFromNow(0));
-
-function read(key: string): Memory {
-  try {
-    return JSON.parse(localStorage.getItem(storeKey(key)) ?? '{}') as Memory;
-  } catch {
-    return {};
-  }
-}
+export const isDue = (r?: Remembered) => Boolean(r && r.due <= dayFromNow());
 
 export function useMemory(key: string) {
-  const [memory, setMemory] = useState<Memory>(() => read(key));
-
-  const update = useCallback((change: (m: Memory) => Memory) => setMemory((m) => {
-    const next = change(m);
-    try {
-      localStorage.setItem(storeKey(key), JSON.stringify(next));
-    } catch {
-      // Storage blocked: it lasts for this visit only.
-    }
-    return next;
-  }), [key]);
+  const [memory, update] = useKept(memoryAt(key), memoryFrom);
 
   /** Learned for the first time, or needed another look: review it again tomorrow. */
   const learned = useCallback((id: string) => update((m) => ({ ...m, [id]: { step: 0, due: dayFromNow(GAPS[0]) } })), [update]);

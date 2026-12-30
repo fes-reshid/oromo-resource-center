@@ -1,32 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { ALL_LESSON_IDS, COURSE, GAMES } from '@/content/course-january-2027';
+import { useKept } from '@/lib/course/device';
+import { progressAt, progressFrom, type GameProgress } from '@/lib/course/record';
 
-// Everything here is saved in this browser only (localStorage), per login.
-// Nothing about a child's progress is sent anywhere or shown to other students.
+// Stars, points and badges. They are kept on the device and in the student’s own account (lib/course/account.ts).
+// Other students never see them.
 
-export interface GameProgress {
-  done: string[]; // lesson ids marked finished
-  correct: string[]; // `${lessonId}:${questionIndex}` answered correctly at least once
-  quizBest: Record<string, number>; // lessonId -> best stars (0–3)
-  games: Record<string, number>; // gameId -> best stars (0–3), or best score for the speed round
-}
-
-const gameKey = (key: string) => `orc-course-2027-game:${key}`;
-const oldDoneKey = (key: string) => `orc-course-2027-done:${key}`;
-
-const EMPTY: GameProgress = { done: [], correct: [], quizBest: {}, games: {} };
-
-function load(key: string): GameProgress {
-  try {
-    const raw = localStorage.getItem(gameKey(key));
-    if (raw) return { ...EMPTY, ...(JSON.parse(raw) as Partial<GameProgress>) };
-    // Carry over ticks saved by the first version of the course.
-    const old = JSON.parse(localStorage.getItem(oldDoneKey(key)) ?? '[]') as string[];
-    return { ...EMPTY, done: Array.isArray(old) ? old : [] };
-  } catch {
-    return { ...EMPTY };
-  }
-}
+export type { GameProgress };
 
 export const XP = { correct: 10, lessonDone: 20, perStar: 10, speedPoint: 3 } as const;
 
@@ -125,23 +105,9 @@ export function badgesFor(p: GameProgress): BadgeInfo[] {
   ];
 }
 
-export function useCourseProgress(key: string) {
-  const [progress, setProgress] = useState<GameProgress>(() => load(key));
-
-  const update = useCallback(
-    (fn: (p: GameProgress) => GameProgress) => {
-      setProgress((prev) => {
-        const next = fn(prev);
-        try {
-          localStorage.setItem(gameKey(key), JSON.stringify(next));
-        } catch {
-          // Storage full or blocked: progress still works for this visit.
-        }
-        return next;
-      });
-    },
-    [key],
-  );
+/** ‘store’ is the name of one student’s stars in one course (storeOf). */
+export function useCourseProgress(store: string) {
+  const [progress, update] = useKept(progressAt(store), useCallback((text: string | null) => progressFrom(text, store), [store]));
 
   const markCorrect = useCallback(
     (lessonId: string, index: number) =>

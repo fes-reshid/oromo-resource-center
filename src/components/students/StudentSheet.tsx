@@ -17,6 +17,7 @@ import {
   type Attendance, type NewLogin, type ProgressEntry, type Student,
 } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
+import { PracticeDetails } from './CoursePractice';
 import { attendanceTone, formatDate, scoreLabel } from './progressUi';
 
 interface Props {
@@ -199,6 +200,8 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
               <KeyRound className="h-4 w-4 mr-2" />New password
             </Button>
           </div>
+
+          <PracticeDetails session={session} username={student.username} />
 
           <Separator />
 

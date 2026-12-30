@@ -9,10 +9,11 @@ rules_version = '2';
 //    and check themselves in to today's class (checkins/{date}/entries) and
 //    see who else has checked in today. Nothing else about a student is
 //    exposed this way (not their real name, class, or any other record).
-//  - A student: read only their own record and their own progress, and mark
-//    their own password as changed. Nothing else.
+//  - A student: read only their own record and their own progress, save what
+//    they do in the courses (stars, lessons, lines by heart), and mark their
+//    own password as changed. Nothing else.
 //  - A teacher or admin (a document admins/{their uid} exists): everything with
-//    students, registrations and logins.
+//    students, registrations and logins, and saving their own course stars.
 //  - Only the lead admin (admins/{uid} with role "admin") can add or remove
 //    teachers. A teacher can only mark their own first password as changed.
 service cloud.firestore {
@@ -35,6 +36,13 @@ service cloud.firestore {
       return request.resource.data[field] is string && request.resource.data[field].size() <= max;
     }
 
+    // What someone has done in the courses: one document, written by the course page.
+    function isCourseRecord(id) {
+      return id == 'saved'
+        && request.resource.data.keys().hasOnly(['record'])
+        && shortText('record', 200000);
+    }
+
     match /admins/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
@@ -47,6 +55,11 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword'])
         && request.resource.data.mustChangePassword == false;
+
+      match /course/{id} {
+        allow read: if isAdmin() && request.auth.uid == uid;
+        allow create, update: if isAdmin() && request.auth.uid == uid && isCourseRecord(id);
+      }
     }
 
     match /logins/{username} {
@@ -85,6 +98,14 @@ service cloud.firestore {
 
       match /progress/{entryId} {
         allow read: if isAdmin() || ownsStudent(username);
+        allow write: if isAdmin();
+      }
+
+      // isAdmin() comes first: a teacher reads many at once, and Google allows
+      // only 20 look-ups of other documents for one request.
+      match /course/{id} {
+        allow read: if isAdmin() || ownsStudent(username);
+        allow create, update: if ownsStudent(username) && isCourseRecord(id);
         allow write: if isAdmin();
       }
     }

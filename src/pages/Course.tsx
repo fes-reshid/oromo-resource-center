@@ -4,12 +4,14 @@ import { BookOpen, KeyRound, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Header from '@/components/Header';
+import { closeAccount, openAccount } from '@/lib/course/account';
 import { isPortalConfigured } from '@/lib/students/config';
-import { loadSession, saveSession, validSession } from '@/lib/students/auth';
-import { findMyStudent, isAdmin } from '@/lib/students/api';
+import { loadSession, saveSession, validSession, type Session } from '@/lib/students/auth';
+import { courseRecordOf, findMyStudent, isAdmin } from '@/lib/students/api';
 
 // The lessons load only after the sign-in check below has passed.
-const CourseView = lazy(() => import('@/components/course/CourseView'));
+const loadLessons = () => import('@/components/course/CourseView');
+const CourseView = lazy(loadLessons);
 
 // Large, slowly drifting Arabic letters behind the banner title, instead of a photo.
 const CALLIGRAPHY_LETTERS = ['ا', 'ب', 'ع', 'ل', 'م', 'ق', 'ر', 'ن'];
@@ -74,22 +76,28 @@ const Course = () => {
       setView({ kind: 'signedOut' });
       return;
     }
+    let left = false;
+    // The course opens with everything this person has done, also on another device. The lessons load at the same time.
+    const open = async (session: Session, record: string, person: Omit<Extract<View, { kind: 'open' }>, 'kind'>) => {
+      if (left) return;
+      loadLessons().catch(() => undefined); // if this fails, it is asked for again below
+      await openAccount(session, record, person.progressKey);
+      if (!left) setView({ kind: 'open', ...person });
+    };
     (async () => {
       try {
         const session = await validSession(stored);
-        if (await isAdmin(session)) {
-          setView({ kind: 'open', progressKey: `admin-${session.uid}`, greetingName: '', admin: true });
-          return;
-        }
+        if (await isAdmin(session)) return await open(session, courseRecordOf.teacher(session.uid), { progressKey: `admin-${session.uid}`, greetingName: '', admin: true });
         const username = localStorage.getItem(USERNAME_KEY);
         const student = username ? await findMyStudent(session, username) : null;
         if (!student || !student.active) return setView({ kind: 'noAccess' });
         if (student.mustChangePassword) return setView({ kind: 'mustChangePassword' });
-        setView({ kind: 'open', progressKey: student.username, greetingName: student.firstName, admin: false });
+        await open(session, courseRecordOf.student(student.username), { progressKey: student.username, greetingName: student.firstName, admin: false });
       } catch {
         setView({ kind: 'signedOut' });
       }
     })();
+    return () => { left = true; closeAccount(); };
   }, []);
 
   const signOut = () => {

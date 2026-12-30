@@ -10,5 +10,6 @@ export const attendanceTone: Record<string, string> = {
   absent: 'bg-destructive/10 text-destructive',
 };
 
+/** For a day (2026-12-30) or a moment (2026-12-29T22:10:00Z), which is shown as the day it was here. */
 export const formatDate = (iso: string) =>
-  iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  iso ? new Date(/^\d{4}-\d\d-\d\dT.+Z$/.test(iso) ? iso.replace(/\.\d+/, '') : `${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : '';

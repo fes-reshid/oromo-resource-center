@@ -32,7 +32,10 @@ const Students = () => {
   const showPortal = params.get('show') === 'portal';
   // ?next=course or ?next=wudu: the course that sent someone here to sign in.
   const next = params.get('next');
-  const openCourse = () => navigate(next === 'wudu' ? '/course?course=wudu' : '/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
+  const openCourse = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' }); // the course opens at its top, also for someone who scrolled down to sign in
+    navigate(next === 'wudu' ? '/course?course=wudu' : '/course', { replace: true }); // “replace”, so that the Back button does not return here and jump forward again
+  };
 
   const resolve = async (session: Session, username: string | null) => {
     try {
@@ -149,7 +152,7 @@ const Students = () => {
             session={view.session}
             student={view.student}
             onChangePassword={() => setView({ ...view, changingPassword: true })}
-            onOpenCourse={() => navigate('/course')}
+            onOpenCourse={(course) => navigate(course === 'wudu' ? '/course?course=wudu' : '/course')}
             onSignOut={signOut}
           />
         ))}

@@ -24,6 +24,7 @@ import CredentialsDialog from './CredentialsDialog';
 import FamilyEmailPanel from './FamilyEmailPanel';
 import Minimisable from '@/components/Minimisable';
 import ProgressPanel from './ProgressPanel';
+import RulesNotice from './RulesNotice';
 import StudentSheet from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
 import './quest.css';
@@ -246,6 +247,8 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         </div>
         </div>
       </div>
+
+      {lead && <RulesNotice session={session} />}
 
       {/* Identity panel: a big gold-bordered cream card, like the Tuhfatul Atfaal portal's. */}
       <Minimisable id="admin-overview" title="ORC Teacher Portal">

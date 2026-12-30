@@ -8,6 +8,7 @@ export type DocData = Record<string, Plain>;
 export interface Doc<T = DocData> {
   id: string;
   data: T;
+  version?: string; // the time of the last write
 }
 
 const root = () =>
@@ -40,6 +41,7 @@ const encodeFields = (data: DocData) =>
 interface RawDoc {
   name: string;
   fields?: Record<string, Record<string, unknown>>;
+  updateTime?: string;
 }
 
 function toDoc<T>(raw: RawDoc): Doc<T> {
@@ -47,7 +49,7 @@ function toDoc<T>(raw: RawDoc): Doc<T> {
   const data = Object.fromEntries(
     Object.entries(raw.fields ?? {}).map(([k, v]) => [k, decode(v)]),
   ) as T;
-  return { id, data };
+  return { id, data, version: raw.updateTime };
 }
 
 export class FirestoreError extends Error {
@@ -79,9 +81,22 @@ async function call(path: string, init: RequestInit, idToken?: string) {
   return body;
 }
 
-export async function getDoc<T = DocData>(path: string, idToken?: string): Promise<Doc<T> | null> {
-  const raw = await call(`/${path}`, { method: 'GET' }, idToken);
+export async function getDoc<T = DocData>(path: string, idToken?: string, signal?: AbortSignal): Promise<Doc<T> | null> {
+  const raw = await call(`/${path}`, { method: 'GET', signal }, idToken);
   return raw ? toDoc<T>(raw as RawDoc) : null;
+}
+
+/**
+ * Reads many documents. Those that do not exist are left out.
+ * Ten in each request: the rules may look up only 20 other documents for one request, and most rules look up at least one for each.
+ */
+export async function getDocs<T = DocData>(paths: string[], idToken: string): Promise<(Doc<T> & { path: string })[]> {
+  const base = root().split('/v1/')[1];
+  const tens = Array.from({ length: Math.ceil(paths.length / 10) }, (_, i) => paths.slice(i * 10, i * 10 + 10));
+  const rows = await Promise.all(tens.map((ten) =>
+    call(':batchGet', { method: 'POST', body: JSON.stringify({ documents: ten.map((p) => `${base}/${p}`) }) }, idToken) as Promise<{ found?: RawDoc }[]>,
+  ));
+  return rows.flat().flatMap(({ found }) => (found ? [{ ...toDoc<T>(found), path: found.name.split('/documents/')[1] }] : []));
 }
 
 export async function listDocs<T = DocData>(collectionPath: string, idToken?: string): Promise<Doc<T>[]> {
@@ -118,6 +133,20 @@ export async function updateDoc(path: string, data: DocData, idToken: string): P
     { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(data) }) },
     idToken,
   );
+}
+
+/**
+ * Writes a whole document, but only if it is still the version that was read (none: only if it does not exist yet).
+ * Returns the new version. If someone else has written it in the meantime, it fails with 400, 404 or 409.
+ */
+export async function replaceDoc(path: string, data: DocData, idToken: string, version?: string, init: RequestInit = {}): Promise<string> {
+  const write = {
+    update: { name: `${root().split('/v1/')[1]}/${path}`, fields: encodeFields(data) },
+    currentDocument: version ? { updateTime: version } : { exists: false },
+  };
+  const saved = (await call(':commit', { ...init, method: 'POST', body: JSON.stringify({ writes: [write] }) }, idToken)) as { writeResults: { updateTime: string }[] } | null;
+  if (!saved) throw new FirestoreError(404, 'That record is gone.');
+  return saved.writeResults[0].updateTime;
 }
 
 export async function deleteDoc(path: string, idToken: string): Promise<void> {

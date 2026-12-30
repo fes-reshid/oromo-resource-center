@@ -4,6 +4,7 @@ import type { CoursePart } from '@/content/course-plan';
 import type { Topic } from '@/content/course-topics';
 import { StarMedal } from './CourseArt';
 import { Stars } from './games';
+import { SaveNote, SaveText } from './SaveNote';
 import { Horizon, SCENES } from './TopicScenery';
 import { challengeDone, lessonDone, topicDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
@@ -49,28 +50,31 @@ export const HomeHero = ({ title, line, art, greetingName, isAdmin, stats, tasks
   title: string; line: string; art: ReactNode; greetingName: string; isAdmin: boolean; stats: Stat[]; tasks: Task[]; today: DailyTask[];
   onOpen: (to: Place) => void; onBackToPortal: () => void; onSignOut: () => void;
 }) => (
-  <header className="overflow-hidden rounded-[2rem] border-[3px] border-amber-300 bg-emerald-950 text-white shadow-2xl">
-    <div className="relative overflow-hidden">
-      {art}
-      <div className="relative flex min-h-[12.5rem] flex-col justify-between gap-3 p-4 sm:p-5 lg:min-h-[11.5rem] lg:flex-row-reverse lg:items-start lg:px-8">
-        <div className="flex shrink-0 justify-between gap-2">
-          <button type="button" className={PILL} onClick={onBackToPortal}><UserRound aria-hidden className="h-4 w-4" />My portal</button>
-          <button type="button" className={PILL} onClick={onSignOut}><LogOut aria-hidden className="h-4 w-4" />Sign out</button>
-        </div>
-        <div className="max-w-[60%] sm:max-w-[55%] lg:self-center">
-          <p className="font-semibold leading-snug text-amber-200 md:text-lg">{isAdmin ? 'Teacher view' : `Assalamu alaikum${greetingName ? `, ${greetingName}` : ''}!`}</p>
-          <h1 className="font-marcellus text-[1.75rem] leading-[1.12] sm:text-4xl lg:text-5xl">{title}</h1>
-          <p className="mt-0.5 hidden font-bold text-amber-200 sm:block">{line}</p>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
-            {stats.map(({ icon: Icon, value, label }, i) => (
-              <li key={label} className={`items-center gap-1.5 ${i > 1 ? 'hidden lg:inline-flex' : 'inline-flex'}`}><Icon aria-hidden className="h-4 w-4 shrink-0 text-amber-300" /><span>{value}{label === 'my level' ? <span className="sr-only"> is my level</span> : ` ${label}`}</span></li>
-            ))}
-          </ul>
+  <div>
+    <header className="overflow-hidden rounded-[2rem] border-[3px] border-amber-300 bg-emerald-950 text-white shadow-2xl">
+      <div className="relative overflow-hidden">
+        {art}
+        <div className="relative flex min-h-[12.5rem] flex-col justify-between gap-3 p-4 sm:p-5 lg:min-h-[11.5rem] lg:flex-row-reverse lg:items-start lg:px-8">
+          <div className="flex shrink-0 justify-between gap-2">
+            <button type="button" className={PILL} onClick={onBackToPortal}><UserRound aria-hidden className="h-4 w-4" />My portal</button>
+            <button type="button" className={PILL} onClick={onSignOut}><LogOut aria-hidden className="h-4 w-4" />Sign out</button>
+          </div>
+          <div className="max-w-[60%] sm:max-w-[55%] lg:self-center">
+            <p className="font-semibold leading-snug text-amber-200 md:text-lg">{isAdmin ? 'Teacher view' : `Assalamu alaikum${greetingName ? `, ${greetingName}` : ''}!`}</p>
+            <h1 className="font-marcellus text-[1.75rem] leading-[1.12] sm:text-4xl lg:text-5xl">{title}</h1>
+            <p className="mt-0.5 hidden font-bold text-amber-200 sm:block">{line}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
+              {stats.map(({ icon: Icon, value, label }, i) => (
+                <li key={label} className={`items-center gap-1.5 ${i > 1 ? 'hidden lg:inline-flex' : 'inline-flex'}`}><Icon aria-hidden className="h-4 w-4 shrink-0 text-amber-300" /><span>{value}{label === 'my level' ? <span className="sr-only"> is my level</span> : ` ${label}`}</span></li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
-    <Today tasks={tasks} today={today} onOpen={onOpen} />
-  </header>
+      <Today tasks={tasks} today={today} onOpen={onOpen} />
+    </header>
+    <SaveNote />
+  </div>
 );
 
 /** One part of the course: its number, its name and its cards. */
@@ -205,6 +209,6 @@ export const StarsAndBadges = ({ stats, badges }: { stats: Stat[]; badges: Badge
         ))}
       </ul>
     </section>
-    <p className="text-center text-sm text-muted-foreground">Your stars and badges are saved on this device only. Your teacher’s explanation in class always comes first.</p>
+    <p className="text-center text-sm text-muted-foreground"><SaveText /> Your teacher’s explanation in class always comes first.</p>
   </>
 );

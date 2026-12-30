@@ -22,9 +22,6 @@ export const linesOf = (b: CourseBook) => b.passages.filter((p) => !b.shelves.fi
 
 export const questionsOf = (topics: Topic[]) => topics.map((t) => ({ key: t.reviewKey, list: t.review }));
 
-/** The stars of the Salah Course are saved under the student’s own name, the way they always were. Another course adds its name. */
-export const storeOf = (id: CourseBook['id'], progressKey: string) => (id === 'salah' ? progressKey : `${progressKey}:${id}`);
-
 export const SALAH: CourseBook = {
   id: 'salah',
   title: 'The Salah Course',

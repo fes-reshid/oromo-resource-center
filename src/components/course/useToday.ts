@@ -1,35 +1,17 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
+import { useKept } from '@/lib/course/device';
+import { dayFromNow, ticksAt, ticksFrom, type DailyTask } from '@/lib/course/record';
 
-// The three things a student does each day. Saved in this browser only, and it starts again every day.
+// The three things a student does each day. It starts again every day.
 
-export type DailyTask = 'lesson' | 'lines' | 'salah' | 'wudu';
+export type { DailyTask };
 
-const storeKey = (key: string) => `orc-course-today:${key}`;
-const localDate = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-function read(key: string): DailyTask[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storeKey(key)) ?? 'null') as { date: string; done: DailyTask[] } | null;
-    return saved?.date === localDate() ? saved.done : [];
-  } catch {
-    return [];
-  }
-}
-
-export function useToday(key: string) {
-  const [done, setDone] = useState<DailyTask[]>(() => read(key));
-  const mark = useCallback((task: DailyTask) => {
-    const now = read(key); // read again, so a page left open overnight starts a new day
-    const next = now.includes(task) ? now : [...now, task];
-    try {
-      localStorage.setItem(storeKey(key), JSON.stringify({ date: localDate(), done: next }));
-    } catch {
-      // Storage blocked: the ticks last for this visit only.
-    }
-    setDone(next);
-  }, [key]);
-  return { done, mark };
+export function useToday(store: string) {
+  const [ticks, update] = useKept(ticksAt(store), ticksFrom);
+  const mark = useCallback((task: DailyTask) => update((now) => {
+    const today = dayFromNow();
+    const done = now.date === today ? now.done : [];
+    return done.includes(task) ? now : { date: today, done: [...done, task] };
+  }), [update]);
+  return { done: ticks.date === dayFromNow() ? ticks.done : [], mark };
 }

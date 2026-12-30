@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, CalendarCheck, Check, Clock, Copy, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Star, X } from 'lucide-react';
+import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, Clock, Copy, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,9 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import type { Practice } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
-import { listProgress, type Attendance, type ProgressEntry, type Student } from '@/lib/students/api';
+import { listPractice, listProgress, type Attendance, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
+import { PracticeBars } from './CoursePractice';
 import { formatDate, scoreLabel, scoreTone } from './progressUi';
 
 const PARENTS_PAGE = 'https://oromorc.org/parents';
@@ -120,9 +122,16 @@ const Tile = ({ icon: Icon, label, value, hint }: { icon: typeof Star; label: st
   </div>
 );
 
-interface RowProps { student: Student; summary?: Summary; failed: boolean; onOpen: () => void; onCopy: () => void }
+interface RowProps {
+  student: Student;
+  summary?: Summary;
+  practice?: Practice | null; // null: has not opened a course. undefined: not known
+  failed: boolean;
+  onOpen: () => void;
+  onCopy: () => void;
+}
 
-const StudentCard = ({ student: s, summary, failed, onOpen, onCopy }: RowProps) => {
+const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: RowProps) => {
   const latest = summary?.entries[0];
   const comment = summary?.entries.find((e) => e.comment?.trim());
   return (
@@ -171,6 +180,12 @@ const StudentCard = ({ student: s, summary, failed, onOpen, onCopy }: RowProps) 
             {comment && <p className="line-clamp-3 border-l-4 border-amber-300 pl-3 text-sm italic text-slate-700">“{comment.comment}”</p>}
           </>
         )}
+        {practice !== undefined && (
+          <div className="rounded-2xl border border-amber-200 bg-[#fffdf6] p-3">
+            <p className="mb-2 flex flex-wrap justify-between gap-x-3 text-sm"><b className="text-slate-900">In the courses</b>{practice?.started && <span className="text-slate-600">last on {formatDate(practice.lastOn)}</span>}</p>
+            {practice?.started ? <PracticeBars practice={practice} /> : <p className="text-sm text-slate-700">Not started yet.</p>}
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
@@ -181,13 +196,14 @@ const StudentCard = ({ student: s, summary, failed, onOpen, onCopy }: RowProps) 
   );
 };
 
-type Filter = 'all' | 'support' | 'none' | 'signin';
+type Filter = 'all' | 'support' | 'none' | 'signin' | 'course';
 
 interface Props { session: Session; students: Doc<Student>[]; openId: string | null; onOpenStudent: (id: string) => void }
 
 const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
   const { toast } = useToast();
   const [summaries, setSummaries] = useState<Record<string, Summary>>({});
+  const [practices, setPractices] = useState<Record<string, Practice> | null>(null); // by username; null: not known
   const [failed, setFailed] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
@@ -202,6 +218,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
     const out: Record<string, Summary> = {};
     const bad = new Set<string>();
     const queue = students.filter((s) => s.data.active !== false);
+    listPractice(session, queue.map((s) => s.data.username)).catch(() => null).then((all) => { if (mine === latestLoad.current) setPractices(all); });
     const worker = async () => {
       for (let s = queue.shift(); s; s = queue.shift()) {
         try {
@@ -233,18 +250,21 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
   );
   const classes = useMemo(() => [...new Set(active.map((s) => s.data.className).filter(Boolean))].sort(), [active]);
   const inClass = className ? active.filter((s) => s.data.className === className) : active;
+  const practiceOf = (s: Doc<Student>) => practices && (practices[s.data.username] ?? null);
 
   const tests: Record<Filter, (s: Doc<Student>) => boolean> = {
     all: () => true,
     support: (s) => (summaries[s.id]?.support.length ?? 0) > 0,
     none: (s) => summaries[s.id]?.lessons === 0,
     signin: (s) => !s.data.lastLoginAt,
+    course: (s) => !practiceOf(s)?.started,
   };
   const chips: { key: Filter; label: string }[] = [
     { key: 'all', label: 'Everyone' },
     { key: 'support', label: 'May need support' },
     { key: 'none', label: 'No lessons yet' },
     { key: 'signin', label: 'Not signed in' },
+    ...(practices ? [{ key: 'course' as const, label: 'Not started a course' }] : []),
   ];
   const needle = search.trim().toLowerCase();
   const rows = inClass.filter((s) => tests[filter](s) && (!needle || `${s.data.firstName} ${s.data.lastName} ${s.data.username}`.toLowerCase().includes(needle)));
@@ -253,6 +273,8 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
   const present = attended(lessons);
   const average = mean(present);
   const signedIn = inClass.filter((s) => s.data.lastLoginAt).length;
+  const inCourses = inClass.map(practiceOf).filter((x) => x?.started);
+  const linesKnown = inCourses.reduce((n, x) => n + x.lines, 0);
   const ready = Object.keys(summaries).length > 0 || failed.size > 0;
   const subjects = [...new Set(present.map((e) => e.subject))]
     .map((subject) => {
@@ -272,7 +294,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
       <CardHeader className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div>
           <CardTitle className="fd">Student progress</CardTitle>
-          <CardDescription>From the lessons teachers record on each student. Only teachers see this page.</CardDescription>
+          <CardDescription>The lessons teachers record, and what each student does in the courses. Only teachers see this page.</CardDescription>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Button variant="outline" onClick={() => copy(PARENTS_PAGE, 'The parents page link is copied.')}><Link2 className="h-4 w-4 mr-2" />Copy parents page link</Button>
@@ -304,11 +326,17 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+        <div className={`grid gap-3 sm:grid-cols-2 ${practices ? 'xl:grid-cols-3' : '2xl:grid-cols-4'}`}>
           <Tile icon={BookOpen} label="Lessons recorded" value={ready ? String(lessons.length) : '…'} hint={`across ${inClass.length} student${inClass.length === 1 ? '' : 's'}`} />
           <Tile icon={CalendarCheck} label="Attendance" value={!ready ? '…' : lessons.length ? `${Math.round((present.length / lessons.length) * 100)}%` : '–'} hint={lessons.length ? `${present.length} of ${lessons.length} attended` : 'nothing recorded yet'} />
           <Tile icon={Star} label="Average score" value={!ready ? '…' : average === null ? '–' : `${average}%`} hint={average === null ? 'nothing recorded yet' : scoreLabel(average)} />
           <Tile icon={LogIn} label="Signed in" value={`${signedIn} of ${inClass.length}`} hint="have used their login" />
+          {practices && (
+            <>
+              <Tile icon={Sprout} label="Started a course" value={`${inCourses.length} of ${inClass.length}`} hint="Salah Course or Wudu Course" />
+              <Tile icon={BookHeart} label="Lines known by heart" value={String(linesKnown)} hint="by all these students together" />
+            </>
+          )}
         </div>
 
         {subjects.length > 0 && (
@@ -342,7 +370,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
         ) : view === 'cards' ? (
           <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {rows.map(({ id, data }) => (
-              <StudentCard key={id} student={data} summary={summaries[id]} failed={failed.has(id)} onOpen={() => onOpenStudent(id)} onCopy={() => copyParent(data)} />
+              <StudentCard key={id} student={data} summary={summaries[id]} practice={practices ? practices[data.username] ?? null : undefined} failed={failed.has(id)} onOpen={() => onOpenStudent(id)} onCopy={() => copyParent(data)} />
             ))}
           </ul>
         ) : (
@@ -355,6 +383,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
                   <TableHead>Attended</TableHead>
                   <TableHead>Average</TableHead>
                   <TableHead className="hidden lg:table-cell">Latest lesson</TableHead>
+                  {practices && <TableHead>In the courses</TableHead>}
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -362,16 +391,27 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
                 {rows.map(({ id, data: s }) => {
                   const sum = summaries[id];
                   const wait = failed.has(id) ? 'Not loaded' : '…';
+                  const practice = practices?.[s.username];
                   return (
                     <TableRow key={id}>
                       <TableCell>
                         <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenStudent(id)}>{s.firstName} {s.lastName}</button>
                         <div className="text-xs text-muted-foreground font-mono">{s.username}</div>
                       </TableCell>
-                      <TableCell className="text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : <Badge variant="outline">Not yet</Badge>}</TableCell>
+                      <TableCell className="text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : <Badge variant="outline" className="whitespace-nowrap">Not yet</Badge>}</TableCell>
                       <TableCell>{sum ? `${sum.present} of ${sum.lessons}` : wait}</TableCell>
                       <TableCell>{!sum ? wait : sum.average === null ? '–' : <span className={`rounded-full px-2 py-0.5 text-sm font-semibold ${scoreTone(sum.average)}`}>{sum.average}%</span>}</TableCell>
                       <TableCell className="hidden lg:table-cell text-sm">{!sum ? wait : sum.entries[0] ? `${lessonText(sum.entries[0])} (${formatDate(sum.entries[0].date)})` : 'None yet'}</TableCell>
+                      {practices && (
+                        <TableCell className="min-w-[11rem] text-sm">
+                          {!practice?.started ? 'Not started yet' : (
+                            <>
+                              {practice.courses.map((c) => <div key={c.id}>{c.title.replace(/^The /, '')}: <b>{c.lessons} of {c.allLessons}</b></div>)}
+                              <div className="text-muted-foreground">{practice.stars} stars, {practice.lines} lines by heart</div>
+                            </>
+                          )}
+                        </TableCell>
+                      )}
                       <TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => copyParent(s)}><Copy className="h-4 w-4 mr-2" />Parent link</Button></TableCell>
                     </TableRow>
                   );

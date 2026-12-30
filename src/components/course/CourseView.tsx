@@ -11,6 +11,7 @@ import {
   ALL_LESSON_IDS, COURSE, GAMES, WORKSHOP,
   type CourseModule, type Game, type Lesson, type Quote,
 } from '@/content/course-january-2027';
+import { saveNow, useAccount } from '@/lib/course/account';
 import { Confetti, GamePlayer, QuizRun, Stars } from './games';
 import { Listen } from './Listen';
 import StepLesson, { STEP_LESSON_IDS } from './StepLesson';
@@ -18,6 +19,7 @@ import ClassPlan from './ClassPlan';
 import type { CourseProps } from './CourseFrame';
 import { LevelUp } from './LevelUp';
 import SalahCourse from './SalahCourse';
+import { SaveText } from './SaveNote';
 import {
   XP, badgesFor, isScoreGame, scoreStars, totalXp, useCourseProgress,
   type BadgeInfo, type GameProgress,
@@ -390,6 +392,7 @@ const WuduCourse = lazy(() => import('./WuduCourse'));
 const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPortal }: CourseProps) => {
   const [params, setParams] = useSearchParams();
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
+  const { news } = useAccount();
   const lessonId = params.get('lesson');
   const gameId = params.get('game');
   const quizOpen = params.get('quiz') === '1';
@@ -422,7 +425,7 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
     />
   );
 
-  const levelUp = <LevelUp xp={totalXp(progress)} />;
+  const levelUp = <LevelUp key={news} xp={totalXp(progress)} />;
   // Students see only the Salah Course.
   if (!isAdmin) return <>{levelUp}{course}</>;
 
@@ -505,7 +508,7 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
 
         <WorkshopInfo />
         <p className="text-center text-sm text-muted-foreground">
-          Your points, stars and badges are saved on this device only, and other students can't see them. Your teacher’s explanation in class always comes first.
+          <SaveText /> Your teacher’s explanation in class always comes first.
         </p>
       </div>
     );
@@ -522,6 +525,7 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
 /** The address says which course is open: ?course=wudu, or the Salah Course. */
 const CourseView = (props: CourseProps) => {
   const [params] = useSearchParams();
+  useEffect(() => { saveNow(); }, [params]); // a new page often means that something has just been finished
   return params.get('course') === 'wudu' ? <Suspense fallback={null}><WuduCourse {...props} /></Suspense> : <SalahView {...props} />;
 };
 

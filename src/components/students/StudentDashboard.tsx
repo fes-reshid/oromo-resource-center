@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { COURSE_OPEN_FOR_STUDENTS } from '@/lib/students/config';
-import { BookOpen, CalendarCheck, GraduationCap, KeyRound, LogOut, Star, TrendingUp } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarCheck, Droplets, GraduationCap, KeyRound, LogOut, Star, TrendingUp } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { CourseSummary } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
-import { listProgress, type ProgressEntry, type Student } from '@/lib/students/api';
+import { listProgress, myPractice, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
 import { attendanceTone, formatDate, scoreLabel, scoreTone } from './progressUi';
 
@@ -16,7 +17,7 @@ interface Props {
   session: Session;
   student: Student;
   onChangePassword: () => void;
-  onOpenCourse: () => void;
+  onOpenCourse: (course: CourseSummary['id']) => void;
   onSignOut: () => void;
 }
 
@@ -35,12 +36,46 @@ const Stat = ({ icon: Icon, label, value, hint }: { icon: typeof Star; label: st
   </Card>
 );
 
+const COURSES = [
+  { id: 'salah', title: 'The Salah Course', line: 'From wudu to the final salam', icon: GraduationCap },
+  { id: 'wudu', title: 'The Wudu Course', line: 'The key to your salah', icon: Droplets },
+] as const;
+
+/** Opens a course, and shows how far the student is in it. */
+const CourseButton = ({ title, line, icon: Icon, done, onOpen }: { title: string; line: string; icon: typeof Star; done?: CourseSummary; onOpen: () => void }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    disabled={!COURSE_OPEN_FOR_STUDENTS}
+    className="flex w-full flex-col gap-4 rounded-2xl bg-gradient-to-r from-primary to-deep-forest p-5 text-left text-primary-foreground shadow-lg transition-opacity enabled:hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-80 md:p-6"
+  >
+    <span className="flex w-full items-center gap-4">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15"><Icon aria-hidden className="h-6 w-6" /></span>
+      <span className="flex-1">
+        <span className="block text-xl font-bold">{title}</span>
+        <span className="block text-sm">{line}</span>
+      </span>
+      {COURSE_OPEN_FOR_STUDENTS
+        ? <ArrowRight aria-hidden className="h-6 w-6 shrink-0" />
+        : <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-foreground">Coming soon</span>}
+    </span>
+    {done && (
+      <span className="block w-full">
+        <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full bg-amber-300" style={{ width: `${(done.lessons / done.allLessons) * 100}%` }} /></span>
+        <span className="mt-2 block text-sm font-semibold">{done.lessons} of {done.allLessons} lessons, {done.stars} {done.stars === 1 ? 'star' : 'stars'}, {done.lines} of {done.allLines} lines by heart</span>
+      </span>
+    )}
+  </button>
+);
+
 const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, onSignOut }: Props) => {
   const [entries, setEntries] = useState<Doc<ProgressEntry>[] | null>(null);
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     listProgress(session, student.username).then(setEntries).catch((e) => setError(e.message));
+    myPractice(session, student.username).then((p) => setCourses(p.courses)).catch(() => undefined);
   }, [session, student.username]);
 
   const summary = useMemo(() => {
@@ -89,23 +124,9 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={COURSE_OPEN_FOR_STUDENTS ? onOpenCourse : undefined}
-        disabled={!COURSE_OPEN_FOR_STUDENTS}
-        aria-disabled={!COURSE_OPEN_FOR_STUDENTS}
-        className={`w-full text-left rounded-2xl bg-gradient-to-r from-primary to-deep-forest text-primary-foreground p-5 md:p-6 flex items-center gap-4 shadow-lg transition-opacity ${COURSE_OPEN_FOR_STUDENTS ? 'hover:opacity-95' : 'opacity-80 cursor-not-allowed'}`}
-      >
-        <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><GraduationCap className="h-6 w-6" /></div>
-        <div className="flex-1">
-          <p className="text-sm opacity-90">January Islamic Workshop</p>
-          <p className="text-xl font-bold">The Salah Course</p>
-          <p className="text-sm opacity-90">Learn your whole salah, from wudu to the final salam</p>
-        </div>
-        {!COURSE_OPEN_FOR_STUDENTS && (
-          <span className="shrink-0 rounded-full bg-secondary text-secondary-foreground text-sm font-semibold px-3 py-1">Coming soon</span>
-        )}
-      </button>
+      <div className="grid gap-4 md:grid-cols-2">
+        {COURSES.map((c) => <CourseButton key={c.id} {...c} done={courses?.find((x) => x.id === c.id)} onOpen={() => onOpenCourse(c.id)} />)}
+      </div>
 
       {error && <p className="text-destructive">{error}</p>}
 

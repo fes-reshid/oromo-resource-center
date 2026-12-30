@@ -1,5 +1,6 @@
+import { useAccount } from '@/lib/course/account';
+import { storeOf } from '@/lib/course/record';
 import CourseFrame, { type CourseProps } from './CourseFrame';
-import { storeOf } from './courseBook';
 import DuaPage from './DuaPage';
 import EightLamps from './EightLamps';
 import { LevelUp } from './LevelUp';
@@ -12,9 +13,10 @@ import WuduWalk from './WuduWalk';
 /** The Wudu Course: what wudu is, every step of it, what breaks it, and the du‘a after it. */
 const WuduCourse = (props: CourseProps) => {
   const { progress, markCorrect, recordQuiz, recordGame } = useCourseProgress(storeOf('wudu', props.progressKey));
+  const { news } = useAccount();
   return (
     <>
-      <LevelUp xp={totalXp(progress)} levels={WUDU_LEVELS} />
+      <LevelUp key={news} xp={totalXp(progress)} levels={WUDU_LEVELS} />
       <CourseFrame
         {...props}
         book={WUDU}

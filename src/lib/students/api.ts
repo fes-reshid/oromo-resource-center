@@ -1,5 +1,8 @@
 // What the student portal stores, and the actions the pages use.
-import { createDoc, deleteDoc, getDoc, listDocs, updateDoc, type Doc } from './firestore';
+import type { SavedCourse } from '@/lib/course/account';
+import { recordFrom, withDevice } from '@/lib/course/record';
+import type { Practice } from '@/lib/course/summary';
+import { FirestoreError, createDoc, deleteDoc, getDoc, getDocs, listDocs, updateDoc, type Doc } from './firestore';
 import { createLogin, usernameToEmail, validSession, type Session } from './auth';
 import { STUDENT_EMAIL_DOMAIN } from './config';
 import { baseUsername, makeFirstPassword, nextFreeUsername } from './username';
@@ -186,6 +189,42 @@ export async function recordLogin(s: Session, username: string) {
 export async function listProgress(s: Session, username: string): Promise<Doc<ProgressEntry>[]> {
   const docs = await listDocs<ProgressEntry>(`students/${username}/progress`, await token(s));
   return docs.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.data.createdAt.localeCompare(a.data.createdAt));
+}
+
+// ---------- What someone has done in the courses (saved by the course page, lib/course/account.ts) ----------
+
+export const courseRecordOf = {
+  student: (username: string) => `students/${username}/course/saved`,
+  teacher: (uid: string) => `admins/${uid}/course/saved`,
+};
+
+/** What these students have done, by username. Someone who has not opened a course yet is not in it. */
+export async function listPractice(s: Session, usernames: string[]): Promise<Record<string, Practice>> {
+  const [docs, { practiceFrom }] = await Promise.all([
+    getDocs<SavedCourse>(usernames.map(courseRecordOf.student), await token(s)),
+    import('@/lib/course/summary'),
+  ]);
+  return Object.fromEntries(docs.map(({ path, data, version }) => [path.split('/')[1], practiceFrom(recordFrom(data.record), version)]));
+}
+
+/** A student’s own, also when some of it is only on this device so far. */
+export async function myPractice(s: Session, username: string): Promise<Practice> {
+  const [saved, { practiceFrom }] = await Promise.all([
+    token(s).then((t) => getDoc<SavedCourse>(courseRecordOf.student(username), t)).catch(() => null),
+    import('@/lib/course/summary'),
+  ]);
+  return practiceFrom(withDevice(username, recordFrom(saved?.data.record ?? '')), saved?.version);
+}
+
+/** False until the newest firestore.rules are published: before that, the database keeps no course records. */
+export async function courseSavingIsOn(s: Session): Promise<boolean> {
+  try {
+    await getDoc(courseRecordOf.teacher(s.uid), await token(s));
+    return true;
+  } catch (e) {
+    if (e instanceof FirestoreError && e.status === 403) return false;
+    throw e;
+  }
 }
 
 // ---------- Admin ----------

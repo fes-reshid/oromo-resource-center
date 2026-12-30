@@ -210,7 +210,7 @@ const Parents = () => {
             <ul className="space-y-2">
               {[
                 'Each child signs in with their own login and sees only their own details.',
-                'There is no public scoreboard. Points, stars and badges are kept on your child’s own device.',
+                'There is no public scoreboard. Only your child and the teachers see the points, stars and badges.',
                 'There is no chat or messaging with other people in the course.',
                 'Every line your child learns shows where it comes from.',
               ].map((t) => (
