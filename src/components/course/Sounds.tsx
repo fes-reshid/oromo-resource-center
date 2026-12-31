@@ -30,12 +30,15 @@ export const Sound = ({ children, className = 'text-slate-600' }: { children: st
   return on && children ? <span dir="ltr" className={`block font-sans italic ${className}`}>{children}</span> : null;
 };
 
-export const SoundSwitch = () => {
+const inEnglish = (on: boolean) => `English letters: ${on ? 'on' : 'off'}`;
+
+/** ‘say’ is what the switch says, for a page that is in Oromo too. */
+export const SoundSwitch = ({ say = inEnglish }: { say?: (on: boolean) => ReactNode }) => {
   const { on, flip } = useContext(Sounds);
   return (
     <button type="button" role="switch" aria-checked={on} onClick={flip} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-emerald-800 shadow hover:shadow-md">
       <Languages aria-hidden className={`h-4 w-4 ${on ? '' : 'text-slate-500'}`} />
-      <span>English letters: {on ? 'on' : 'off'}</span>
+      <span>{say(on)}</span>
     </button>
   );
 };

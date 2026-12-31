@@ -5,7 +5,7 @@ import DuaPage from './DuaPage';
 import EightLamps from './EightLamps';
 import { LevelUp } from './LevelUp';
 import { totalXp, useCourseProgress } from './useCourseProgress';
-import { WuduPicture } from './WuduArt';
+import { WuduPhoto } from './WuduPhoto';
 import { DUA_LINES, LAMPS, WALK, WATCHED, WUDU, WUDU_LEVELS } from './wuduBook';
 import WuduHome from './WuduHome';
 import WuduWalk from './WuduWalk';
@@ -21,7 +21,7 @@ const WuduCourse = (props: CourseProps) => {
         {...props}
         book={WUDU}
         Home={WuduHome}
-        picture={(id) => <WuduPicture id={id} />}
+        picture={(id) => <WuduPhoto id={id} />}
         progress={progress}
         onGame={recordGame}
         onCorrect={markCorrect}

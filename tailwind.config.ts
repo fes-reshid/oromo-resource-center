@@ -135,6 +135,12 @@ export default {
 					'0%': { transform: 'scale(0.3)', opacity: '0.9' },
 					'100%': { transform: 'scale(1)', opacity: '0' }
 				},
+				rinse: {
+					'0%': { transform: 'translateY(-3rem)', opacity: '0' },
+					'20%, 70%': { opacity: '0.95' },
+					'100%': { transform: 'translateY(34rem)', opacity: '0' }
+				},
+				nearer: { to: { transform: 'scale(1.06)' } },
 				'letter-drift': {
 					'0%, 100%': { transform: 'translateY(0)', opacity: '0.12' },
 					'50%': { transform: 'translateY(-14px)', opacity: '0.22' }
@@ -153,7 +159,9 @@ export default {
 				twinkle: 'twinkle 3s ease-in-out infinite',
 				drip: 'drip 1.8s ease-in infinite',
 				pour: 'pour 0.5s linear infinite',
-				ripple: 'ripple 4s ease-out infinite'
+				ripple: 'ripple 4s ease-out infinite',
+				rinse: 'rinse 1.1s ease-in both',
+				nearer: 'nearer 12s ease-out forwards'
 			}
 		}
 	},

@@ -13,9 +13,11 @@ const useHeard = (lines: Heard[]) => {
   return lines.filter((l) => l.audio || (l.name && voice));
 };
 
-const SoundButton = ({ on, name, small, onClick }: { on: boolean; name?: string; small?: boolean; onClick: () => void }) => {
+type Say = [listen: string, stop: string];
+
+const SoundButton = ({ on, name, small, say = ['Listen', 'Stop'], onClick }: { on: boolean; name?: string; small?: boolean; say?: Say; onClick: () => void }) => {
   const Icon = on ? Square : Volume2;
-  const label = on ? 'Stop' : 'Listen';
+  const label = say[on ? 1 : 0];
   return (
     <button
       type="button"
@@ -29,13 +31,13 @@ const SoundButton = ({ on, name, small, onClick }: { on: boolean; name?: string;
 };
 
 /** Listen to one line. Nothing is shown for a line that has no sound. */
-export const Listen = ({ line, small }: { line: Heard & { tr?: string }; small?: boolean }) => {
+export const Listen = ({ line, small, say }: { line: Heard & { tr?: string }; small?: boolean; say?: Say }) => {
   const now = useNow();
   const [heard] = useHeard([line]);
   const key = keyOf(line);
   const on = now.line === key;
   useEffect(() => () => stopLine(key), [key]);
-  return heard ? <SoundButton on={on} name={line.tr} small={small} onClick={() => (on ? stop() : play([line]))} /> : null;
+  return heard ? <SoundButton on={on} name={line.tr} small={small} say={say} onClick={() => (on ? stop() : play([line]))} /> : null;
 };
 
 /** A small button for a whole text that is not shown in full. */

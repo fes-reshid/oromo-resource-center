@@ -9,7 +9,7 @@ import { lessonDone, nextStop } from './topicProgress';
 import { levelFor, totalStars, totalXp, type GameProgress } from './useCourseProgress';
 import { isDue, type Memory } from './useMemory';
 import { LAMPS, WALK, WATCHED, WUDU, WUDU_LEVELS, wuduBadges } from './wuduBook';
-import { WuduPicture } from './WuduArt';
+import { WuduPhoto } from './WuduPhoto';
 import { LampArch, WuduHero } from './WuduScenes';
 
 const LESSONS = lessonsOf(WUDU);
@@ -96,7 +96,7 @@ const WuduHome = ({ greetingName, isAdmin, progress, memory, today, closed, onOp
                 key="wudu"
                 shape="wideOnTablet"
                 sky="bg-cyan-50"
-                picture={<><WuduPicture id="hands" className="h-full" /><ArabicTag>أَتَوَضَّأ</ArabicTag></>}
+                picture={<><WuduPhoto id="hands" sizes="(min-width: 1024px) 24rem, 92vw" /><ArabicTag>أَتَوَضَّأ</ArabicTag></>}
                 title="Make wudu with me"
                 text="All eleven steps, from the intention to the du‘a."
                 foot={<Stars count={progress.games[WALK] ?? 0} />}
