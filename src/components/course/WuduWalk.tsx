@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Droplet, Ear, Eye, Footprints, 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { DUA_VIDEO } from '@/content/wudu-course';
-import { DUA_OM, SAY, WALK, type Both, type WalkStep } from '@/content/wudu-walk';
+import { DUA_OM, SAY, WALK, WALK_VIDEO, type Both, type WalkStep } from '@/content/wudu-walk';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { BackButton, CoursePanel } from './CoursePanel';
 import { Confetti, Stars, shuffled } from './games';
@@ -105,6 +105,29 @@ const Film = ({ open, title, onClose }: { open: boolean; title: string; onClose:
     </DialogContent>
   </Dialog>
 );
+
+/** The film of all the steps, and the button that opens it. at: the second where it begins. */
+const WalkFilm = ({ at = 0, className }: { at?: number; className: string }) => {
+  const { language, say } = useSay();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center gap-2.5 rounded-full py-1 pl-1 pr-4 font-extrabold transition ${className}`}>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-800 text-white"><Play aria-hidden className="ml-0.5 h-4 w-4 fill-current" /></span>{say.video}
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="w-[min(96vw,calc(76svh*1.778),76rem)] max-w-none gap-2 rounded-2xl border-[3px] border-amber-400 bg-emerald-950 p-2 text-white sm:rounded-3xl sm:p-3">
+          <DialogTitle className="px-8 text-center font-marcellus text-xl font-normal">{say.title}</DialogTitle>
+          <DialogDescription className="sr-only">{say.eleven}</DialogDescription>
+          <video controls autoPlay playsInline onPlay={stop} onLoadedMetadata={(e) => { if (at) e.currentTarget.currentTime = at; }} src={WALK_VIDEO.src} poster={at ? undefined : WALK_VIDEO.poster} aria-label={say.title} className="aspect-video w-full rounded-xl bg-black">
+            <track kind="captions" srcLang="om" label="Afaan Oromoo" src={WALK_VIDEO.captions.om} default={language === 'om'} />
+            <track kind="captions" srcLang="en" label="English" src={WALK_VIDEO.captions.en} />
+          </video>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
 
 const WatchVideo = ({ onClick }: { onClick: () => void }) => {
   const { say } = useSay();
@@ -236,6 +259,7 @@ const DoStep = ({ index, presses, again, onPress, onNext, onBack }: { index: num
             <h3 className="sr-only font-marcellus text-3xl leading-tight text-emerald-950 md:not-sr-only md:mt-1.5 lg:text-4xl">{part.title[language]}</h3>
             <p className={`mx-auto mt-1 max-w-md leading-relaxed text-slate-800 md:mt-2 md:block md:text-lg ${done && !again ? 'hidden' : ''}`}>{part.how[language]}</p>
           </div>
+          {step.id in WALK_VIDEO.from && <WalkFilm at={WALK_VIDEO.from[step.id]} className="border-2 border-emerald-200 bg-white text-emerald-950 hover:border-emerald-500" />}
           {step.audio && <Listen line={{ ar: part.ar, tr: part.tr, audio: step.audio }} say={say.listen} />}
           {step.id === 'dua' && (
             <div className="w-full space-y-2">
@@ -365,7 +389,7 @@ const WuduWalk = ({ stars, onStars, onHome }: { stars: number; onStars: (n: numb
   return (
     <article className="mx-auto max-w-6xl space-y-4">
       <TopRow back={say.course} onBack={onHome} />
-      <CoursePanel title={say.title} arabic="صِفَةُ الْوُضُوء" below={<p className="mx-auto mt-1 max-w-xl text-white/90">{say.intro}</p>}>
+      <CoursePanel title={say.title} arabic="صِفَةُ الْوُضُوء" below={<><p className="mx-auto mb-3 mt-1 max-w-xl text-white/90">{say.intro}</p><WalkFilm className="bg-white text-emerald-950 shadow-lg hover:bg-amber-100" /></>}>
         <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[1.6fr_1fr] lg:items-center lg:gap-8 lg:p-8">
           <ol aria-label={say.eleven} className="grid grid-cols-4 gap-2 sm:gap-3">
             {WALK.map((s, i) => <Tile key={s.id} picture={s.whole.picture} name={s.whole.title} mark={i + 1} />)}

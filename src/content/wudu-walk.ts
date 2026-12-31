@@ -103,6 +103,14 @@ export const DUA_OM = [
   'Yaa Rabbi warra tawbachuu baay’isuufi qulqulleeffannaa baay’isuu irraa nu taasisi.',
 ];
 
+/** The film of all the steps. from: the second where a step begins, so that a step opens its own part of the film. */
+export const WALK_VIDEO = {
+  src: '/videos/make-wudu-with-me.mp4',
+  poster: '/videos/make-wudu-with-me.jpg',
+  captions: { en: '/videos/make-wudu-with-me.en.vtt', om: '/videos/make-wudu-with-me.om.vtt' },
+  from: { niyyah: 4, bismillah: 9.8, hands: 15.4, 'mouth-nose': 20.5, face: 31.1, 'right-arm': 35.5, 'left-arm': 43, 'head-ears': 47.3, 'right-foot': 58.7, 'left-foot': 63.8 } as Record<string, number>,
+};
+
 /** What the buttons and messages say. */
 const EN = {
   course: 'The course',
