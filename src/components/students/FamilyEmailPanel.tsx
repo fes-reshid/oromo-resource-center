@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Copy, HeartHandshake, Mail, MessageSquare, Send } from 'lucide-react';
+import { CheckCircle2, Copy, KeyRound, Loader2, Mail, MessageCircle, MessageSquare, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,67 +10,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import { makeFreshFirstPassword, type FreshLogin, type Student } from '@/lib/students/api';
-import { SEND_FROM, firstNameOf, gmailBroadcastLink, gmailLink, joinNames, validEmail } from '@/lib/students/contact';
+import { SEND_FROM, gmailBroadcastLink, gmailLink, joinNames, whatsAppLink } from '@/lib/students/contact';
+import { groupFamilies, lettersFor, linkSent, type Family } from '@/lib/students/families';
 import type { Doc } from '@/lib/students/firestore';
+import { WHATSAPP_GROUP, letterWithLinks, textAsEmail } from '@/lib/students/letter';
+import { sendMail, type MailSetup } from '@/lib/students/mail';
+import EmailFamilies from './EmailFamilies';
+import WhatsAppFamilies from './WhatsAppFamilies';
 import { formatDate } from './progressUi';
 
 const SITE_LINK = 'https://oromorc.org/students';
-const WHATSAPP_LINK = 'https://chat.whatsapp.com/CSTxqbN7D5mChLLTg1uPim';
 
-const phoneKey = (p: string) => (p || '').replace(/\D/g, '').slice(-9);
-
-interface Family {
-  key: string;
-  parent: string;
-  emails: string[];
-  phone: string;
-  children: Doc<Student>[];
-}
-
-/** Groups students into families by parent email, joining entries that share a parent phone. */
-export function groupFamilies(students: Doc<Student>[]): Family[] {
-  const parentOf = new Map<string, string>();
-  const find = (k: string): string => {
-    const p = parentOf.get(k) ?? k;
-    if (p === k) return k;
-    const root = find(p);
-    parentOf.set(k, root);
-    return root;
-  };
-  const join = (a: string, b: string) => {
-    const ra = find(a), rb = find(b);
-    if (ra !== rb) parentOf.set(rb, ra);
-  };
-  const live = students.filter((s) => s.data.active !== false);
-  for (const s of live) {
-    const me = `s:${s.id}`;
-    parentOf.set(me, parentOf.get(me) ?? me);
-    const email = (s.data.parentEmail || '').trim().toLowerCase();
-    if (email) join(me, `e:${email}`);
-    const ph = phoneKey(s.data.parentPhone);
-    if (ph.length === 9) join(me, `p:${ph}`);
-  }
-  const groups = new Map<string, Doc<Student>[]>();
-  for (const s of live) {
-    const r = find(`s:${s.id}`);
-    groups.set(r, [...(groups.get(r) ?? []), s]);
-  }
-  return [...groups.entries()]
-    .map(([key, children]) => {
-      const emails = [...new Set(children.map((c) => (c.data.parentEmail || '').trim().toLowerCase()).filter(validEmail))];
-      const parentName = children.map((c) => c.data.parentName).find((n) => n && n.trim()) || '';
-      return {
-        key,
-        parent: firstNameOf(parentName),
-        emails,
-        phone: children.map((c) => c.data.parentPhone).find((p) => phoneKey(p).length === 9) || '',
-        children: [...children].sort((a, b) => a.data.firstName.localeCompare(b.data.firstName)),
-      };
-    })
-    .sort((a, b) => a.parent.localeCompare(b.parent));
-}
-
-export function emailFor(parent: string, logins: FreshLogin[], program = '') {
+function emailFor(parent: string, logins: FreshLogin[], program = '') {
   const names = logins.map((l) => l.firstName);
   const one = logins.length === 1;
   const saturday = /saturday/i.test(program);
@@ -88,7 +39,7 @@ export function emailFor(parent: string, logins: FreshLogin[], program = '') {
     (one
       ? `The first time ${names[0]} signs in, ${names[0]} chooses a new password.\n\n`
       : `The first time each child signs in, they choose their own new password.\n\n`) +
-    `Please also join our parents' WhatsApp group for updates: ${WHATSAPP_LINK}\n\n` +
+    `Please also join our parents' WhatsApp group for updates: ${WHATSAPP_GROUP}\n\n` +
     `Regards,\nORC`;
   return { subject, body };
 }
@@ -97,7 +48,7 @@ const textFor = (logins: FreshLogin[]) =>
   `Salaam, here ${logins.length === 1 ? 'is the login' : 'are the logins'} for the Oromo Resource Centre student page. ` +
   `Go to ${SITE_LINK}. ` +
   logins.map((l) => `${l.firstName}: username ${l.username}, password ${l.password}`).join('. ') +
-  `. They choose a new password the first time. Please also join our parents' WhatsApp group: ${WHATSAPP_LINK} ORC`;
+  `. They choose a new password the first time. Please also join our parents' WhatsApp group: ${WHATSAPP_GROUP} ORC`;
 
 interface Result {
   family: Family;
@@ -107,12 +58,16 @@ interface Result {
 
 interface Props {
   session: Session;
+  lead: boolean;
   students: Doc<Student>[];
+  mail: MailSetup | null; // when emails can be sent from here
+  onMail: (mail: MailSetup) => void;
   onChanged: () => void;
+  onLinkSent: (usernames: string[]) => void;
   onParentLink: (families: Student[][]) => void; // this family, and after it the others that have no link yet
 }
 
-const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props) => {
+const FamilyEmailPanel = ({ session, lead, students, mail, onMail, onChanged, onLinkSent, onParentLink }: Props) => {
   const { toast } = useToast();
   const families = useMemo(() => groupFamilies(students), [students]);
   const allFamilyEmails = useMemo(() => [...new Set(families.flatMap((f) => f.emails))], [families]);
@@ -123,9 +78,54 @@ const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props)
   const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [broadcastSubject, setBroadcastSubject] = useState('');
   const [broadcastBody, setBroadcastBody] = useState('');
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [whatsApp, setWhatsApp] = useState<Family[] | null>(null); // the families that get their link there, one after another
+  const [making, setMaking] = useState(''); // the button that is at work
 
-  const linkSent = (f: Family) => f.children.every((c) => c.data.familySentAt);
-  const sendLinks = (f: Family) => onParentLink([f, ...families.filter((x) => x !== f && !linkSent(x))].map((x) => x.children.map((c) => c.data)));
+  const usernames = (children: Doc<Student>[]) => children.map((c) => c.data.username);
+  const noLinkYet = families.filter((f) => !linkSent(f.children));
+  const openWindow = (f: Family) => onParentLink([f, ...noLinkYet.filter((x) => x !== f)].map((x) => x.children.map((c) => c.data)));
+
+  /** The parent link of one family with one tap. */
+  const sendLink = async (f: Family, way: 'whatsapp' | 'email') => {
+    const direct = way === 'email' && mail;
+    // A browser opens a new page only at the moment of the tap, and the link is made after it.
+    const page = direct ? null : window.open('', '_blank');
+    setMaking(f.key + way);
+    try {
+      for (const { to, parent, children } of direct ? lettersFor([f]).letters : [{ to: '', parent: f.parent, children: f.children }]) {
+        const letter = await letterWithLinks(session, parent, children.map((c) => c.data));
+        if (letter.closed) {
+          page?.close();
+          return openWindow(f); // it shows what to do in Firebase
+        }
+        if (direct) await sendMail(direct, { ...letter, to: [to] });
+        else (page ?? window).location.href = way === 'email' ? gmailLink(f.emails, letter.subject, letter.text) : whatsAppLink(letter.text, f.phone);
+        onLinkSent(usernames(children));
+      }
+      if (direct) toast({ title: `Sent to ${f.parent || 'the family'}`, description: f.emails.join(' and ') });
+    } catch (err) {
+      page?.close();
+      toast({ title: 'Not sent', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setMaking('');
+    }
+  };
+
+  const sendLogins = async ({ family, logins }: Result) => {
+    setBusy(true);
+    try {
+      const { subject, body } = emailFor(family.parent, logins, family.children[0]?.data.program);
+      await sendMail(mail as MailSetup, { to: family.emails, subject, text: body, html: textAsEmail(body) });
+      toast({ title: `Sent to ${family.parent || 'the family'}`, description: family.emails.join(' and ') });
+      markSent(family);
+    } catch (err) {
+      toast({ title: 'Not sent', description: (err as Error).message, variant: 'destructive' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const waiting = (f: Family) => f.children.filter((c) => !c.data.lastLoginAt && c.data.mustChangePassword !== false);
 
   const run = async (f: Family) => {
@@ -161,62 +161,73 @@ const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props)
 
   return (
     <Card className="border border-amber-100 shadow-md rounded-3xl">
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
+      <CardHeader className="gap-4 space-y-0 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <CardTitle className="fd flex items-center gap-2"><Mail className="h-5 w-5" />Write to families</CardTitle>
-          <CardDescription>
-            Press <b>Email family</b> to make fresh first passwords for that family's children and open a finished email
-            in {SEND_FROM}'s Gmail. Check it and press Send. Children who have already signed in are left as they are.
-            Press <b>Parent link</b> to send the parents a link to their child's progress. They need no password for it.
+          <CardDescription className="mt-1.5 max-w-2xl">
+            Write one message, and every family gets its own email with its own <b>parent link</b>. On WhatsApp it goes one family after another.
+            <b> Send logins</b> makes fresh first passwords for the children who have not signed in yet.
           </CardDescription>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="shrink-0"
-          disabled={!allFamilyEmails.length}
-          onClick={() => {
-            if (!broadcastBody.trim()) setBroadcastBody(`Salaam,\n\n\n\nPlease also join our parents' WhatsApp group for updates: ${WHATSAPP_LINK}\n\nRegards,\nORC`);
-            setBroadcastOpen(true);
-          }}
-        >
-          <Send className="h-4 w-4 mr-2" />Email all families
-        </Button>
+        <div className="flex flex-wrap gap-2 xl:shrink-0">
+          <Button className="rounded-full bg-emerald-700 hover:bg-emerald-800" disabled={!families.length} onClick={() => setEmailOpen(true)}><Send className="h-4 w-4 mr-2" />Email all families</Button>
+          <Button variant="outline" className="rounded-full border-2 border-emerald-700 text-emerald-900" disabled={!families.length} onClick={() => setWhatsApp(noLinkYet.length ? noLinkYet : families)}><MessageCircle className="h-4 w-4 mr-2" />WhatsApp, one by one</Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-2">
         {families.length === 0 && <p className="text-muted-foreground text-sm">No students yet.</p>}
         {families.map((f) => {
           const open = waiting(f);
           const sent = done.has(f.key);
+          const busyNow = (way: string) => making === f.key + way && <Loader2 aria-hidden className="h-4 w-4 mr-1.5 animate-spin" />;
           return (
-            <div key={f.key} className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 rounded-2xl border px-4 py-3">
+            <div key={f.key} className="flex flex-col gap-3 rounded-2xl border px-4 py-3 xl:flex-row xl:items-center xl:gap-4">
               <div className="flex-1 min-w-0">
                 <div className="font-medium">{f.parent || 'Family'} <span className="text-muted-foreground font-normal">· {f.children.map((c) => c.data.firstName).join(', ')}</span></div>
-                <div className="text-xs text-muted-foreground truncate">
-                  {f.emails.length ? f.emails.join(', ') : 'No usable email on file'}
-                  {f.emails.length > 1 && <Badge variant="outline" className="ml-2">Two addresses: check before sending</Badge>}
-                </div>
+                <div className="text-xs text-muted-foreground truncate">{f.emails.length ? f.emails.join(', ') : 'No usable email on file'}</div>
+                {f.emails.length > 1 && <Badge variant="outline" className="mt-1">Two addresses: check before sending</Badge>}
               </div>
-              {!sent && open.length > 0 && open.every((c) => c.data.firstPasswordMadeAt) && (
-                <span className="text-xs text-amber-700">New passwords made {new Date(open.map((c) => c.data.firstPasswordMadeAt as string).sort().pop() as string).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
-              )}
-              <div className="flex flex-wrap items-center gap-2 md:justify-end">
+              <div className="flex flex-wrap items-center gap-2 xl:justify-end">
+                {!sent && open.length > 0 && open.every((c) => c.data.firstPasswordMadeAt) && (
+                  <span className="text-xs text-amber-800">New passwords made {new Date(open.map((c) => c.data.firstPasswordMadeAt as string).sort().pop() as string).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
+                )}
                 {sent ? (
-                  <span className="text-sm text-emerald-700 flex items-center gap-1"><CheckCircle2 className="h-4 w-4" />Opened in Gmail</span>
+                  <span className="text-sm text-emerald-700 flex items-center gap-1"><CheckCircle2 className="h-4 w-4" />Logins sent</span>
                 ) : open.length === 0 ? (
                   <span className="text-sm text-muted-foreground">All signed in</span>
                 ) : (
-                  <Button size="sm" onClick={() => setConfirm(f)}>
-                    {f.emails.length ? <><Mail className="h-4 w-4 mr-2" />Email family</> : <><MessageSquare className="h-4 w-4 mr-2" />Make text</>}
-                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setConfirm(f)}><KeyRound className="h-4 w-4 mr-2" />Send logins</Button>
                 )}
-                <Button size="sm" variant="outline" onClick={() => sendLinks(f)}><HeartHandshake className="h-4 w-4 mr-2" />Parent link</Button>
-                {linkSent(f) && <span className="text-xs text-muted-foreground">Sent {formatDate(f.children.map((c) => c.data.familySentAt as string).sort()[0])}</span>}
+                <div role="group" aria-label={`Parent link for ${f.parent || f.children.map((c) => c.data.firstName).join(', ')}`} className="grid grid-cols-2 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 p-2 sm:flex sm:py-1.5 sm:pl-3 sm:pr-1.5">
+                  <span className="-order-1 pl-1 text-sm font-semibold sm:order-none text-emerald-950 sm:mr-1 sm:pl-0">Parent link{linkSent(f.children) && <span className="block text-xs font-normal">Sent {formatDate(f.children.map((c) => c.data.familySentAt as string).sort()[0])}</span>}</span>
+                  <Button size="sm" className="h-8 bg-emerald-700 px-3 hover:bg-emerald-800" disabled={Boolean(making)} onClick={() => sendLink(f, 'whatsapp')}>{busyNow('whatsapp') || <MessageCircle className="h-4 w-4 mr-1.5" />}WhatsApp</Button>
+                  {f.emails.length > 0 && <Button size="sm" className="h-8 bg-emerald-700 px-3 hover:bg-emerald-800" disabled={Boolean(making)} onClick={() => sendLink(f, 'email')}>{busyNow('email') || <Mail className="h-4 w-4 mr-1.5" />}Email</Button>}
+                  <Button size="sm" variant="ghost" className="-order-1 h-8 justify-self-end px-2.5 sm:order-none" onClick={() => openWindow(f)}>More</Button>
+                </div>
               </div>
             </div>
           );
         })}
       </CardContent>
+
+      {emailOpen && (
+        <EmailFamilies
+          session={session}
+          lead={lead}
+          all={families}
+          mail={mail}
+          onMail={onMail}
+          onSent={onLinkSent}
+          onWhatsApp={(list) => { setEmailOpen(false); setWhatsApp(list); }}
+          onGmail={() => {
+            setEmailOpen(false);
+            if (!broadcastBody.trim()) setBroadcastBody(`Salaam,\n\n\n\nPlease also join our parents' WhatsApp group for updates: ${WHATSAPP_GROUP}\n\nRegards,\nORC`);
+            setBroadcastOpen(true);
+          }}
+          onClose={() => setEmailOpen(false)}
+        />
+      )}
+      {whatsApp && <WhatsAppFamilies session={session} lead={lead} families={whatsApp} onSent={onLinkSent} onClose={() => setWhatsApp(null)} />}
 
       <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
         <DialogContent>
@@ -238,7 +249,7 @@ const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props)
         <DialogContent className="max-w-lg">
           {result && (() => {
             const { family, logins, skipped } = result;
-            const mail = emailFor(family.parent, logins, family.children[0]?.data.program);
+            const email = emailFor(family.parent, logins, family.children[0]?.data.program);
             const hasEmail = family.emails.length > 0;
             return (
               <>
@@ -246,21 +257,22 @@ const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props)
                   <DialogTitle>{hasEmail ? 'Email is ready' : 'Text is ready'}</DialogTitle>
                   <DialogDescription>
                     {hasEmail
-                      ? `Open it in Gmail, check it, and press Send. These passwords show only now.`
+                      ? `${mail ? `It goes to ${family.emails.join(' and ')}` : 'Open it in Gmail, check it, and press Send'}. These passwords show only now.`
                       : `There's no usable email for this family. Copy the text and send it to ${family.phone || 'the parent'} from your phone.`}
                   </DialogDescription>
                 </DialogHeader>
                 <pre className="whitespace-pre-wrap text-sm bg-muted rounded-xl p-3 max-h-72 overflow-auto">
-                  {hasEmail ? `To: ${family.emails.join(', ')}\nSubject: ${mail.subject}\n\n${mail.body}` : textFor(logins)}
+                  {hasEmail ? `To: ${family.emails.join(', ')}\nSubject: ${email.subject}\n\n${email.body}` : textFor(logins)}
                 </pre>
                 {skipped.length > 0 && <p className="text-xs text-muted-foreground">{skipped.join(' ')}</p>}
                 <DialogFooter className="gap-2 sm:gap-2">
                   {hasEmail ? (
                     <>
-                      <Button variant="outline" onClick={() => copy(mail.body, 'Paste it into an email to the family.')}><Copy className="h-4 w-4 mr-2" />Copy</Button>
-                      <Button asChild onClick={() => markSent(family)}>
-                        <a href={gmailLink(family.emails, mail.subject, mail.body)} target="_blank" rel="noreferrer"><Mail className="h-4 w-4 mr-2" />Open in Gmail</a>
+                      <Button variant="outline" onClick={() => copy(email.body, 'Paste it into an email to the family.')}><Copy className="h-4 w-4 mr-2" />Copy</Button>
+                      <Button asChild variant={mail ? 'outline' : 'default'} onClick={() => markSent(family)}>
+                        <a href={gmailLink(family.emails, email.subject, email.body)} target="_blank" rel="noreferrer"><Mail className="h-4 w-4 mr-2" />Open in Gmail</a>
                       </Button>
+                      {mail && <Button disabled={busy} onClick={() => sendLogins(result)}><Send className="h-4 w-4 mr-2" />{busy ? 'Sending…' : 'Send now'}</Button>}
                     </>
                   ) : (
                     <Button onClick={() => { copy(textFor(logins), 'Paste it into a text to the parent.'); markSent(family); }}><Copy className="h-4 w-4 mr-2" />Copy text</Button>
@@ -275,7 +287,7 @@ const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props)
       <Dialog open={broadcastOpen} onOpenChange={setBroadcastOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Email all families</DialogTitle>
+            <DialogTitle>One email to all families</DialogTitle>
             <DialogDescription>
               Opens one email in {SEND_FROM}'s Gmail, Bcc'd to all {allFamilyEmails.length} family email{allFamilyEmails.length === 1 ? '' : 'es'} on file,
               so no family sees anyone else's address. Check it and press Send.

@@ -75,13 +75,13 @@ export async function checkFamilyLink(link: FamilyLink): Promise<LinkState> {
   }
 }
 
-/** The message a teacher sends. */
-export function familyMessage(parent: string, children: { name: string; link: FamilyLink }[]) {
-  const one = children.length === 1;
-  return `Assalamu alaikum${parent ? ` ${parent}` : ''},\n\n` +
-    `Tap ${one ? 'this link' : 'these links'} to see how ${one ? children[0].name : 'your children'} ${one ? 'is' : 'are'} doing in the courses of the Oromo Resource Centre. You need no password.\n\n` +
-    children.map(({ name, link }) => `${one ? '' : `${name}:\n`}${familyAddress(link)}\n\n`).join('') +
-    `Please keep the ${one ? 'link' : 'links'} and share ${one ? 'it' : 'them'} only in your family. ${one ? 'It always shows' : 'They always show'} the newest progress.\n\nORC`;
+/** The link of a student that a teacher can send: made now when there is none yet, or when the sign-in inside the old one is gone. */
+export async function linkToSend(s: Session, username: string, renew = false): Promise<{ link: FamilyLink; is: 'works' | 'rules' }> {
+  const link = { username, key: await familyKeyOf(s, username, renew) };
+  const is = await checkFamilyLink(link);
+  if (is !== 'gone') return { link, is };
+  if (renew) throw new Error('The link could not be made. Please try again.');
+  return linkToSend(s, username, true);
 }
 
 /** The message a student sends to their own family. */

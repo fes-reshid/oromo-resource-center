@@ -12,11 +12,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import {
-  approveAndCreateLogin, importRegistrations, listRegistrations, listStudents, setRegistrationStatus,
+  approveAndCreateLogin, importRegistrations, listRegistrations, listStudents, setRegistrationStatus, updateStudent,
   type NewLogin, type Registration, type Student,
 } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
 import { firstNameOf } from '@/lib/students/contact';
+import { getMailSetup, type MailSetup } from '@/lib/students/mail';
 import { parsePastedRows, personKey } from '@/lib/students/importRows';
 import { printAttendanceSheet } from '@/lib/students/printAttendance';
 import { baseUsername, nextFreeUsername } from '@/lib/students/username';
@@ -82,7 +83,16 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
   useEffect(() => { load(); }, [load]);
 
-  const patch = useCallback((username: string, data: Partial<Student>) => setStudents((list) => list.map((s) => (s.data.username === username ? { ...s, data: { ...s.data, ...data } } : s))), []);
+  // How emails are sent from here, once the lead admin has set it up.
+  const [mail, setMail] = useState<MailSetup | null>(null);
+  useEffect(() => { getMailSetup(session).then((m) => setMail(m?.url ? m : null)).catch(() => undefined); }, [session]);
+
+  /** Remembers the day on which these students’ parent link was sent. It is only a reminder for the teachers. */
+  const linkWasSent = useCallback((usernames: string[]) => {
+    const familySentAt = new Date().toISOString();
+    setStudents((list) => list.map((s) => (usernames.includes(s.data.username) ? { ...s, data: { ...s.data, familySentAt } } : s)));
+    usernames.forEach((username) => updateStudent(session, username, { familySentAt }).catch(() => undefined));
+  }, [session]);
 
   const taken = useMemo(() => new Set(students.map((s) => s.id)), [students]);
   const pending = regs.filter((r) => r.data.status === 'pending');
@@ -388,7 +398,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="students">
           <Minimisable id="family-emails" title="Write to families: logins and parent links" className="mb-6">
-            <FamilyEmailPanel session={session} students={students} onChanged={load} onParentLink={setLinkFor} />
+            <FamilyEmailPanel session={session} lead={lead} students={students} mail={mail} onMail={setMail} onChanged={load} onLinkSent={linkWasSent} onParentLink={setLinkFor} />
           </Minimisable>
           <Minimisable id="admin-student-list" title="Student list">
             <Card className="border border-amber-100 shadow-md rounded-3xl">
@@ -408,7 +418,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
                       <TableHead>Username</TableHead>
                       <TableHead className="hidden md:table-cell">Class</TableHead>
                       <TableHead className="hidden md:table-cell">Last sign-in</TableHead>
-                      <TableHead />
+                      <TableHead><span className="sr-only">Open</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -519,9 +529,10 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
           key={linkFor[0].map((s) => s.username).join()}
           session={session}
           lead={lead}
+          mail={mail}
           students={linkFor[0]}
           next={linkFor[1] && { name: firstNameOf(linkFor[1][0].parentName) || linkFor[1][0].firstName, onOpen: () => setLinkFor(linkFor.slice(1)) }}
-          onPatch={patch}
+          onSent={linkWasSent}
           onClose={() => setLinkFor([])}
         />
       )}

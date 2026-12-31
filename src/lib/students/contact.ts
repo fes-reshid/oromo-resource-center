@@ -27,5 +27,8 @@ const whatsAppNumber = (phone: string) => {
   return /^\s*\+/.test(phone) && digits.length > 7 ? digits : '';
 };
 
+/** WhatsApp can open the chat with this number by itself. */
+export const hasWhatsApp = (phone: string) => Boolean(whatsAppNumber(phone));
+
 /** Opens WhatsApp with the message. Without a number, the sender chooses who gets it. */
 export const whatsAppLink = (text: string, phone = '') => `https://wa.me/${whatsAppNumber(phone)}?text=${encodeURIComponent(text)}`;
