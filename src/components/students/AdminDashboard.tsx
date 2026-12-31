@@ -16,12 +16,14 @@ import {
   type NewLogin, type Registration, type Student,
 } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
+import { firstNameOf } from '@/lib/students/contact';
 import { parsePastedRows, personKey } from '@/lib/students/importRows';
 import { printAttendanceSheet } from '@/lib/students/printAttendance';
 import { baseUsername, nextFreeUsername } from '@/lib/students/username';
 import BulkCredentialsDialog from './BulkCredentialsDialog';
 import CredentialsDialog from './CredentialsDialog';
 import FamilyEmailPanel from './FamilyEmailPanel';
+import { FamilyLinkDialog } from './FamilyLink';
 import Minimisable from '@/components/Minimisable';
 import ProgressPanel from './ProgressPanel';
 import RulesNotice from './RulesNotice';
@@ -61,6 +63,8 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   const [bulkLogins, setBulkLogins] = useState<NewLogin[] | null>(null);
   const [bulkFailed, setBulkFailed] = useState<string[]>([]);
   const [tab, setTab] = useState<string | null>(null);
+  const [version, setVersion] = useState(0); // goes up when everything is read again
+  const [linkFor, setLinkFor] = useState<Student[][]>([]); // families to send a parent link to: the first one is open, the others come after it
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,6 +72,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
       const [r, s] = await Promise.all([listRegistrations(session), listStudents(session)]);
       setRegs(r);
       setStudents(s);
+      setVersion((v) => v + 1);
     } catch (err) {
       toast({ title: 'Could not load', description: (err as Error).message, variant: 'destructive' });
     } finally {
@@ -76,6 +81,8 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   }, [session, toast]);
 
   useEffect(() => { load(); }, [load]);
+
+  const patch = useCallback((username: string, data: Partial<Student>) => setStudents((list) => list.map((s) => (s.data.username === username ? { ...s, data: { ...s.data, ...data } } : s))), []);
 
   const taken = useMemo(() => new Set(students.map((s) => s.id)), [students]);
   const pending = regs.filter((r) => r.data.status === 'pending');
@@ -375,13 +382,13 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="progress">
           <Minimisable id="admin-progress" title="Student progress">
-            <ProgressPanel session={session} students={students} openId={openStudent} onOpenStudent={setOpenStudent} />
+            <ProgressPanel session={session} students={students} version={version} openId={openStudent} onOpenStudent={setOpenStudent} onParentLink={(s) => setLinkFor([[s]])} />
           </Minimisable>
         </TabsContent>
 
         <TabsContent value="students">
-          <Minimisable id="family-emails" title="Email families their logins" className="mb-6">
-            <FamilyEmailPanel session={session} students={students} onChanged={load} />
+          <Minimisable id="family-emails" title="Write to families: logins and parent links" className="mb-6">
+            <FamilyEmailPanel session={session} students={students} onChanged={load} onParentLink={setLinkFor} />
           </Minimisable>
           <Minimisable id="admin-student-list" title="Student list">
             <Card className="border border-amber-100 shadow-md rounded-3xl">
@@ -505,7 +512,19 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
         onClose={() => setOpenStudent(null)}
         onChanged={load}
         onNewLogin={setNewLogin}
+        onParentLink={(s) => setLinkFor([[s]])}
       />
+      {linkFor.length > 0 && (
+        <FamilyLinkDialog
+          key={linkFor[0].map((s) => s.username).join()}
+          session={session}
+          lead={lead}
+          students={linkFor[0]}
+          next={linkFor[1] && { name: firstNameOf(linkFor[1][0].parentName) || linkFor[1][0].firstName, onOpen: () => setLinkFor(linkFor.slice(1)) }}
+          onPatch={patch}
+          onClose={() => setLinkFor([])}
+        />
+      )}
     </div>
   );
 };

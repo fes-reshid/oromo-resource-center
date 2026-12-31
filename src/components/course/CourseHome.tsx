@@ -158,7 +158,7 @@ const CourseHome = ({ progressKey, greetingName, isAdmin, progress, memory, toda
 
       <section aria-label="Another course"><IslamCard onOpen={() => onOpen({ course: 'islam' })} /></section>
 
-      <StarsAndBadges stats={stats} badges={salahBadges(progress, memory, result)} />
+      <StarsAndBadges stats={stats} isAdmin={isAdmin} badges={salahBadges(progress, memory, result)} />
     </div>
   );
 };

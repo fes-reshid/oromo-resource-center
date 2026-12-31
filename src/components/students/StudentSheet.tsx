@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
+import { HeartHandshake, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,7 @@ interface Props {
   onClose: () => void;
   onChanged: () => void;
   onNewLogin: (l: NewLogin) => void;
+  onParentLink: (s: Student) => void;
 }
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date());
@@ -101,7 +102,7 @@ const EditDetails = ({ student, busy, onSave, onCancel }: { student: Student; bu
   );
 };
 
-const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Props) => {
+const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin, onParentLink }: Props) => {
   const { toast } = useToast();
   const [entries, setEntries] = useState<Doc<ProgressEntry>[]>([]);
   const [className, setClassName] = useState('');
@@ -175,7 +176,10 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
                 <div className="rounded-lg bg-destructive/10 p-3 text-sm"><span className="font-semibold">Medical / allergy: </span>{student.medical}</div>
               )}
               {student.notes && <p className="text-sm text-muted-foreground">{student.notes}</p>}
-              <Button variant="outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4 mr-2" />Edit details</Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4 mr-2" />Edit details</Button>
+                {student.active && <Button variant="outline" onClick={() => onParentLink(student)}><HeartHandshake className="h-4 w-4 mr-2" />Parent link</Button>}
+              </div>
             </>
           )}
 

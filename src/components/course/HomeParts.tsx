@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, LogOut, Star, Trophy, UserRound, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, HeartHandshake, LogOut, Star, Trophy, UserRound, type LucideIcon } from 'lucide-react';
 import type { CoursePart } from '@/content/course-plan';
 import type { Topic } from '@/content/course-topics';
 import type { CourseId } from '@/lib/course/record';
@@ -186,7 +187,7 @@ export const ByHeartBand = ({ text, known, total, icon: Icon, onOpen }: { text: 
   </button>
 );
 
-export const StarsAndBadges = ({ stats, badges }: { stats: Stat[]; badges: Badge[] }) => (
+export const StarsAndBadges = ({ stats, badges, isAdmin }: { stats: Stat[]; badges: Badge[]; isAdmin: boolean }) => (
   <>
     <section aria-label="My stars and badges" className="rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-5 shadow-xl md:p-7">
       <h2 className="text-center font-marcellus text-2xl text-emerald-950 md:text-3xl">My stars and badges</h2>
@@ -209,6 +210,7 @@ export const StarsAndBadges = ({ stats, badges }: { stats: Stat[]; badges: Badge
           </li>
         ))}
       </ul>
+      {!isAdmin && <Link to="/students?show=portal#family" className="mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-lg font-bold text-white shadow transition hover:bg-emerald-800"><HeartHandshake aria-hidden className="h-6 w-6 text-amber-200" />Show my family</Link>}
     </section>
     <p className="text-center text-sm text-muted-foreground"><SaveText /> Your teacher’s explanation in class always comes first.</p>
   </>

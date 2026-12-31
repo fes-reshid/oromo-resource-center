@@ -7,7 +7,7 @@ export const scoreTone = (score: number) =>
 export const attendanceTone: Record<string, string> = {
   present: 'bg-primary/10 text-primary',
   late: 'bg-accent/30 text-earth-brown',
-  absent: 'bg-destructive/10 text-destructive',
+  absent: 'bg-red-100 text-red-800',
 };
 
 /** For a day (2026-12-30) or a moment (2026-12-29T22:10:00Z), which is shown as the day it was here. */

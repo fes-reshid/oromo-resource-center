@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, ClipboardCheck, Clock, Copy, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
+import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, ClipboardCheck, Clock, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,6 @@ import { PracticeBars, examLine } from './CoursePractice';
 import { formatDate, scoreLabel, scoreTone } from './progressUi';
 
 const PARENTS_PAGE = 'https://oromorc.org/parents';
-const PORTAL = 'https://oromorc.org/students';
 
 const SUPPORT_SCORE = 60;
 
@@ -42,13 +41,6 @@ const summarise = (docs: Doc<ProgressEntry>[]): Summary => {
   if (recent !== null && recent < SUPPORT_SCORE) support.push(`Recent scores average ${recent}%`);
   return { entries, lessons: entries.length, present: scored.length, average: mean(scored), support, mark: examMarkFrom(entries) };
 };
-
-const parentMessage = (s: Student) =>
-  `Assalamu alaikum ${s.parentName ? s.parentName.split(/\s+/)[0] : ''}`.trim() + ',\n\n' +
-  `You can follow ${s.firstName}'s progress in the January Islamic Workshop online.\n\n` +
-  `About the workshop, for parents: ${PARENTS_PAGE}\n` +
-  `${s.firstName}'s progress: sign in at ${PORTAL} with username ${s.username} and ${s.firstName}'s password, then press “My portal”.\n\n` +
-  `Regards,\nORC`;
 
 const lessonText = (e: ProgressEntry) => `${e.subject}${e.topic ? `: ${e.topic}` : ''}`;
 
@@ -129,10 +121,10 @@ interface RowProps {
   practice?: Practice | null; // null: has not opened a course. undefined: not known
   failed: boolean;
   onOpen: () => void;
-  onCopy: () => void;
+  onLink: () => void;
 }
 
-const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: RowProps) => {
+const StudentCard = ({ student: s, summary, practice, failed, onOpen, onLink }: RowProps) => {
   const latest = summary?.entries[0];
   const comment = summary?.entries.find((e) => e.comment?.trim());
   const exam = examLine(practice?.exam, summary?.mark ?? null);
@@ -197,9 +189,10 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: 
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
         <Button size="sm" className="rounded-full" onClick={onOpen}><Plus className="mr-1 h-4 w-4" />Record lesson</Button>
-        <Button size="sm" variant="outline" className="rounded-full" onClick={onCopy}><Copy className="mr-1 h-4 w-4" />Parent link</Button>
+        <Button size="sm" variant="outline" className="rounded-full" onClick={onLink}><HeartHandshake className="mr-1 h-4 w-4" />Parent link</Button>
+        {s.familySentAt && <span className="text-xs text-slate-600">Sent {formatDate(s.familySentAt)}</span>}
       </div>
     </li>
   );
@@ -207,9 +200,16 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: 
 
 type Filter = 'all' | 'support' | 'none' | 'signin' | 'course' | 'mark';
 
-interface Props { session: Session; students: Doc<Student>[]; openId: string | null; onOpenStudent: (id: string) => void }
+interface Props {
+  session: Session;
+  students: Doc<Student>[];
+  version: number; // goes up when the students are read again: then the progress is read again too
+  openId: string | null;
+  onOpenStudent: (id: string) => void;
+  onParentLink: (s: Student) => void;
+}
 
-const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
+const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onParentLink }: Props) => {
   const { toast } = useToast();
   const [summaries, setSummaries] = useState<Record<string, Summary>>({});
   const [practices, setPractices] = useState<Record<string, Practice> | null>(null); // by username; null: not known
@@ -220,13 +220,15 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'cards' | 'table'>('cards');
   const latestLoad = useRef(0);
+  const latest = useRef(students);
+  latest.current = students;
 
   const load = useCallback(async () => {
     const mine = ++latestLoad.current;
     setLoading(true);
     const out: Record<string, Summary> = {};
     const bad = new Set<string>();
-    const queue = students.filter((s) => s.data.active !== false);
+    const queue = latest.current.filter((s) => s.data.active !== false);
     listPractice(session, queue.map((s) => s.data.username)).catch(() => null).then((all) => { if (mine === latestLoad.current) setPractices(all); });
     const worker = async () => {
       for (let s = queue.shift(); s; s = queue.shift()) {
@@ -242,9 +244,9 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
     setSummaries(out);
     setFailed(bad);
     setLoading(false);
-  }, [session, students]);
+  }, [session]);
 
-  useEffect(() => { if (students.length) load(); }, [load, students.length]);
+  useEffect(() => { if (students.length) load(); }, [load, version, students.length]);
 
   // Closing a student's record may follow a new lesson, so read the lessons again.
   const wasOpen = useRef<string | null>(null);
@@ -297,14 +299,13 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
     await navigator.clipboard.writeText(text);
     toast({ title: 'Copied', description: what });
   };
-  const copyParent = (s: Student) => copy(parentMessage(s), `A message for ${s.firstName}'s parent is copied. It has no password.`);
 
   return (
     <Card className="border border-amber-100 shadow-md rounded-3xl">
       <CardHeader className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
         <div>
           <CardTitle className="fd">Student progress</CardTitle>
-          <CardDescription>The lessons teachers record, and what each student does in the courses. Only teachers see this page.</CardDescription>
+          <CardDescription>The lessons teachers record, and what each student does in the courses. Only teachers see this page. “Parent link” gives a family their own page about their child.</CardDescription>
         </div>
         <div className="flex gap-2 flex-wrap">
           <Button variant="outline" onClick={() => copy(PARENTS_PAGE, 'The parents page link is copied.')}><Link2 className="h-4 w-4 mr-2" />Copy parents page link</Button>
@@ -380,7 +381,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
         ) : view === 'cards' ? (
           <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {rows.map(({ id, data }) => (
-              <StudentCard key={id} student={data} summary={summaries[id]} practice={practices ? practices[data.username] ?? null : undefined} failed={failed.has(id)} onOpen={() => onOpenStudent(id)} onCopy={() => copyParent(data)} />
+              <StudentCard key={id} student={data} summary={summaries[id]} practice={practices ? practices[data.username] ?? null : undefined} failed={failed.has(id)} onOpen={() => onOpenStudent(id)} onLink={() => onParentLink(data)} />
             ))}
           </ul>
         ) : (
@@ -423,7 +424,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
                           )}
                         </TableCell>
                       )}
-                      <TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => copyParent(s)}><Copy className="h-4 w-4 mr-2" />Parent link</Button></TableCell>
+                      <TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => onParentLink(s)}><HeartHandshake className="h-4 w-4 mr-2" />Parent link</Button>{s.familySentAt && <div className="mt-1 text-xs text-muted-foreground">Sent {formatDate(s.familySentAt)}</div>}</TableCell>
                     </TableRow>
                   );
                 })}

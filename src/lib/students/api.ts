@@ -60,6 +60,9 @@ export interface Student {
   createdAt: string;
   lastLoginAt: string;
   firstPasswordMadeAt?: string;
+  familyUid?: string; // the sign-in inside the family link, see family.ts
+  familyKey?: string;
+  familySentAt?: string; // when a teacher last sent the link
 }
 
 export interface ProgressEntry {
@@ -179,6 +182,9 @@ export async function findMyStudent(s: Session, username: string): Promise<Stude
     throw err;
   }
 }
+
+/** For a teacher, or for the student’s own. */
+export const getStudent = async (s: Session, username: string) => (await getDoc<Student>(`students/${username}`, await token(s)))?.data ?? null;
 
 export async function markPasswordChanged(s: Session, username: string) {
   await updateDoc(`students/${username}`, { mustChangePassword: false, lastLoginAt: now() }, await token(s));

@@ -123,7 +123,7 @@ const IslamHome = ({ greetingName, isAdmin, progress, memory, today, closed, onO
         onOpen={() => onOpen({ part: 'memorise' })}
       />
 
-      <StarsAndBadges stats={stats} badges={islamBadges(progress, memory)} />
+      <StarsAndBadges stats={stats} isAdmin={isAdmin} badges={islamBadges(progress, memory)} />
     </div>
   );
 };

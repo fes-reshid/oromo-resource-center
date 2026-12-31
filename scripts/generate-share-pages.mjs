@@ -71,6 +71,7 @@ const ROUTES = [
   '/ten-things',
   '/parents',
   '/listen',
+  '/family',
 ];
 
 const OVERRIDES = featuredEvent
@@ -107,6 +108,13 @@ OVERRIDES['/parents'] = {
 OVERRIDES['/listen'] = {
   title: 'Listen and learn: the words of salah | Oromo Resource Centre Inc',
   description: 'Hear every word of the salah, from wudu to the last du‘a, and watch the 9 conditions of salah. For children and families.',
+};
+
+// The page of one family. A search engine should not list it.
+OVERRIDES['/family'] = {
+  title: 'How your child is doing | Oromo Resource Centre Inc',
+  description: 'A page for your own family: your child’s stars, lessons and texts by heart, and the teacher’s words. Open it with the link you got.',
+  hidden: true,
 };
 
 function replaceMetaContent(html, property, newContent) {
@@ -153,6 +161,7 @@ for (const route of ROUTES) {
       html = replaceMetaContent(html, 'description', override.description);
       html = replaceMetaContent(html, 'og:description', override.description);
     }
+    if (override.hidden) html = html.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
     if (override.image) {
       html = replaceMetaContent(html, 'og:image', override.image);
       html = replaceMetaContent(html, 'twitter:image', override.image);

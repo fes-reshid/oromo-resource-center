@@ -10,8 +10,12 @@ rules_version = '2';
 //    see who else has checked in today. Nothing else about a student is
 //    exposed this way (not their real name, class, or any other record).
 //  - A student: read only their own record and their own progress, save what
-//    they do in the courses (stars, lessons, lines by heart), and mark their
-//    own password as changed. Nothing else.
+//    they do in the courses (stars, lessons, lines by heart), mark their own
+//    password as changed, and make the link for their family once. Nothing else.
+//  - A family, with that link: look at what their own child has learnt (the
+//    progress and the courses). The link signs in by itself, can change
+//    nothing, and shows no other details of the child. A teacher can also make
+//    it, and can replace it, which closes the old one.
 //  - A teacher or admin (a document admins/{their uid} exists): everything with
 //    students, registrations and logins, and saving their own course stars.
 //  - Only the lead admin (admins/{uid} with role "admin") can add or remove
@@ -32,6 +36,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/students/$(username)).data.uid == request.auth.uid
         && get(/databases/$(database)/documents/students/$(username)).data.active == true;
     }
+    // The sign-in inside a student's family link.
+    function isFamily(username) {
+      return signedIn()
+        && get(/databases/$(database)/documents/students/$(username)).data.familyUid == request.auth.uid
+        && get(/databases/$(database)/documents/students/$(username)).data.active == true;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function shortText(field, max) {
       return request.resource.data[field] is string && request.resource.data[field].size() <= max;
     }
@@ -53,7 +64,7 @@ service cloud.firestore {
       allow delete: if isLead() && resource.data.role == 'teacher';
       // A teacher marks their own first password as changed, nothing else.
       allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword'])
+        && changed().hasOnly(['mustChangePassword'])
         && request.resource.data.mustChangePassword == false;
 
       match /course/{id} {
@@ -92,19 +103,20 @@ service cloud.firestore {
       allow list, create, delete: if isAdmin();
       allow update: if isAdmin() || (
         signedIn() && resource.data.uid == request.auth.uid && resource.data.active == true
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['mustChangePassword', 'lastLoginAt'])
+        && (changed().hasOnly(['mustChangePassword', 'lastLoginAt'])
+          || (changed().hasOnly(['familyUid', 'familyKey']) && !('familyUid' in resource.data)
+            && shortText('familyUid', 128) && shortText('familyKey', 64)))
       );
 
       match /progress/{entryId} {
-        allow read: if isAdmin() || ownsStudent(username);
+        allow read: if isAdmin() || ownsStudent(username) || isFamily(username);
         allow write: if isAdmin();
       }
 
       // isAdmin() comes first: a teacher reads many at once, and Google allows
       // only 20 look-ups of other documents for one request.
       match /course/{id} {
-        allow read: if isAdmin() || ownsStudent(username);
+        allow read: if isAdmin() || ownsStudent(username) || isFamily(username);
         allow create, update: if ownsStudent(username) && isCourseRecord(id);
         allow write: if isAdmin();
       }

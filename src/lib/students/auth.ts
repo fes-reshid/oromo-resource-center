@@ -25,6 +25,12 @@ const FRIENDLY_ERRORS: Record<string, string> = {
   WEAK_PASSWORD: 'Please choose a password with at least 8 characters.',
 };
 
+export class LoginError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+  }
+}
+
 async function authPost<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
     method: 'POST',
@@ -35,7 +41,7 @@ async function authPost<T>(url: string, body: unknown): Promise<T> {
   if (!res.ok) {
     const code: string = data?.error?.message ?? 'UNKNOWN';
     const key = code.split(' ')[0].split(':')[0];
-    throw new Error(FRIENDLY_ERRORS[key] ?? 'Something went wrong. Please try again.');
+    throw new LoginError(key, FRIENDLY_ERRORS[key] ?? 'Something went wrong. Please try again.');
   }
   return data as T;
 }
@@ -46,6 +52,7 @@ interface TokenResponse {
   idToken: string;
   refreshToken: string;
   expiresIn: string;
+  displayName?: string;
 }
 
 const toSession = (r: TokenResponse): Session => ({
@@ -73,26 +80,37 @@ export function loadSession(): Session | null {
   }
 }
 
-export async function signInWithEmail(email: string, password: string): Promise<Session> {
+// Signs in without keeping it on this device, so whoever is signed in here stays signed in.
+export async function openLogin(email: string, password: string): Promise<{ session: Session; name: string }> {
   const r = await authPost<TokenResponse>(authUrl('signInWithPassword'), {
     email,
     password,
     returnSecureToken: true,
   });
-  const s = toSession(r);
-  saveSession(s);
-  return s;
+  return { session: toSession(r), name: r.displayName ?? '' };
+}
+
+export async function signInWithEmail(email: string, password: string): Promise<Session> {
+  const { session } = await openLogin(email, password);
+  saveSession(session);
+  return session;
 }
 
 // Creates a sign-in for someone else (used by the admin when giving a student
-// a login). This does not touch the admin's own session.
-export async function createLogin(email: string, password: string): Promise<string> {
+// a login, and for family links). This does not touch the session on this device.
+export async function createLogin(email: string, password: string, displayName?: string): Promise<string> {
   const r = await authPost<TokenResponse>(authUrl('signUp'), {
     email,
     password,
+    displayName,
     returnSecureToken: true,
   });
   return r.localId;
+}
+
+// Takes away the sign-in that this session belongs to.
+export async function deleteLogin(session: Session) {
+  await authPost(authUrl('delete'), { idToken: session.idToken });
 }
 
 export async function changeOwnPassword(session: Session, newPassword: string): Promise<Session> {

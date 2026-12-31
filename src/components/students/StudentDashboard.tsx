@@ -12,6 +12,7 @@ import type { Session } from '@/lib/students/auth';
 import { examMarkFrom, listProgress, myPractice, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
 import { examLine } from './CoursePractice';
+import { FamilyLinkCard } from './FamilyLink';
 import { attendanceTone, formatDate, scoreLabel, scoreTone } from './progressUi';
 
 interface Props {
@@ -80,6 +81,8 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
     listProgress(session, student.username).then(setEntries).catch((e) => setError(e.message));
     myPractice(session, student.username).then(setPractice).catch(() => undefined);
   }, [session, student.username]);
+  // “Show my family” in the course comes straight to that card.
+  useEffect(() => { if (window.location.hash === '#family') document.getElementById('family')?.scrollIntoView({ block: 'center' }); }, []);
 
   const summary = useMemo(() => {
     const list = entries?.map((e) => e.data) ?? [];
@@ -131,6 +134,8 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
       <div className="grid gap-4 lg:grid-cols-3">
         {COURSES.map((c) => <CourseButton key={c.id} {...c} done={practice?.courses.find((x) => x.id === c.id)} exam={c.id === 'salah' ? exam : undefined} onOpen={() => onOpenCourse(c.id)} />)}
       </div>
+
+      <FamilyLinkCard session={session} student={student} />
 
       {error && <p className="text-destructive">{error}</p>}
 

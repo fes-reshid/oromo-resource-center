@@ -126,7 +126,7 @@ const WuduHome = ({ greetingName, isAdmin, progress, memory, today, closed, onOp
         onOpen={() => onOpen({ part: 'memorise' })}
       />
 
-      <StarsAndBadges stats={stats} badges={wuduBadges(progress, memory)} />
+      <StarsAndBadges stats={stats} isAdmin={isAdmin} badges={wuduBadges(progress, memory)} />
     </div>
   );
 };

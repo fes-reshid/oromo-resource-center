@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Copy, Mail, MessageSquare, Send } from 'lucide-react';
+import { CheckCircle2, Copy, HeartHandshake, Mail, MessageSquare, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,17 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import { makeFreshFirstPassword, type FreshLogin, type Student } from '@/lib/students/api';
+import { SEND_FROM, firstNameOf, gmailBroadcastLink, gmailLink, joinNames, validEmail } from '@/lib/students/contact';
 import type { Doc } from '@/lib/students/firestore';
+import { formatDate } from './progressUi';
 
-// Gmail account the family emails open in (it must be signed in in this browser).
-const SEND_FROM = 'orcmasjid@gmail.com';
 const SITE_LINK = 'https://oromorc.org/students';
 const WHATSAPP_LINK = 'https://chat.whatsapp.com/CSTxqbN7D5mChLLTg1uPim';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-const validEmail = (e: string) => EMAIL_RE.test(e.trim()) && !/\.@|@\./.test(e);
 const phoneKey = (p: string) => (p || '').replace(/\D/g, '').slice(-9);
-const titleCase = (s: string) => s.trim().toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 
 interface Family {
   key: string;
@@ -64,7 +61,7 @@ export function groupFamilies(students: Doc<Student>[]): Family[] {
       const parentName = children.map((c) => c.data.parentName).find((n) => n && n.trim()) || '';
       return {
         key,
-        parent: titleCase(parentName.split(/\s+/)[0] || ''),
+        parent: firstNameOf(parentName),
         emails,
         phone: children.map((c) => c.data.parentPhone).find((p) => phoneKey(p).length === 9) || '',
         children: [...children].sort((a, b) => a.data.firstName.localeCompare(b.data.firstName)),
@@ -72,9 +69,6 @@ export function groupFamilies(students: Doc<Student>[]): Family[] {
     })
     .sort((a, b) => a.parent.localeCompare(b.parent));
 }
-
-const joinNames = (names: string[]) =>
-  names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
 export function emailFor(parent: string, logins: FreshLogin[], program = '') {
   const names = logins.map((l) => l.firstName);
@@ -105,22 +99,20 @@ const textFor = (logins: FreshLogin[]) =>
   logins.map((l) => `${l.firstName}: username ${l.username}, password ${l.password}`).join('. ') +
   `. They choose a new password the first time. Please also join our parents' WhatsApp group: ${WHATSAPP_LINK} ORC`;
 
-const gmailLink = (to: string[], subject: string, body: string) =>
-  `https://mail.google.com/mail/?authuser=${encodeURIComponent(SEND_FROM)}&view=cm&fs=1` +
-  `&to=${encodeURIComponent(to.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-// Everyone goes on Bcc, so no family sees anyone else's email address.
-const gmailBroadcastLink = (bcc: string[], subject: string, body: string) =>
-  `https://mail.google.com/mail/?authuser=${encodeURIComponent(SEND_FROM)}&view=cm&fs=1` +
-  `&bcc=${encodeURIComponent(bcc.join(','))}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
 interface Result {
   family: Family;
   logins: FreshLogin[];
   skipped: string[];
 }
 
-const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; students: Doc<Student>[]; onChanged: () => void }) => {
+interface Props {
+  session: Session;
+  students: Doc<Student>[];
+  onChanged: () => void;
+  onParentLink: (families: Student[][]) => void; // this family, and after it the others that have no link yet
+}
+
+const FamilyEmailPanel = ({ session, students, onChanged, onParentLink }: Props) => {
   const { toast } = useToast();
   const families = useMemo(() => groupFamilies(students), [students]);
   const allFamilyEmails = useMemo(() => [...new Set(families.flatMap((f) => f.emails))], [families]);
@@ -132,6 +124,8 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
   const [broadcastSubject, setBroadcastSubject] = useState('');
   const [broadcastBody, setBroadcastBody] = useState('');
 
+  const linkSent = (f: Family) => f.children.every((c) => c.data.familySentAt);
+  const sendLinks = (f: Family) => onParentLink([f, ...families.filter((x) => x !== f && !linkSent(x))].map((x) => x.children.map((c) => c.data)));
   const waiting = (f: Family) => f.children.filter((c) => !c.data.lastLoginAt && c.data.mustChangePassword !== false);
 
   const run = async (f: Family) => {
@@ -169,10 +163,11 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
     <Card className="border border-amber-100 shadow-md rounded-3xl">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle className="fd flex items-center gap-2"><Mail className="h-5 w-5" />Email families their logins</CardTitle>
+          <CardTitle className="fd flex items-center gap-2"><Mail className="h-5 w-5" />Write to families</CardTitle>
           <CardDescription>
             Press <b>Email family</b> to make fresh first passwords for that family's children and open a finished email
             in {SEND_FROM}'s Gmail. Check it and press Send. Children who have already signed in are left as they are.
+            Press <b>Parent link</b> to send the parents a link to their child's progress. They need no password for it.
           </CardDescription>
         </div>
         <Button
@@ -205,15 +200,19 @@ const FamilyEmailPanel = ({ session, students, onChanged }: { session: Session; 
               {!sent && open.length > 0 && open.every((c) => c.data.firstPasswordMadeAt) && (
                 <span className="text-xs text-amber-700">New passwords made {new Date(open.map((c) => c.data.firstPasswordMadeAt as string).sort().pop() as string).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
               )}
-              {sent ? (
-                <span className="text-sm text-emerald-700 flex items-center gap-1"><CheckCircle2 className="h-4 w-4" />Opened in Gmail</span>
-              ) : open.length === 0 ? (
-                <span className="text-sm text-muted-foreground">All signed in</span>
-              ) : (
-                <Button size="sm" onClick={() => setConfirm(f)}>
-                  {f.emails.length ? <><Mail className="h-4 w-4 mr-2" />Email family</> : <><MessageSquare className="h-4 w-4 mr-2" />Make text</>}
-                </Button>
-              )}
+              <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                {sent ? (
+                  <span className="text-sm text-emerald-700 flex items-center gap-1"><CheckCircle2 className="h-4 w-4" />Opened in Gmail</span>
+                ) : open.length === 0 ? (
+                  <span className="text-sm text-muted-foreground">All signed in</span>
+                ) : (
+                  <Button size="sm" onClick={() => setConfirm(f)}>
+                    {f.emails.length ? <><Mail className="h-4 w-4 mr-2" />Email family</> : <><MessageSquare className="h-4 w-4 mr-2" />Make text</>}
+                  </Button>
+                )}
+                <Button size="sm" variant="outline" onClick={() => sendLinks(f)}><HeartHandshake className="h-4 w-4 mr-2" />Parent link</Button>
+                {linkSent(f) && <span className="text-xs text-muted-foreground">Sent {formatDate(f.children.map((c) => c.data.familySentAt as string).sort()[0])}</span>}
+              </div>
             </div>
           );
         })}

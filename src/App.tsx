@@ -30,6 +30,7 @@ import NotFound from "./pages/NotFound";
 // Loaded when they are opened, because they bring the course lessons with them.
 const Parents = lazy(() => import("./pages/Parents"));
 const Listen = lazy(() => import("./pages/Listen"));
+const Family = lazy(() => import("./pages/Family"));
 
 const queryClient = new QueryClient();
 
@@ -64,6 +65,7 @@ const App = () => (
             <Route path="/ten-things" element={<Navigate to="/course?course=islam" replace />} />
             <Route path="/parents" element={<Suspense fallback={null}><Parents /></Suspense>} />
             <Route path="/listen" element={<Suspense fallback={null}><Listen /></Suspense>} />
+            <Route path="/family" element={<Suspense fallback={null}><Family /></Suspense>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
