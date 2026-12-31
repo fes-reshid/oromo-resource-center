@@ -1,6 +1,6 @@
 import { readText, writeText } from './device';
 
-// One person's record in the courses: stars, finished lessons, lines known by heart and today's three tasks.
+// One person's record in the courses: stars, finished lessons, lines known by heart, the examination and today's three tasks.
 // The device keeps every part under a name of its own. In the account all of it is one document (account.ts).
 
 export interface GameProgress {
@@ -17,11 +17,28 @@ export type CourseId = 'salah' | 'wudu' | 'islam';
 export type DailyTask = 'lesson' | 'lines' | 'salah' | 'wudu' | 'stories';
 export interface Ticks { date: string; done: DailyTask[] }
 
+/** The final examination of the Salah Course. Dates are local, YYYY-MM-DD, and empty before the day has come. */
+export interface ExamResult {
+  marks: Record<string, number>; // the best go at the questions: the marks for each part
+  on: string; // the day of that go
+  tries: number;
+  prayed: string; // the day the two rak‘ahs went to the teacher
+  way: '' | 'film' | 'class'; // on film, or in front of the teacher
+}
+
+/** One go at the questions. It stays on this device. */
+export interface ExamPaper {
+  seed: string; // which questions; empty before the first go
+  answers: Record<string, string>;
+  finished: boolean;
+}
+
 export interface CourseRecord {
   salah: GameProgress;
   wudu: GameProgress;
   islam: GameProgress;
   byHeart: Memory; // a line known in one course is known in the others
+  exam: ExamResult;
   salahToday: Ticks;
   wuduToday: Ticks;
   islamToday: Ticks;
@@ -45,6 +62,8 @@ export const storeOf = (course: CourseId, key: string) => (course === 'salah' ? 
 export const progressAt = (store: string) => `orc-course-2027-game:${store}`;
 export const memoryAt = (key: string) => `orc-memorise:${key}`;
 export const ticksAt = (store: string) => `orc-course-today:${store}`;
+export const examAt = (key: string) => `orc-exam:${key}`;
+export const paperAt = (key: string) => `orc-exam-paper:${key}`;
 
 // ---------------------------------------------------------------------------
 // Reading: anything that is damaged or strange is left out
@@ -60,6 +79,7 @@ const parse = (text: string | null): unknown => {
 const fields = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
 const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 const numbers = (v: unknown) => Object.fromEntries(Object.entries(fields(v)).filter(([, n]) => typeof n === 'number')) as Record<string, number>;
+const date = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v : '');
 
 const cleanProgress = (v: unknown): GameProgress => {
   const { done, correct, quizBest, games } = fields(v);
@@ -67,17 +87,30 @@ const cleanProgress = (v: unknown): GameProgress => {
 };
 const cleanMemory = (v: unknown): Memory => Object.fromEntries(Object.entries(fields(v)).flatMap(([id, r]) => {
   const { step, due } = fields(r);
-  return typeof step === 'number' && GAPS[step] && typeof due === 'string' && /^\d{4}-\d\d-\d\d$/.test(due) ? [[id, { step, due }]] : [];
+  return typeof step === 'number' && GAPS[step] && date(due) ? [[id, { step, due: date(due) }]] : [];
 }));
 const cleanTicks = (v: unknown): Ticks => {
-  const { date, done } = fields(v);
-  return { date: typeof date === 'string' ? date : '', done: texts(done) as DailyTask[] };
+  const { date: day, done } = fields(v);
+  return { date: typeof day === 'string' ? day : '', done: texts(done) as DailyTask[] };
+};
+const cleanExam = (v: unknown): ExamResult => {
+  const { marks, on, tries, prayed, way } = fields(v);
+  return { marks: numbers(marks), on: date(on), tries: typeof tries === 'number' ? tries : 0, prayed: date(prayed), way: date(prayed) && (way === 'film' || way === 'class') ? way : '' };
 };
 
 /** The first version of the course kept only a list of finished lessons, under another name. */
 export const progressFrom = (text: string | null, store: string) => cleanProgress(text ? parse(text) : { done: parse(readText(`orc-course-2027-done:${store}`)) });
 export const memoryFrom = (text: string | null) => cleanMemory(parse(text));
 export const ticksFrom = (text: string | null) => cleanTicks(parse(text));
+export const examFrom = (text: string | null) => cleanExam(parse(text));
+export const paperFrom = (text: string | null): ExamPaper => {
+  const { seed, answers, finished } = fields(parse(text));
+  return {
+    seed: typeof seed === 'string' ? seed : '',
+    answers: Object.fromEntries(Object.entries(fields(answers)).filter(([, a]) => typeof a === 'string')) as Record<string, string>,
+    finished: finished === true,
+  };
+};
 
 // ---------------------------------------------------------------------------
 // Joining the records of two devices: whatever was won on either of them stays won
@@ -102,6 +135,22 @@ const joinTicks = (a: Ticks, b: Ticks): Ticks => {
   return [a, b].find((t) => t.date === dayFromNow()) ?? (a.date > b.date ? a : b);
 };
 
+export const sumOf = (marks: Record<string, number>) => Object.values(marks).reduce((a, b) => a + b, 0);
+
+/** True when ‘b’ is the go that counts: the better one, or the earlier one when they are equal. The last line only makes sure that every device picks the same. */
+const isBetterGo = (a: ExamResult, b: ExamResult) => {
+  const more = sumOf(b.marks) - sumOf(a.marks);
+  if (more) return more > 0;
+  if (a.on !== b.on) return b.on !== '' && (a.on === '' || b.on < a.on);
+  return JSON.stringify(inOrder(b.marks)) > JSON.stringify(inOrder(a.marks));
+};
+/** For the two rak‘ahs it is the last time that they went to the teacher, and a film before “in class”. */
+const joinExam = (a: ExamResult, b: ExamResult): ExamResult => {
+  const { marks, on } = isBetterGo(a, b) ? b : a;
+  const { prayed, way } = `${b.prayed} ${b.way}` > `${a.prayed} ${a.way}` ? b : a;
+  return { marks, on, tries: Math.max(a.tries, b.tries), prayed, way };
+};
+
 // ---------------------------------------------------------------------------
 // The whole record
 // ---------------------------------------------------------------------------
@@ -122,6 +171,7 @@ const PARTS: { [K in keyof CourseRecord]: Part<CourseRecord[K]> } = {
   wudu: progressPart('wudu'),
   islam: progressPart('islam'),
   byHeart: { at: memoryAt, read: (key) => memoryFrom(readText(memoryAt(key))), clean: cleanMemory, join: joinMemory },
+  exam: { at: examAt, read: (key) => examFrom(readText(examAt(key))), clean: cleanExam, join: joinExam },
   salahToday: ticksPart('salah'),
   wuduToday: ticksPart('wudu'),
   islamToday: ticksPart('islam'),

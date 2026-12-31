@@ -3,7 +3,7 @@ import { lessonDone, nextStop } from '@/components/course/topicProgress';
 import { LEVELS, levelFor, totalStars, totalXp, type Level } from '@/components/course/useCourseProgress';
 import { ISLAM, ISLAM_LEVELS } from '@/components/course/islamBook';
 import { WUDU, WUDU_LEVELS } from '@/components/course/wuduBook';
-import type { CourseRecord, GameProgress, Memory } from './record';
+import type { CourseRecord, ExamResult, GameProgress, Memory } from './record';
 
 // What someone has done in the courses, for teachers and for “My portal”.
 // It needs the lessons of all the courses, so load it only when it is shown: await import('@/lib/course/summary').
@@ -26,6 +26,7 @@ export interface Practice {
   stars: number;
   lines: number;
   started: boolean;
+  exam: ExamResult; // the final examination of the Salah Course
   lastOn?: string; // when the account last got something new
 }
 
@@ -46,9 +47,9 @@ const summaryOf = (book: CourseBook, progress: GameProgress, memory: Memory, lev
   };
 };
 
-export function practiceFrom({ salah, wudu, islam, byHeart }: CourseRecord, lastOn?: string): Practice {
+export function practiceFrom({ salah, wudu, islam, byHeart, exam }: CourseRecord, lastOn?: string): Practice {
   const courses = [summaryOf(SALAH, salah, byHeart, LEVELS), summaryOf(WUDU, wudu, byHeart, WUDU_LEVELS), summaryOf(ISLAM, islam, byHeart, ISLAM_LEVELS)];
   const stars = courses.reduce((n, c) => n + c.stars, 0);
   const lines = new Set([SALAH, WUDU, ISLAM].flatMap(linesOf).filter((i) => byHeart[i.id]).map((i) => i.id)).size;
-  return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, lastOn };
+  return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, exam, lastOn };
 }

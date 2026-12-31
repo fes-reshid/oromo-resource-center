@@ -15,7 +15,7 @@ export const ISLAM: CourseBook = {
   shelves: [{ id: 'is-ten', title: 'The ten things' }, ...ISLAM_TOPICS],
   passages: ISLAM_PASSAGES,
   byHeart: 'أَحْفَظُ دِينِي',
-  final: { key: 'final-islam-challenge', count: 15, first: 'Finish every lesson in Parts 1, 2 and 3 first.', questions: questionsOf(ISLAM_TOPICS) },
+  final: { key: 'final-islam-challenge', title: 'The final challenge', count: 15, questions: questionsOf(ISLAM_TOPICS) },
 };
 
 // Progress keys of the pages this course has of its own. All of them hold stars, 1 to 3.

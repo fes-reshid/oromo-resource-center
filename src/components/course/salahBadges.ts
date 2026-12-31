@@ -1,15 +1,16 @@
-import { BookOpenCheck, Ear, Flower2, Footprints, Heart, Landmark, Moon, ScrollText, Sprout, Star, Sun, TreePine, type LucideIcon } from 'lucide-react';
+import { BookOpenCheck, Ear, Flower2, Footprints, Heart, HeartHandshake, Landmark, Moon, PenLine, ScrollText, Sprout, Star, Sun, TreePine, type LucideIcon } from 'lucide-react';
 import { PARTS } from '@/content/course-plan';
 import { PASSAGES } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
 import { PRAYERS } from '@/content/salah-walk';
 import { SALAH_LESSONS, lessonDone, topicDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
+import type { ExamResult } from './useExam';
 import type { Memory } from './useMemory';
 
 export interface SalahBadge { title: string; how: string; icon: LucideIcon; won: boolean }
 
-export function salahBadges(p: GameProgress, m: Memory): SalahBadge[] {
+export function salahBadges(p: GameProgress, m: Memory, exam: ExamResult): SalahBadge[] {
   const byHeart = (id: string) => PASSAGES.find((x) => x.id === id)!.items.every((i) => m[i.id]);
   const lines = Object.keys(m).length;
   const part = (n: number) => PARTS[n - 1].topics.every((id) => topicDone(TOPICS.find((t) => t.id === id)!, p));
@@ -26,5 +27,7 @@ export function salahBadges(p: GameProgress, m: Memory): SalahBadge[] {
     { title: 'Said it aloud', how: 'Say a text to someone with no help', icon: Ear, won: PASSAGES.some((x) => p.games[`heart-${x.id}-say`] === 3) },
     { title: 'Five prayers', how: 'Practise all five', icon: Moon, won: PRAYERS.every((x) => `pray-${x.id}` in p.games) },
     { title: 'From my heart', how: 'Practise a whole salah from memory', icon: Heart, won: PRAYERS.some((x) => p.games[`pray-${x.id}`] === 3) },
+    { title: 'Six windows', how: 'Finish the questions of the final examination', icon: PenLine, won: exam.tries > 0 },
+    { title: 'My two rak‘ahs', how: 'Show your salah to your teacher', icon: HeartHandshake, won: exam.prayed !== '' },
   ];
 }

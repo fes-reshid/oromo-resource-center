@@ -13,7 +13,7 @@ export interface CourseBook {
   shelves: Pick<Topic, 'id' | 'title'>[]; // the headings over the texts to learn by heart
   passages: Passage[];
   byHeart: string; // the Arabic over the list of texts
-  final: { key: string; count: number; first: string; questions: { key: string; list: QuizQuestion[] }[] }; // first: what to finish before it opens
+  final: { key: string; title: string; count: number; questions: { key: string; list: QuizQuestion[] }[] }; // it opens when every topic is finished
 }
 
 export const lessonsOf = (b: CourseBook) => b.topics.flatMap((t) => t.lessons);
@@ -29,5 +29,5 @@ export const SALAH: CourseBook = {
   shelves: TOPICS,
   passages: PASSAGES,
   byHeart: 'أَحْفَظُ صَلَاتِي',
-  final: { key: FINAL_KEY, count: 15, first: 'Finish every lesson in Parts 1, 2 and 3 first.', questions: questionsOf(TOPICS) },
+  final: { key: FINAL_KEY, title: 'The final examination', count: 15, questions: questionsOf(TOPICS) },
 };

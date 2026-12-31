@@ -389,7 +389,8 @@ const GameView = ({ game, best, onResult, onBack }: { game: Game; best: number |
 
 const OTHERS: Record<string, ComponentType<CourseProps>> = { wudu: lazy(() => import('./WuduCourse')), islam: lazy(() => import('./IslamCourse')) };
 
-const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPortal }: CourseProps) => {
+const SalahView = (props: CourseProps) => {
+  const { progressKey, isAdmin } = props;
   const [params, setParams] = useSearchParams();
   const { progress, markCorrect, setDone, recordQuiz, recordGame } = useCourseProgress(progressKey);
   const { news } = useAccount();
@@ -412,17 +413,7 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
   };
 
   const course = (
-    <SalahCourse
-      progressKey={progressKey}
-      greetingName={greetingName}
-      isAdmin={isAdmin}
-      progress={progress}
-      onGame={recordGame}
-      onCorrect={markCorrect}
-      onQuiz={recordQuiz}
-      onBackToPortal={onBackToPortal}
-      onSignOut={onSignOut}
-    />
+    <SalahCourse {...props} progress={progress} onGame={recordGame} onCorrect={markCorrect} onQuiz={recordQuiz} />
   );
 
   const levelUp = <LevelUp key={news} xp={totalXp(progress)} />;
@@ -473,7 +464,7 @@ const SalahView = ({ progressKey, greetingName, isAdmin, onSignOut, onBackToPort
 
         <Minimisable id="student-course" title="The Salah Course, as students see it">
           <section aria-label="The course students see" className="space-y-4">
-            <p className="text-sm text-muted-foreground">This is the course students see. They open the lessons of a topic in order; you can open any of them. Everything below it is for teachers only.</p>
+            <p className="text-sm text-muted-foreground">This is the course students see. For them, a topic opens when they have finished the one before it, and the final examination opens at the end. You can open everything. What is below it is for teachers only.</p>
             {course}
           </section>
         </Minimisable>

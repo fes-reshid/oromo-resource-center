@@ -1,7 +1,7 @@
 import { ArrowRight, BookHeart, BookOpen, ShieldCheck, Sprout, Star } from 'lucide-react';
 import { ISLAM_PARTS, ISLAM_TOPICS, NOTE, POSTER, TEN } from '@/content/islam-course';
 import { HangingLantern } from './CourseArt';
-import type { HomeProps } from './CourseFrame';
+import type { Closed, HomeProps } from './CourseFrame';
 import { lessonsOf, linesOf } from './courseBook';
 import { Stars } from './games';
 import { ArabicTag, ByHeartBand, FinalCard, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
@@ -23,20 +23,20 @@ const statsOf = (progress: GameProgress, memory: Memory): Stat[] => [
 ];
 
 /** The poster comes first, then its shields. After that, the texts. */
-const rememberTask = (progress: GameProgress, memory: Memory): Omit<Task, 'id' | 'title'> => {
+const rememberTask = (progress: GameProgress, memory: Memory, closed: Closed): Omit<Task, 'id' | 'title'> => {
   if (!(POSTER_READ in progress.games)) return { text: 'Open all ten numbers of the living poster', to: { part: 'poster' } };
   if ((progress.games[SHIELDS] ?? 0) < 3) return { text: 'Say the ten things and win the ten shields', to: { part: 'shields' } };
   const due = LINES.filter((i) => isDue(memory[i.id])).length;
   if (due) return { text: `Say ${due === 1 ? 'one line' : `${due} lines`} again from your heart`, to: { part: 'memorise', play: 'review' } };
-  const fresh = ISLAM.passages.find((p) => p.items.some((i) => !memory[i.id]));
+  const fresh = ISLAM.passages.find((p) => !closed.text(p) && p.items.some((i) => !memory[i.id]));
   return fresh ? { text: `Learn “${fresh.title}”`, to: { part: 'memorise', text: fresh.id, play: 'steps' } } : { text: 'Say any text you like', to: { part: 'memorise' } };
 };
 
-const tasksOf = (progress: GameProgress, memory: Memory): Task[] => {
+const tasksOf = (progress: GameProgress, memory: Memory, closed: Closed): Task[] => {
   const stop = nextStop(progress, ISLAM_TOPICS);
   return [
     { id: 'lesson', title: 'Learn', text: stop ? `${stop.title} (${stop.topic.title})` : 'You finished every lesson. Try the final challenge.', to: stop ? { topic: stop.topic.id, part: stop.part } : { part: 'final' } },
-    { id: 'lines', title: 'Remember', ...rememberTask(progress, memory) },
+    { id: 'lines', title: 'Remember', ...rememberTask(progress, memory, closed) },
     { id: 'stories', title: 'Think', text: 'Ten little stories: what would I do?', to: { part: 'stories' } },
   ];
 };
@@ -61,9 +61,8 @@ const PosterBand = ({ known, onOpen }: { known: number; onOpen: () => void }) =>
   </section>
 );
 
-const IslamHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
+const IslamHome = ({ greetingName, isAdmin, progress, memory, today, closed, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
   const stats = statsOf(progress, memory);
-  const finalOpen = isAdmin || LESSONS.every((l) => lessonDone(l, progress));
   return (
     <div className="space-y-7 md:space-y-10">
       <HomeHero
@@ -77,7 +76,7 @@ const IslamHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onB
           </>
         )}
         stats={stats}
-        tasks={tasksOf(progress, memory)}
+        tasks={tasksOf(progress, memory, closed)}
         {...{ greetingName, isAdmin, today, onOpen, onBackToPortal, onSignOut }}
       />
 
@@ -88,7 +87,7 @@ const IslamHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onB
           key={part.number}
           part={part}
           cards={part.topics.length
-            ? part.topics.map((id) => <TopicCard key={id} topic={ISLAM_TOPICS.find((t) => t.id === id)!} progress={progress} onOpen={() => onOpen({ topic: id })} />)
+            ? ISLAM_TOPICS.filter((t) => part.topics.includes(t.id)).map((t) => <TopicCard key={t.id} topic={t} after={closed.topic(t)} progress={progress} onOpen={() => onOpen({ topic: t.id })} />)
             : [
               <PictureCard
                 key="shields"
@@ -111,7 +110,7 @@ const IslamHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onB
                 action={<Go>Read</Go>}
                 onOpen={() => onOpen({ part: 'stories' })}
               />,
-              <FinalCard key="final" best={progress.quizBest[ISLAM.final.key] ?? 0} open={finalOpen} questions={ISLAM.final.count} onOpen={() => onOpen({ part: 'final' })} />,
+              <FinalCard key="final" best={progress.quizBest[ISLAM.final.key] ?? 0} after={closed.final} questions={ISLAM.final.count} onOpen={() => onOpen({ part: 'final' })} />,
             ]}
         />
       ))}

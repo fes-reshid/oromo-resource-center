@@ -7,10 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { CourseSummary } from '@/lib/course/summary';
+import type { CourseSummary, Practice } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
-import { listProgress, myPractice, type ProgressEntry, type Student } from '@/lib/students/api';
+import { examMarkFrom, listProgress, myPractice, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
+import { examLine } from './CoursePractice';
 import { attendanceTone, formatDate, scoreLabel, scoreTone } from './progressUi';
 
 interface Props {
@@ -43,7 +44,7 @@ const COURSES = [
 ] as const;
 
 /** Opens a course, and shows how far the student is in it. */
-const CourseButton = ({ title, line, icon: Icon, done, onOpen }: { title: string; line: string; icon: typeof Star; done?: CourseSummary; onOpen: () => void }) => (
+const CourseButton = ({ title, line, icon: Icon, done, exam, onOpen }: { title: string; line: string; icon: typeof Star; done?: CourseSummary; exam?: string; onOpen: () => void }) => (
   <button
     type="button"
     onClick={onOpen}
@@ -64,6 +65,7 @@ const CourseButton = ({ title, line, icon: Icon, done, onOpen }: { title: string
       <span className="block w-full">
         <span aria-hidden className="block h-2.5 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full bg-amber-300" style={{ width: `${(done.lessons / done.allLessons) * 100}%` }} /></span>
         <span className="mt-2 block text-sm font-semibold">{done.lessons} of {done.allLessons} lessons, {done.stars} {done.stars === 1 ? 'star' : 'stars'}, {done.lines} of {done.allLines} lines by heart</span>
+        {exam && <span className="mt-1 block text-sm font-semibold text-amber-200">Final examination: {exam}</span>}
       </span>
     )}
   </button>
@@ -71,12 +73,12 @@ const CourseButton = ({ title, line, icon: Icon, done, onOpen }: { title: string
 
 const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, onSignOut }: Props) => {
   const [entries, setEntries] = useState<Doc<ProgressEntry>[] | null>(null);
-  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+  const [practice, setPractice] = useState<Practice | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     listProgress(session, student.username).then(setEntries).catch((e) => setError(e.message));
-    myPractice(session, student.username).then((p) => setCourses(p.courses)).catch(() => undefined);
+    myPractice(session, student.username).then(setPractice).catch(() => undefined);
   }, [session, student.username]);
 
   const summary = useMemo(() => {
@@ -107,6 +109,7 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
     };
   }, [entries]);
 
+  const exam = examLine(practice?.exam, examMarkFrom((entries ?? []).map((e) => e.data)));
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -126,7 +129,7 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {COURSES.map((c) => <CourseButton key={c.id} {...c} done={courses?.find((x) => x.id === c.id)} onOpen={() => onOpenCourse(c.id)} />)}
+        {COURSES.map((c) => <CourseButton key={c.id} {...c} done={practice?.courses.find((x) => x.id === c.id)} exam={c.id === 'salah' ? exam : undefined} onOpen={() => onOpenCourse(c.id)} />)}
       </div>
 
       {error && <p className="text-destructive">{error}</p>}
@@ -198,7 +201,7 @@ const StudentDashboard = ({ session, student, onChangePassword, onOpenCourse, on
                           )}
                         </div>
                         {e.topic && <p className="mt-1">{e.topic}</p>}
-                        {e.comment && <p className="mt-1 text-muted-foreground italic">“{e.comment}”{e.teacher ? ` — ${e.teacher}` : ''}</p>}
+                        {e.comment && <p className="mt-1 whitespace-pre-line text-muted-foreground italic">“{e.comment}”{e.teacher ? ` — ${e.teacher}` : ''}</p>}
                       </li>
                     ))}
                   </ol>

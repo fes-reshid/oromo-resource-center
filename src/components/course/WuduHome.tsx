@@ -1,6 +1,6 @@
 import { ArrowRight, BookHeart, BookOpen, Droplet, Droplets, Play, Star } from 'lucide-react';
 import { DUA, DUA_TITLE, DUA_VIDEO, WUDU_PARTS, WUDU_TOPICS } from '@/content/wudu-course';
-import type { HomeProps } from './CourseFrame';
+import type { Closed, HomeProps } from './CourseFrame';
 import { lessonsOf, linesOf } from './courseBook';
 import { ArabicTag, ByHeartBand, FinalCard, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
 import { HangingLantern } from './CourseArt';
@@ -23,20 +23,20 @@ const statsOf = (progress: GameProgress, memory: Memory): Stat[] => [
 ];
 
 /** The du‘a comes first: with the teacher, then with the lamps. After that, the other texts. */
-const rememberTask = (progress: GameProgress, memory: Memory): Omit<Task, 'id' | 'title'> => {
+const rememberTask = (progress: GameProgress, memory: Memory, closed: Closed): Omit<Task, 'id' | 'title'> => {
   if (!(WATCHED in progress.games)) return { text: 'Say the du‘a after wudu with our teacher', to: { part: 'dua' } };
   if ((progress.games[LAMPS] ?? 0) < 3) return { text: 'Say the du‘a and light the eight lamps', to: { part: 'lamps' } };
   const due = LINES.filter((i) => isDue(memory[i.id])).length;
   if (due) return { text: `Say ${due === 1 ? 'one line' : `${due} lines`} again from your heart`, to: { part: 'memorise', play: 'review' } };
-  const fresh = WUDU.passages.find((p) => p.items.some((i) => !memory[i.id]));
+  const fresh = WUDU.passages.find((p) => !closed.text(p) && p.items.some((i) => !memory[i.id]));
   return fresh ? { text: `Learn “${fresh.title}”`, to: { part: 'memorise', text: fresh.id, play: 'steps' } } : { text: 'Say any text you like', to: { part: 'memorise' } };
 };
 
-const tasksOf = (progress: GameProgress, memory: Memory): Task[] => {
+const tasksOf = (progress: GameProgress, memory: Memory, closed: Closed): Task[] => {
   const stop = nextStop(progress, WUDU_TOPICS);
   return [
     { id: 'lesson', title: 'Learn', text: stop ? `${stop.title} (${stop.topic.title})` : 'You finished every lesson. Try the final challenge.', to: stop ? { topic: stop.topic.id, part: stop.part } : { part: 'final' } },
-    { id: 'lines', title: 'Remember', ...rememberTask(progress, memory) },
+    { id: 'lines', title: 'Remember', ...rememberTask(progress, memory, closed) },
     { id: 'wudu', title: 'Practise', text: 'Make a whole wudu, step by step', to: { part: 'wudu' } },
   ];
 };
@@ -64,9 +64,8 @@ const DuaBand = ({ watched, onOpen }: { watched: boolean; onOpen: () => void }) 
   </section>
 );
 
-const WuduHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
+const WuduHome = ({ greetingName, isAdmin, progress, memory, today, closed, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
   const stats = statsOf(progress, memory);
-  const finalOpen = isAdmin || LESSONS.every((l) => lessonDone(l, progress));
   return (
     <div className="space-y-7 md:space-y-10">
       <HomeHero
@@ -80,7 +79,7 @@ const WuduHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBa
           </>
         )}
         stats={stats}
-        tasks={tasksOf(progress, memory)}
+        tasks={tasksOf(progress, memory, closed)}
         {...{ greetingName, isAdmin, today, onOpen, onBackToPortal, onSignOut }}
       />
 
@@ -91,7 +90,7 @@ const WuduHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBa
           key={part.number}
           part={part}
           cards={part.topics.length
-            ? part.topics.map((id) => <TopicCard key={id} topic={WUDU_TOPICS.find((t) => t.id === id)!} progress={progress} onOpen={() => onOpen({ topic: id })} />)
+            ? WUDU_TOPICS.filter((t) => part.topics.includes(t.id)).map((t) => <TopicCard key={t.id} topic={t} after={closed.topic(t)} progress={progress} onOpen={() => onOpen({ topic: t.id })} />)
             : [
               <PictureCard
                 key="wudu"
@@ -114,7 +113,7 @@ const WuduHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBa
                 action={<Go>Light them</Go>}
                 onOpen={() => onOpen({ part: 'lamps' })}
               />,
-              <FinalCard key="final" best={progress.quizBest[WUDU.final.key] ?? 0} open={finalOpen} questions={WUDU.final.count} onOpen={() => onOpen({ part: 'final' })} />,
+              <FinalCard key="final" best={progress.quizBest[WUDU.final.key] ?? 0} after={closed.final} questions={WUDU.final.count} onOpen={() => onOpen({ part: 'final' })} />,
             ]}
         />
       ))}

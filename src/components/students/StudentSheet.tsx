@@ -10,14 +10,16 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { RAKAH_TOPIC, RAKAH_TOTAL } from '@/content/salah-exam';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import {
-  ATTENDANCE, SUBJECTS, addProgress, listProgress, removeProgress, resetStudentPassword, updateStudent,
+  ATTENDANCE, SUBJECTS, addProgress, examMarkFrom, listProgress, removeProgress, resetStudentPassword, updateStudent,
   type Attendance, type NewLogin, type ProgressEntry, type Student,
 } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
-import { PracticeDetails } from './CoursePractice';
+import { PracticeDetails, usePractice } from './CoursePractice';
+import ExamMarking from './ExamMarking';
 import { attendanceTone, formatDate, scoreLabel } from './progressUi';
 
 interface Props {
@@ -108,9 +110,11 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
     date: today(), subject: SUBJECTS[0] as string, topic: '', score: 80, attendance: 'present' as Attendance, comment: '', teacher: '',
   });
   const [busy, setBusy] = useState(false);
+  const practice = usePractice(session, student?.username);
 
   useEffect(() => {
     if (!student) return;
+    setEntries([]);
     setClassName(student.className ?? '');
     setEditing(false);
     listProgress(session, student.username).then(setEntries).catch(() => setEntries([]));
@@ -201,7 +205,19 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
             </Button>
           </div>
 
-          <PracticeDetails session={session} username={student.username} />
+          {practice && <PracticeDetails practice={practice} />}
+
+          <ExamMarking
+            key={student.username}
+            exam={practice && practice !== 'none' ? practice.exam : undefined}
+            mark={examMarkFrom(entries.map((e) => e.data))}
+            busy={busy}
+            onSave={({ marks, comment, teacher }, done) => run(async () => {
+              await addProgress(session, student.username, { date: today(), subject: 'Islamic studies', topic: RAKAH_TOPIC, score: Math.round((marks / RAKAH_TOTAL) * 100), attendance: 'present', comment, teacher });
+              setEntries(await listProgress(session, student.username));
+              done();
+            }, 'Marks saved')}
+          />
 
           <Separator />
 
@@ -266,7 +282,7 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin }: Prop
                     {e.attendance !== 'absent' && <span className="text-xs font-semibold">{e.score}%</span>}
                   </div>
                   {e.topic && <p>{e.topic}</p>}
-                  {e.comment && <p className="text-muted-foreground italic">{e.comment}</p>}
+                  {e.comment && <p className="whitespace-pre-line text-muted-foreground italic">{e.comment}</p>}
                 </div>
                 <Button
                   size="icon"

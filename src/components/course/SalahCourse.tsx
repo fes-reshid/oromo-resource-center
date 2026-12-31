@@ -1,6 +1,7 @@
 import CourseFrame, { type CourseProps } from './CourseFrame';
 import CourseHome from './CourseHome';
 import { SALAH } from './courseBook';
+import FinalExam from './FinalExam';
 import type { GameProgress } from './useCourseProgress';
 import WholeSalah from './WholeSalah';
 
@@ -17,7 +18,10 @@ const SalahCourse = (props: Props) => (
     {...props}
     book={SALAH}
     Home={CourseHome}
-    pages={{ pray: ({ progress, onGame, mark, home }) => <WholeSalah progress={progress} onGame={(id, stars) => { onGame(id, stars); mark('salah'); }} onHome={home} /> }}
+    pages={{
+      pray: ({ progress, onGame, mark, home }) => <WholeSalah progress={progress} onGame={(id, stars) => { onGame(id, stars); mark('salah'); }} onHome={home} />,
+      final: ({ play, open, home, mark }) => <FinalExam {...props} {...{ play, open, home, mark }} onStars={(stars) => props.onQuiz(SALAH.final.key, stars)} />,
+    }}
   />
 );
 

@@ -18,9 +18,9 @@ const roadPath = (count: number) => {
   return d;
 };
 
-/** The lessons of one topic along a painted road, ending at the door to the next topic. */
-const Road = ({ topic, following, progress, unlockAll, onOpen, onTopic }: {
-  topic: Topic; following?: Topic; progress: GameProgress; unlockAll: boolean; onOpen: (id: string) => void; onTopic: (id: string) => void;
+/** The lessons of one topic along a painted road, ending at the door to the next topic. In a closed topic only finished lessons open. */
+const Road = ({ topic, next, progress, closed, unlockAll, onOpen, onNext }: {
+  topic: Topic; next: string; progress: GameProgress; closed: boolean; unlockAll: boolean; onOpen: (id: string) => void; onNext: () => void;
 }) => {
   const scene = SCENES[topic.scene];
   const doneFlags = topic.lessons.map((s) => lessonDone(s, progress));
@@ -29,9 +29,9 @@ const Road = ({ topic, following, progress, unlockAll, onOpen, onTopic }: {
 
   const nodes = [
     ...topic.lessons.map((s, i) => ({
-      id: s.id, title: s.title, done: doneFlags[i], open: unlockAll || doneFlags[i] || doneFlags.slice(0, i).every(Boolean), stars: progress.games[s.activity.id], kind: 'lesson' as const,
+      id: s.id, title: s.title, done: doneFlags[i], open: unlockAll || doneFlags[i] || (!closed && doneFlags.slice(0, i).every(Boolean)), stars: progress.games[s.activity.id], kind: 'lesson' as const,
     })),
-    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || allLessons || challengeDone(topic, progress), stars: progress.quizBest[topic.reviewKey], kind: 'challenge' as const },
+    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || (!closed && allLessons) || challengeDone(topic, progress), stars: progress.quizBest[topic.reviewKey], kind: 'challenge' as const },
   ];
   const nextIndex = nodes.findIndex((n) => !n.done);
   const rows = nodes.length + 1;
@@ -64,7 +64,7 @@ const Road = ({ topic, following, progress, unlockAll, onOpen, onTopic }: {
 
         <ol>
           {nodes.map((n, i) => {
-            const isNext = i === nextIndex;
+            const isNext = i === nextIndex && n.open;
             return (
               <li key={n.id} className="absolute w-40 -translate-x-1/2 text-center" style={{ left: `${xAt(i)}%`, top: i * ROW + 34 }}>
                 <button type="button" disabled={!n.open} onClick={() => onOpen(n.id)} className="group w-full disabled:cursor-not-allowed">
@@ -87,20 +87,18 @@ const Road = ({ topic, following, progress, unlockAll, onOpen, onTopic }: {
         </ol>
 
         <div className="absolute w-40 -translate-x-1/2 text-center" style={{ left: `${doorX}%`, top: nodes.length * ROW + 34 }}>
-          <button type="button" disabled={!following || (!finished && !unlockAll)} onClick={() => following && onTopic(following.id)} className="w-full disabled:cursor-not-allowed">
+          <button type="button" disabled={!finished && !unlockAll} onClick={onNext} className="w-full disabled:cursor-not-allowed">
             <span className={`mx-auto h-[5.25rem] w-16 rounded-t-full border-4 border-amber-300 grid place-items-center text-white shadow-lg ${finished ? 'bg-emerald-700' : 'bg-amber-900'}`}>
               {finished ? <DoorOpen className="h-8 w-8" /> : <DoorClosed className="h-8 w-8" />}
             </span>
-            <span className="mt-2 inline-block rounded-xl bg-white/95 px-2.5 py-1 text-sm font-bold leading-tight text-slate-900 shadow">
-              {following ? `Next: ${following.title}` : finished ? 'You finished the road!' : 'The end of the road'}
-            </span>
+            <span className="mt-2 inline-block rounded-xl bg-white/95 px-2.5 py-1 text-sm font-bold leading-tight text-slate-900 shadow">Next: {next}</span>
           </button>
         </div>
 
-        <div className="pointer-events-none absolute -translate-x-1/2 text-center transition-all duration-1000" style={{ left: `${guideX > 50 ? guideX - 30 : guideX + 30}%`, top: guideRow * ROW + 16 }}>
+        {!closed && <div className="pointer-events-none absolute -translate-x-1/2 text-center transition-all duration-1000" style={{ left: `${guideX > 50 ? guideX - 30 : guideX + 30}%`, top: guideRow * ROW + 16 }}>
           <span className="mb-1 inline-block whitespace-nowrap rounded-2xl bg-white px-3 py-1 text-sm font-extrabold text-emerald-800 shadow-lg">{nextIndex === -1 ? 'Well done!' : nextIndex === 0 ? 'Start here!' : 'Next lesson!'}</span>
           <span className="block w-fit mx-auto"><Lantern /></span>
-        </div>
+        </div>}
       </div>
     </section>
   );

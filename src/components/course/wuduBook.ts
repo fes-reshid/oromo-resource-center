@@ -15,7 +15,7 @@ export const WUDU: CourseBook = {
   shelves: [{ id: 'wd-dua', title: 'The du‘a after wudu' }, ...WUDU_TOPICS],
   passages: WUDU_PASSAGES,
   byHeart: 'أَحْفَظُ دُعَائِي',
-  final: { key: 'final-wudu-challenge', count: 12, first: 'Finish every lesson in Parts 1, 2 and 3 first.', questions: [...questionsOf(WUDU_TOPICS), { key: 'wd-dua-review', list: DUA_REVIEW }] },
+  final: { key: 'final-wudu-challenge', title: 'The final challenge', count: 12, questions: [...questionsOf(WUDU_TOPICS), { key: 'wd-dua-review', list: DUA_REVIEW }] },
 };
 
 // Progress keys of the pages this course has of its own

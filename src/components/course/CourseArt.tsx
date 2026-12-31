@@ -87,6 +87,31 @@ export const HangingLantern = ({ drop, className = '', delay = 0 }: { drop: numb
   </span>
 );
 
+/** An arched double door with a gold padlock, and light behind it. */
+export const ClosedDoor = ({ className = '' }: { className?: string }) => (
+  <svg aria-hidden viewBox="0 0 260 230" className={className}>
+    <defs>
+      <radialGradient id="door-glow"><stop offset="0" stopColor="#fde68a" stopOpacity=".95" /><stop offset=".55" stopColor="#fcd34d" stopOpacity=".45" /><stop offset="1" stopColor="#fcd34d" stopOpacity="0" /></radialGradient>
+      <linearGradient id="door-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#0b4a39" /><stop offset=".5" stopColor="#17755c" /><stop offset="1" stopColor="#0b4a39" /></linearGradient>
+    </defs>
+    <circle cx="130" cy="122" r="128" fill="url(#door-glow)" className="motion-safe:animate-twinkle" />
+    <path d="M44 222 V104 C44 56 104 52 130 12 C156 52 216 56 216 104 V222 Z" fill="#d99a2b" />
+    <path d="M52 222 V106 C52 64 108 59 130 26 C152 59 208 64 208 106 V222 Z" fill="#fff1c2" />
+    <path d="M57 222 V108 C57 69 111 63 130 34 C149 63 203 69 203 108 V222 Z" fill="url(#door-wood)" />
+    <path d="M130 34 V222" stroke="#062d23" strokeWidth="3" />
+    <g fill="none" stroke="#e7b84f" strokeWidth="2.6" strokeLinejoin="round">
+      <path d="M70 132 V112 C70 88 104 82 120 64 V132 Z" /><path d="M190 132 V112 C190 88 156 82 140 64 V132 Z" />
+      <path d="M70 146 H120 V210 H70 Z" /><path d="M190 146 H140 V210 H190 Z" />
+      <path d="M95 154 L118 178 L95 202 L72 178 Z" strokeWidth="1.8" /><path d="M165 154 L188 178 L165 202 L142 178 Z" strokeWidth="1.8" />
+    </g>
+    <g fill="#e7b84f"><circle cx="95" cy="178" r="5" /><circle cx="165" cy="178" r="5" /><circle cx="95" cy="110" r="4" /><circle cx="165" cy="110" r="4" /></g>
+    <path d="M118 134 V122 C118 106 142 106 142 122 V134" fill="none" stroke="#fef3c7" strokeWidth="6" />
+    <rect x="109" y="132" width="42" height="34" rx="7" fill="#fbbf24" stroke="#b7791f" strokeWidth="2.4" />
+    <path d="M130 142 a5 5 0 0 1 3 9 l1.500 8 h-9 l1.500 -8 a5 5 0 0 1 3 -9 Z" fill="#7c4a12" />
+    <path d="M28 222 H232" stroke="#b7791f" strokeWidth="6" strokeLinecap="round" />
+  </svg>
+);
+
 /** An eight-pointed gold star with a number or an icon in the middle. */
 export const StarMedal = ({ children, size = 'h-14 w-14', dim }: { children: React.ReactNode; size?: string; dim?: boolean }) => (
   <span className={`relative grid shrink-0 place-items-center ${size}`}>

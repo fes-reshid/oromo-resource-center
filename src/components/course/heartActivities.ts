@@ -2,7 +2,8 @@ import { CloudFog, Ear, Footprints, Forward, Gem, Languages, ListOrdered, PenLin
 import type { Game } from '@/content/course-january-2027';
 import { PASSAGES, chunksOf, type Chunk, type Passage, type PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
-import { GAPS } from '@/content/missing-words';
+import { GAPS, type Gap } from '@/content/missing-words';
+import type { Posture } from '@/content/salah-walk';
 import { shuffled } from './games';
 import { wordsOf } from './memoriseLevels';
 import type { GameProgress } from './useCourseProgress';
@@ -64,14 +65,14 @@ export function nextOptions(passage: Passage, others: Passage[], at: number, see
 
 export interface Blank { text: string; answer: string; options: string[] }
 
-/** The gaps chosen for this text, up to eight at a time. */
-export function blanksFor(passage: Passage, seed: string): Blank[] {
-  return shuffled(GAPS[passage.id] ?? [], `${seed}:gaps`).slice(0, 8).map(([line, word, ...others]) => {
-    const words = wordsOf(passage.items[line].line);
-    const answer = words[word].replace('،', '');
-    return { text: words.map((w, i) => (i === word ? w.replace(answer, '___') : w)).join(' '), answer, options: [answer, ...others] };
-  });
+export function blankOf(passage: Passage, [line, word, ...others]: Gap): Blank {
+  const words = wordsOf(passage.items[line].line);
+  const answer = words[word].replace('،', '');
+  return { text: words.map((w, i) => (i === word ? w.replace(answer, '___') : w)).join(' '), answer, options: [answer, ...others] };
 }
+
+/** The gaps chosen for this text, up to eight at a time. */
+export const blanksFor = (passage: Passage, seed: string): Blank[] => shuffled(GAPS[passage.id] ?? [], `${seed}:gaps`).slice(0, 8).map((g) => blankOf(passage, g));
 
 export interface Pick { prompt: MatnLine | string; answer: string; options: string[]; arabic: boolean } // arabic: the choices are Arabic
 
@@ -95,18 +96,18 @@ export function activitiesFor(passage: Passage): { learn: Activity[]; play: Acti
   return { learn: ['steps', 'beads'], play, say: ['vanish', 'say'] };
 }
 
-/** Where in the salah each thing is said: text, line, answer. */
-const WHEN: [string, number, string][] = [
-  ['opening-dua', 0, 'After the opening takbir'],
-  ['seek-refuge', 0, 'Just before we recite'],
-  ['ruku', 0, 'While we are bowing'],
-  ['ruku', 1, 'While we rise from bowing'],
-  ['ruku', 2, 'When we stand straight again'],
-  ['sujud', 0, 'In sujud'],
-  ['sujud', 1, 'Sitting between the two sujuds'],
-  ['tahiyyat', 0, 'In the first and the last sitting'],
-  ['salawat', 0, 'In the last sitting, after at-Tahiyyat'],
-  ['the-salam', 0, 'To finish the salah'],
+/** Where in the salah each thing is said: text, line, answer, position. */
+export const WHEN: [string, number, string, Posture][] = [
+  ['opening-dua', 0, 'After the opening takbir', 'stand'],
+  ['seek-refuge', 0, 'Just before we recite', 'stand'],
+  ['ruku', 0, 'While we are bowing', 'bow'],
+  ['ruku', 1, 'While we rise from bowing', 'rise'],
+  ['ruku', 2, 'When we stand straight again', 'stand'],
+  ['sujud', 0, 'In sujud', 'sujud'],
+  ['sujud', 1, 'Sitting between the two sujuds', 'sit'],
+  ['tahiyyat', 0, 'In the first and the last sitting', 'sit'],
+  ['salawat', 0, 'In the last sitting, after at-Tahiyyat', 'sit'],
+  ['the-salam', 0, 'To finish the salah', 'salam'],
 ];
 
 export const WHEN_ID = 'heart-when-do-we-say-it';

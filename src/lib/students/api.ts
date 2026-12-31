@@ -1,5 +1,7 @@
 // What the student portal stores, and the actions the pages use.
+import { RAKAH_TOPIC, RAKAH_TOTAL } from '@/content/salah-exam';
 import type { SavedCourse } from '@/lib/course/account';
+import type { ExamResult } from '@/lib/course/record';
 import { recordFrom, withDevice } from '@/lib/course/record';
 import type { Practice } from '@/lib/course/summary';
 import { FirestoreError, createDoc, deleteDoc, getDoc, getDocs, listDocs, updateDoc, type Doc } from './firestore';
@@ -190,6 +192,20 @@ export async function listProgress(s: Session, username: string): Promise<Doc<Pr
   const docs = await listDocs<ProgressEntry>(`students/${username}/progress`, await token(s));
   return docs.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.data.createdAt.localeCompare(a.data.createdAt));
 }
+
+/** What a teacher gave for the two rak‘ahs of the final examination, out of 50, with a few words. */
+export interface ExamMark { marks: number; comment: string; teacher: string; on: string }
+
+/** It is kept with the student’s progress, under a name of its own. The latest one counts. ‘progress’ has the newest first. */
+export const examMarkFrom = (progress: ProgressEntry[]): ExamMark | null => {
+  const last = progress.find((e) => e.topic === RAKAH_TOPIC);
+  return last ? { marks: Math.round((last.score / 100) * RAKAH_TOTAL), comment: last.comment, teacher: last.teacher, on: last.date } : null;
+};
+
+export const findExamMark = async (s: Session, username: string) => examMarkFrom((await listProgress(s, username)).map((d) => d.data));
+
+/** True when a student has prayed the two rak‘ahs, or prayed them again, and no teacher has marked them since. */
+export const waitsForMark = (exam: ExamResult | undefined, mark: ExamMark | null) => Boolean(exam?.prayed) && (!mark || exam!.prayed > mark.on);
 
 // ---------- What someone has done in the courses (saved by the course page, lib/course/account.ts) ----------
 

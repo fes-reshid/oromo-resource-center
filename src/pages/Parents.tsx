@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award, BookHeart, BookOpen, CalendarDays, Check, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Headphones, Heart, KeyRound,
+  Award, BookHeart, BookOpen, CalendarDays, Check, ClipboardCheck, Clock, Copy, Gamepad2, GraduationCap, HandHeart, Headphones, Heart, KeyRound,
   MapPin, Moon, Share2, ShieldCheck, Sparkles, Star, Trophy, UserPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { WORKSHOP } from '@/content/course-january-2027';
 import { SALAH_LINES } from '@/content/course-passages';
 import { PARTS } from '@/content/course-plan';
 import { TOPICS } from '@/content/course-topics';
+import { RAKAH_TOTAL, WRITTEN_MARKS } from '@/content/salah-exam';
 
 const PAGE_URL = 'https://oromorc.org/parents';
 
@@ -32,7 +33,7 @@ const workshopEvent = (eventsContent.events as WorkshopEvent[]).find((e) => e.ti
 // The last part has no lessons of its own.
 const LAST_PART = [
   { title: 'Practise my whole salah', blurb: 'All five prayers, every position and every word' },
-  { title: 'The final challenge', blurb: '15 questions from the whole course' },
+  { title: 'The final examination', blurb: `Questions for ${WRITTEN_MARKS} marks, then two rak‘ahs for the teacher for ${RAKAH_TOTAL} marks` },
 ];
 
 const Parents = () => {
@@ -84,7 +85,12 @@ const Parents = () => {
     {
       icon: Gamepad2,
       title: 'Learn, play and collect stars',
-      text: `${SALAH_LESSONS.length} short lessons, with games and a challenge for every topic. Each day the course shows three things to do: learn, remember and practise.`,
+      text: `${SALAH_LESSONS.length} short lessons, with games and a challenge for every topic. A new topic opens when your child has finished the one before it. Each day the course shows three things to do: learn, remember and practise.`,
+    },
+    {
+      icon: ClipboardCheck,
+      title: 'Take the final examination',
+      text: 'It opens after the last topic. First come the questions. Then your child films two rak‘ahs at home, and you send the film to the teacher. Your child can also pray them in class instead.',
     },
   ];
 
@@ -212,6 +218,7 @@ const Parents = () => {
                 'Each child signs in with their own login and sees only their own details.',
                 'There is no public scoreboard. Only your child and the teachers see the points, stars and badges.',
                 'There is no chat or messaging with other people in the course.',
+                'The film of the two rak‘ahs stays on your phone. The website does not keep it, and you choose who gets it.',
                 'Every line your child learns shows where it comes from.',
               ].map((t) => (
                 <li key={t} className="flex gap-2"><Check className="h-5 w-5 mt-0.5 shrink-0 text-emerald-600" /><span>{t}</span></li>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, Clock, Copy, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
+import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, ClipboardCheck, Clock, Copy, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,9 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import type { Practice } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
-import { listPractice, listProgress, type Attendance, type ProgressEntry, type Student } from '@/lib/students/api';
+import { examMarkFrom, listPractice, listProgress, waitsForMark, type Attendance, type ExamMark, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
-import { PracticeBars } from './CoursePractice';
+import { PracticeBars, examLine } from './CoursePractice';
 import { formatDate, scoreLabel, scoreTone } from './progressUi';
 
 const PARENTS_PAGE = 'https://oromorc.org/parents';
@@ -25,6 +25,7 @@ interface Summary {
   present: number;
   average: number | null;
   support: string[]; // plain reasons this student may need a hand
+  mark: ExamMark | null; // for the two rak‘ahs of the final examination
 }
 
 const mean = (list: ProgressEntry[]) =>
@@ -39,7 +40,7 @@ const summarise = (docs: Doc<ProgressEntry>[]): Summary => {
   if (missed >= 2) support.push(`Missed ${missed} of the last ${Math.min(3, entries.length)} lessons`);
   const recent = mean(scored.slice(0, 3));
   if (recent !== null && recent < SUPPORT_SCORE) support.push(`Recent scores average ${recent}%`);
-  return { entries, lessons: entries.length, present: scored.length, average: mean(scored), support };
+  return { entries, lessons: entries.length, present: scored.length, average: mean(scored), support, mark: examMarkFrom(entries) };
 };
 
 const parentMessage = (s: Student) =>
@@ -134,6 +135,8 @@ interface RowProps {
 const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: RowProps) => {
   const latest = summary?.entries[0];
   const comment = summary?.entries.find((e) => e.comment?.trim());
+  const exam = examLine(practice?.exam, summary?.mark ?? null);
+  const waits = summary && waitsForMark(practice?.exam, summary.mark);
   return (
     <li className="flex flex-col rounded-3xl border-2 border-amber-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-lg">
       <div className="flex items-start gap-4">
@@ -186,6 +189,12 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: 
             {practice?.started ? <PracticeBars practice={practice} /> : <p className="text-sm text-slate-700">Not started yet.</p>}
           </div>
         )}
+        {exam && (
+          <div className={`rounded-2xl p-3 text-sm ${waits ? 'bg-amber-100 text-amber-950' : 'bg-emerald-50 text-emerald-950'}`}>
+            <p className="flex gap-2"><ClipboardCheck aria-hidden className="h-5 w-5 shrink-0" /><span><b>Final examination:</b> {exam}</span></p>
+            {waits && <button type="button" onClick={onOpen} className="mt-1 pl-7 font-bold underline underline-offset-4">Mark the two rak‘ahs</button>}
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
@@ -196,7 +205,7 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onCopy }: 
   );
 };
 
-type Filter = 'all' | 'support' | 'none' | 'signin' | 'course';
+type Filter = 'all' | 'support' | 'none' | 'signin' | 'course' | 'mark';
 
 interface Props { session: Session; students: Doc<Student>[]; openId: string | null; onOpenStudent: (id: string) => void }
 
@@ -258,13 +267,14 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
     none: (s) => summaries[s.id]?.lessons === 0,
     signin: (s) => !s.data.lastLoginAt,
     course: (s) => !practiceOf(s)?.started,
+    mark: (s) => Boolean(summaries[s.id]) && waitsForMark(practiceOf(s)?.exam, summaries[s.id].mark),
   };
   const chips: { key: Filter; label: string }[] = [
     { key: 'all', label: 'Everyone' },
     { key: 'support', label: 'May need support' },
     { key: 'none', label: 'No lessons yet' },
     { key: 'signin', label: 'Not signed in' },
-    ...(practices ? [{ key: 'course' as const, label: 'Not started a course' }] : []),
+    ...(practices ? [{ key: 'course' as const, label: 'Not started a course' }, { key: 'mark' as const, label: 'Two rak‘ahs to mark' }] : []),
   ];
   const needle = search.trim().toLowerCase();
   const rows = inClass.filter((s) => tests[filter](s) && (!needle || `${s.data.firstName} ${s.data.lastName} ${s.data.username}`.toLowerCase().includes(needle)));
@@ -408,6 +418,7 @@ const ProgressPanel = ({ session, students, openId, onOpenStudent }: Props) => {
                             <>
                               {practice.courses.map((c) => <div key={c.id}>{c.title.replace(/^The /, '')}: <b>{c.lessons} of {c.allLessons}</b></div>)}
                               <div className="text-muted-foreground">{practice.stars} stars, {practice.lines} lines by heart</div>
+                              {examLine(practice.exam, sum?.mark ?? null) && <div>Final examination: <b>{examLine(practice.exam, sum?.mark ?? null)}</b></div>}
                             </>
                           )}
                         </TableCell>

@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookHeart, Download, Droplets, Footprints, Lock, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookHeart, Download, Droplets, Footprints, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { Passage } from '@/content/course-passages';
 import type { Topic } from '@/content/course-topics';
 import { storeOf } from '@/lib/course/record';
-import { StarMedal } from './CourseArt';
-import { lessonsOf, type CourseBook } from './courseBook';
+import type { ExamMark } from '@/lib/students/api';
+import { ClosedNote, ClosedPage } from './Closed';
+import type { CourseBook } from './courseBook';
 import { BackButton, CoursePanel } from './CoursePanel';
-import { QuizRun, shuffled } from './games';
+import { Confetti, QuizRun, shuffled } from './games';
 import type { Place } from './HomeParts';
 import LearnByHeart from './LearnByHeart';
 import Road from './Road';
 import { SoundsProvider } from './Sounds';
 import TopicLesson from './TopicLesson';
-import { lessonDone } from './topicProgress';
+import { lessonDone, nextStop, topicDone, waitsFor } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
 import { useMemory, type Memory } from './useMemory';
 import { useToday, type DailyTask } from './useToday';
@@ -25,16 +27,26 @@ import { useToday, type DailyTask } from './useToday';
 export interface CourseProps {
   progressKey: string; // keeps each student’s stars apart on a shared device
   greetingName: string;
+  studentName: string; // first and last name, for a message to the teacher
   isAdmin: boolean; // teachers can open any lesson
+  findMark?: () => Promise<ExamMark | null>; // what the teacher gave in the final examination
   onBackToPortal: () => void;
   onSignOut: () => void;
 }
 
-export interface HomeProps extends Omit<CourseProps, 'progressKey'> {
+export interface HomeProps extends CourseProps {
   progress: GameProgress;
   memory: Memory;
   today: DailyTask[];
+  closed: Closed;
   onOpen: (to: Place) => void;
+}
+
+/** The topic that has to be finished before something opens. There is none for what is open. */
+export interface Closed {
+  topic: (t: Topic) => Topic | undefined;
+  text: (p: Passage) => Topic | undefined;
+  final?: Topic;
 }
 
 /** What a page of the course’s own can use. */
@@ -45,6 +57,7 @@ export interface PageTools {
   onLearned: (id: string) => void;
   onRecalled: (id: string) => void;
   mark: (task: DailyTask) => void;
+  play?: string; // which of its pages is open
   open: (to: Place) => void;
   home: () => void;
 }
@@ -120,7 +133,31 @@ const FinalChallenge = ({ final, onCorrect, onFinish, onHome }: { final: CourseB
   );
 };
 
-const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, isAdmin, progress, onGame, onCorrect, onQuiz, onBackToPortal, onSignOut }: Props) => {
+/** The questions at the end of a topic. After them the next door opens. */
+const TopicChallenge = ({ topic, next, onNext, onCorrect, onFinish, onBack }: {
+  topic: Topic; next?: string; onNext: () => void; onCorrect: (i: number) => void; onFinish: (stars: number) => void; onBack: () => void;
+}) => {
+  const [ended, setEnded] = useState(false);
+  return (
+    <>
+      <QuizRun lessonId={topic.reviewKey} questions={topic.review} onCorrect={onCorrect} onFinish={(n) => { onFinish(n); setEnded(true); }} onAgain={() => setEnded(false)} onBack={onBack} backLabel="Back to the lessons" />
+      {ended && next && (
+        <section aria-label="What comes next" className="relative overflow-hidden rounded-3xl border-[3px] border-amber-300 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 p-6 text-center text-white motion-safe:animate-pop">
+          <Confetti burst={1} />
+          <span aria-hidden className="orc-pattern absolute inset-0" />
+          <div className="relative space-y-3">
+            <p className="font-bold text-amber-200">The next door is open!</p>
+            <p className="font-marcellus text-3xl leading-tight">{next}</p>
+            <Button size="lg" className="rounded-full bg-amber-400 font-bold text-amber-950 hover:bg-amber-300" onClick={onNext}>Go in<ArrowRight className="ml-2 h-5 w-5" /></Button>
+          </div>
+        </section>
+      )}
+    </>
+  );
+};
+
+const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, onQuiz, ...person }: Props) => {
+  const { progressKey, isAdmin } = person;
   const [params, setParams] = useSearchParams();
   const { memory, learned, recalled } = useMemory(progressKey); // a line known in one course is known in the others
   const { done: today, mark } = useToday(storeOf(book.id, progressKey));
@@ -136,7 +173,6 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
   const part = params.get('part') ?? undefined;
   const text = book.passages.find((p) => p.id === params.get('text'));
   const play = params.get('play') ?? undefined;
-  const lessons = lessonsOf(book);
 
   const isHome = !topic && !['memorise', 'final', ...Object.keys(pages)].includes(part ?? '');
 
@@ -149,10 +185,26 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
     top.current?.scrollIntoView({ block: 'start' });
   }, [place]);
 
-  const doneBefore = (t: Topic, n: number) => t.lessons.slice(0, n).every((l) => lessonDone(l, progress));
+  // A topic opens when the one before it is finished, and the final page opens after the last one. Teachers can open everything.
+  // A text opens with its topic. One that a student already knows a line of stays open.
+  const waits = (before: Topic[]) => (isAdmin ? undefined : waitsFor(before, progress));
+  const closedTopic = (t?: Topic) => (t && waits(book.topics.slice(0, book.topics.indexOf(t))));
+  const closed: Closed = {
+    topic: closedTopic,
+    text: (p) => (p.items.some((i) => memory[i.id]) ? undefined : closedTopic(book.topics.find((t) => t.id === p.topic))),
+    final: waits(book.topics),
+  };
+  const closedPage = (after: Topic, title: string, arabic?: string) => {
+    const stop = nextStop(progress, book.topics)!; // something is closed, so there is something left to do
+    return <ClosedPage title={title} arabic={arabic} after={after} stop={stop} progress={progress} onGo={() => open({ topic: stop.topic.id, part: stop.part })} onHome={home} />;
+  };
+  const mayDo = (t: Topic, n: number) => isAdmin || (!closed.topic(t) && t.lessons.slice(0, n).every((l) => lessonDone(l, progress)));
 
   const page = () => {
     if (part === 'memorise') {
+      const texts = text ? [text] : topic ? book.passages.filter((p) => p.topic === topic.id) : book.passages;
+      const after = texts.length > 0 && texts.every(closed.text) && closed.text(texts[0]);
+      if (after) return closedPage(after, (text ?? topic!).title);
       return (
         <LearnByHeart
           book={book}
@@ -162,6 +214,7 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
           tabs={topic && <TopicTabs active="memorise" onOpen={(p) => open({ topic: topic.id, part: p })} />}
           progress={progress}
           memory={memory}
+          closed={closed}
           onLearned={learned}
           onRecalled={recalled}
           onGame={onGame}
@@ -171,21 +224,15 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
         />
       );
     }
-    if (part && part in pages) return pages[part]({ progress, memory, onGame, onLearned: learned, onRecalled: recalled, mark, open, home });
+    if (part === 'final' && closed.final) return closedPage(closed.final, book.final.title);
+    if (part && part in pages) return pages[part]({ progress, memory, onGame, onLearned: learned, onRecalled: recalled, mark, play, open, home });
     if (part === 'final') {
-      const ready = isAdmin || lessons.every((l) => lessonDone(l, progress));
       return (
         <article className="mx-auto max-w-3xl space-y-5">
           <BackButton onClick={home}>The course</BackButton>
-          <CoursePanel title="The final challenge" above="Questions from the whole course">
+          <CoursePanel title={book.final.title} above="Questions from the whole course">
             <div className="p-5 md:p-8">
-              {ready ? <FinalChallenge final={book.final} onCorrect={onCorrect} onFinish={(n) => { onQuiz(book.final.key, n); mark('lesson'); }} onHome={home} /> : (
-                <div className="space-y-3 py-6 text-center">
-                  <StarMedal size="h-20 w-20 mx-auto" dim><Lock className="h-7 w-7" /></StarMedal>
-                  <p className="text-lg font-bold">{book.final.first}</p>
-                  <p className="text-slate-700">You have finished {lessons.filter((l) => lessonDone(l, progress)).length} of {lessons.length}.</p>
-                </div>
-              )}
+              <FinalChallenge final={book.final} onCorrect={onCorrect} onFinish={(n) => { onQuiz(book.final.key, n); mark('lesson'); }} onHome={home} />
             </div>
           </CoursePanel>
         </article>
@@ -195,7 +242,7 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
       return (
         <>
           <CourseTabs active={book.id} onOpen={openCourse} />
-          <Home greetingName={greetingName} isAdmin={isAdmin} progress={progress} memory={memory} today={today} onOpen={open} onBackToPortal={onBackToPortal} onSignOut={onSignOut} />
+          <Home {...person} progress={progress} memory={memory} today={today} closed={closed} onOpen={open} />
         </>
       );
     }
@@ -203,7 +250,7 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
     const toTopic = () => open({ topic: topic.id });
     const index = topic.lessons.findIndex((l) => l.id === part);
     const lesson = topic.lessons[index];
-    if (lesson && (isAdmin || lessonDone(lesson, progress) || doneBefore(topic, index))) {
+    if (lesson && (lessonDone(lesson, progress) || mayDo(topic, index))) {
       return (
         <TopicLesson
           key={lesson.id}
@@ -222,23 +269,29 @@ const CourseFrame = ({ book, Home, pages, picture, progressKey, greetingName, is
         />
       );
     }
-    if (part === 'challenge' && (isAdmin || doneBefore(topic, topic.lessons.length))) {
+    const following = book.topics[book.topics.indexOf(topic) + 1];
+    const next = { title: following?.title ?? book.final.title, go: () => open(following ? { topic: following.id } : { part: 'final' }) };
+    if (part === 'challenge' && mayDo(topic, topic.lessons.length)) {
+      const opened = topicDone(topic, progress) && !(following ? closed.topic(following) : closed.final);
       return (
         <article className="mx-auto max-w-3xl space-y-5">
           <BackButton onClick={toTopic}>{topic.title}</BackButton>
           <CoursePanel title="Topic challenge" above={topic.title} below={<p className="mt-1 text-white/90">Get at least half right to finish the topic. Get them all for 3 stars.</p>}>
             <div className="p-5 md:p-8">
-              <QuizRun lessonId={topic.reviewKey} questions={topic.review} onCorrect={(i) => onCorrect(topic.reviewKey, i)} onFinish={(n) => { onQuiz(topic.reviewKey, n); mark('lesson'); }} onBack={toTopic} backLabel="Back to the lessons" />
+              <TopicChallenge topic={topic} next={opened ? next.title : undefined} onNext={next.go} onCorrect={(i) => onCorrect(topic.reviewKey, i)} onFinish={(n) => { onQuiz(topic.reviewKey, n); mark('lesson'); }} onBack={toTopic} />
             </div>
           </CoursePanel>
         </article>
       );
     }
+    const after = closed.topic(topic);
+    if (after && !topic.lessons.some((l) => lessonDone(l, progress))) return closedPage(after, topic.title, topic.arabicTitle);
     return (
       <div className="mx-auto max-w-4xl space-y-5">
         <BackButton onClick={home}>The course</BackButton>
         {book.passages.some((p) => p.topic === topic.id) && <TopicTabs active="lessons" onOpen={(p) => open({ topic: topic.id, part: p })} />}
-        <Road key={topic.id} topic={topic} following={book.topics[book.topics.indexOf(topic) + 1]} progress={progress} unlockAll={isAdmin} onOpen={(id) => open({ topic: topic.id, part: id })} onTopic={(id) => open({ topic: id })} />
+        {after && <div className="rounded-2xl border-2 border-amber-300 bg-[#fffdf6] px-5 py-3 shadow"><ClosedNote after={after} />You can still open the lessons you have finished.</div>}
+        <Road key={topic.id} topic={topic} next={next.title} progress={progress} closed={Boolean(after)} unlockAll={isAdmin} onOpen={(id) => open({ topic: topic.id, part: id })} onNext={next.go} />
         {topic.poster && <Poster {...topic.poster} />}
       </div>
     );

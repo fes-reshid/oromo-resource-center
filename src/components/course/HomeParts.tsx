@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, Lock, LogOut, Star, Trophy, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Check, LogOut, Star, Trophy, UserRound, type LucideIcon } from 'lucide-react';
 import type { CoursePart } from '@/content/course-plan';
 import type { Topic } from '@/content/course-topics';
 import type { CourseId } from '@/lib/course/record';
+import { ClosedNote, ClosedPicture } from './Closed';
 import { StarMedal } from './CourseArt';
 import { Stars } from './games';
 import { SaveNote, SaveText } from './SaveNote';
@@ -108,10 +109,10 @@ const ACTION = 'inline-flex shrink-0 items-center gap-1 rounded-full px-4 py-2 t
 export const Go = ({ children }: { children: ReactNode }) => <span className={`${ACTION} bg-emerald-700 text-white`}>{children}<ArrowRight aria-hidden className="h-4 w-4" /></span>;
 
 /** A picture, a title, a line of text and what to do. ‘sky’ is the background of the picture. */
-export const PictureCard = ({ picture, sky, tag, title, text, foot, action, disabled, shape = 'tall', onOpen }: {
-  picture: ReactNode; sky: string; tag?: string; title: string; text: string; foot: ReactNode; action: ReactNode; disabled?: boolean; shape?: CardShape; onOpen: () => void;
+export const PictureCard = ({ picture, sky, tag, title, text, foot, action, shape = 'tall', onOpen }: {
+  picture: ReactNode; sky: string; tag?: string; title: string; text: string; foot: ReactNode; action: ReactNode; shape?: CardShape; onOpen: () => void;
 }) => (
-  <button type="button" disabled={disabled} onClick={onOpen} className={`flex h-full w-full flex-col overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] text-left shadow-lg transition enabled:hover:-translate-y-1 enabled:hover:shadow-2xl disabled:cursor-not-allowed ${CARD_SHAPES[shape].card}`}>
+  <button type="button" onClick={onOpen} className={`flex h-full w-full flex-col overflow-hidden rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] text-left shadow-lg transition hover:-translate-y-1 hover:shadow-2xl ${CARD_SHAPES[shape].card}`}>
     <span className={`relative block h-40 w-full shrink-0 overflow-hidden ${CARD_SHAPES[shape].picture} ${sky}`}>{picture}</span>
     <span className="flex w-full flex-1 flex-col p-4">
       {tag && <span className="mb-1 w-fit rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-950">{tag}</span>}
@@ -126,17 +127,18 @@ export const ArabicTag = ({ children }: { children: string }) => (
   <span dir="rtl" lang="ar" className="absolute bottom-2.5 right-3 rounded-2xl border-2 border-amber-300 bg-[#fffdf6]/95 px-3 font-arabic text-xl leading-[1.9] text-amber-800 shadow">{children}</span>
 );
 
-export const TopicCard = ({ topic, progress, onOpen, shape }: { topic: Topic; progress: GameProgress; onOpen: () => void; shape?: CardShape }) => {
+/** ‘after’ is the topic that has to be finished before this one opens. */
+export const TopicCard = ({ topic, after, progress, onOpen, shape }: { topic: Topic; after?: Topic; progress: GameProgress; onOpen: () => void; shape?: CardShape }) => {
   const done = topic.lessons.filter((l) => lessonDone(l, progress)).length;
   return (
     <PictureCard
       shape={shape}
       sky={`bg-gradient-to-b ${SCENES[topic.scene].sky}`}
-      picture={<><Horizon scene={topic.scene} /><ArabicTag>{topic.arabicTitle}</ArabicTag></>}
+      picture={<><Horizon scene={topic.scene} />{after && <ClosedPicture />}<ArabicTag>{topic.arabicTitle}</ArabicTag></>}
       title={topic.title}
       text={topic.blurb}
       onOpen={onOpen}
-      foot={(
+      foot={after ? <ClosedNote after={after} /> : (
         <span>
           <span aria-hidden className="flex gap-1.5">
             {topic.lessons.map((l) => <span key={l.id} className={`h-3 w-3 rounded-full ${lessonDone(l, progress) ? 'bg-amber-500' : 'bg-emerald-100 ring-1 ring-emerald-200'}`} />)}
@@ -145,28 +147,27 @@ export const TopicCard = ({ topic, progress, onOpen, shape }: { topic: Topic; pr
           <span className="mt-1 block text-sm font-semibold text-slate-700">{done} of {topic.lessons.length} lessons</span>
         </span>
       )}
-      action={topicDone(topic, progress)
+      action={after ? null : topicDone(topic, progress)
         ? <span className={`${ACTION} bg-amber-400 text-amber-950`}><Star aria-hidden className="h-4 w-4 fill-current" />Finished</span>
         : <Go>{done ? 'Continue' : 'Start'}</Go>}
     />
   );
 };
 
-export const FinalCard = ({ best, open, questions, onOpen }: { best: number; open: boolean; questions: number; onOpen: () => void }) => (
+export const FinalCard = ({ best, after, questions, onOpen }: { best: number; after?: Topic; questions: number; onOpen: () => void }) => (
   <PictureCard
-    disabled={!open}
     sky="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700"
     picture={(
       <span aria-hidden className="grid h-full place-items-center">
         <span className="orc-pattern absolute inset-0" />
-        <StarMedal size="h-28 w-28" dim={!open}>{open ? <Trophy className="h-10 w-10" /> : <Lock className="h-9 w-9" />}</StarMedal>
+        {after ? <ClosedPicture /> : <StarMedal size="h-28 w-28"><Trophy className="h-10 w-10" /></StarMedal>}
       </span>
     )}
     title="The final challenge"
     text={`${questions} questions from the whole course.`}
     onOpen={onOpen}
-    foot={<Stars count={best} />}
-    action={open ? <Go>Begin</Go> : <span className={`${ACTION} bg-slate-200 text-slate-700`}>Finish the lessons first</span>}
+    foot={after ? <ClosedNote after={after} /> : <Stars count={best} />}
+    action={after ? null : <Go>Begin</Go>}
   />
 );
 
@@ -199,9 +200,9 @@ export const StarsAndBadges = ({ stats, badges }: { stats: Stat[]; badges: Badge
         ))}
       </dl>
       <p className="mt-4 text-center font-semibold text-slate-700">{badges.filter((b) => b.won).length} of {badges.length} badges won</p>
-      <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+      <ul className="mt-5 flex flex-wrap justify-center gap-y-5">
         {badges.map(({ title, how, icon: Icon, won: has }) => (
-          <li key={title} className="flex flex-col items-center text-center">
+          <li key={title} className="flex w-1/3 flex-col items-center px-1 text-center sm:w-1/4 lg:w-1/6">
             <StarMedal size="h-20 w-20" dim={!has}><Icon className="h-7 w-7" /></StarMedal>
             <span className="mt-1 text-sm font-extrabold leading-tight text-slate-900">{title}<span className="sr-only">{has ? ' (won)' : ' (not won yet)'}</span></span>
             <span className="text-xs text-slate-700">{how}</span>

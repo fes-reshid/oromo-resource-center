@@ -1,15 +1,20 @@
 import { BookHeart, BookOpen, Compass, Crown, GraduationCap, Lamp, Leaf, Moon, Sparkles, Sprout, Star, Sun, type LucideIcon } from 'lucide-react';
 import { PASSAGES, SALAH_LINES } from '@/content/course-passages';
 import { PARTS } from '@/content/course-plan';
-import { TOPICS } from '@/content/course-topics';
+import { TOPICS, type Topic } from '@/content/course-topics';
+import { EXAM_PARTS, RAKAH_TOTAL, WRITTEN_MARKS } from '@/content/salah-exam';
 import { PRAYERS } from '@/content/salah-walk';
+import { sumOf } from '@/lib/course/record';
+import { ClosedNote, ClosedPicture } from './Closed';
 import { HangingLantern, HeroScene, PrayerSky, SKY } from './CourseArt';
-import type { HomeProps } from './CourseFrame';
-import { ArabicTag, ByHeartBand, FinalCard, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
+import type { Closed, HomeProps } from './CourseFrame';
+import { ExamMasjid } from './ExamArt';
+import { ArabicTag, ByHeartBand, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
 import { salahBadges } from './salahBadges';
 import { Horizon, SCENES } from './TopicScenery';
-import { FINAL_KEY, SALAH_LESSONS, lessonDone, nextStop } from './topicProgress';
+import { SALAH_LESSONS, lessonDone, nextStop } from './topicProgress';
 import { levelFor, totalStars, totalXp, type GameProgress } from './useCourseProgress';
+import { useExam, type ExamStage } from './useExam';
 import { isDue, type Memory } from './useMemory';
 
 const LEVEL_ICONS: LucideIcon[] = [Sprout, Leaf, BookOpen, Compass, GraduationCap, Star, Sparkles, Crown, Lamp, Moon, Sun, Star]; // one for each level
@@ -24,13 +29,21 @@ const statsOf = (progress: GameProgress, memory: Memory): Stat[] => {
   ];
 };
 
-const tasksOf = (progress: GameProgress, memory: Memory): Task[] => {
+/** What to learn today when every lesson is finished. */
+const LAST_TASKS: Record<ExamStage, Omit<Task, 'id' | 'title'>> = {
+  new: { text: 'Take the final examination', to: { part: 'final' } },
+  writing: { text: 'Carry on with the final examination', to: { part: 'final' } },
+  film: { text: 'Film your two rak‘ahs for your teacher', to: { part: 'final', play: 'film' } },
+  sent: { text: 'Go over any lesson you like', to: { topic: TOPICS[0].id } },
+};
+
+const tasksOf = (progress: GameProgress, memory: Memory, closed: Closed, exam: ExamStage): Task[] => {
   const stop = nextStop(progress);
   const due = PASSAGES.flatMap((p) => p.items).filter((i) => isDue(memory[i.id])).length;
-  const fresh = PASSAGES.find((p) => p.items.some((i) => !memory[i.id]));
+  const fresh = PASSAGES.find((p) => !closed.text(p) && p.items.some((i) => !memory[i.id]));
   const prayer = PRAYERS.find((p) => (progress.games[`pray-${p.id}`] ?? 0) < 3) ?? PRAYERS[0];
   return [
-    { id: 'lesson', title: 'Learn', text: stop ? `${stop.title} (${stop.topic.title})` : 'You finished every lesson. Try the final challenge.', to: stop ? { topic: stop.topic.id, part: stop.part } : { part: 'final' } },
+    { id: 'lesson', title: 'Learn', ...(stop ? { text: `${stop.title} (${stop.topic.title})`, to: { topic: stop.topic.id, part: stop.part } } : LAST_TASKS[exam]) },
     {
       id: 'lines',
       title: 'Remember',
@@ -80,9 +93,27 @@ const IslamCard = ({ onOpen }: { onOpen: () => void }) => (
   />
 );
 
-const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
+/** The final examination: a masjid at night, with a light in the window for every part that is finished. */
+const ExamCard = ({ stage, marks, lit, after, onOpen }: { stage: ExamStage; marks: number; lit: number; after?: Topic; onOpen: () => void }) => (
+  <PictureCard
+    sky="bg-emerald-950"
+    picture={<><ExamMasjid lit={lit} open={stage === 'sent'} />{after && <ClosedPicture />}</>}
+    title="The final examination"
+    text={{
+      new: `Six parts to answer, then your own two rak‘ahs on film. ${WRITTEN_MARKS + RAKAH_TOTAL} marks.`,
+      writing: `You have lit ${lit} of ${EXAM_PARTS.length} windows. Your answers are waiting for you.`,
+      film: 'You finished the questions. Now film your two rak‘ahs for your teacher.',
+      sent: 'Your two rak‘ahs are with your teacher.',
+    }[stage]}
+    onOpen={onOpen}
+    foot={after ? <ClosedNote after={after} /> : <span className="text-sm font-semibold text-slate-700">{marks ? `Questions: ${marks} of ${WRITTEN_MARKS}` : 'For the whole course'}</span>}
+    action={after ? null : <Go>{stage === 'new' ? 'Begin' : stage === 'sent' ? 'Open' : 'Carry on'}</Go>}
+  />
+);
+
+const CourseHome = ({ progressKey, greetingName, isAdmin, progress, memory, today, closed, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
   const stats = statsOf(progress, memory);
-  const finalOpen = isAdmin || SALAH_LESSONS.every((l) => lessonDone(l, progress));
+  const { result, stage, lit } = useExam(progressKey);
   return (
     <div className="space-y-7 md:space-y-10">
       <HomeHero
@@ -96,7 +127,7 @@ const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, on
           </>
         )}
         stats={stats}
-        tasks={tasksOf(progress, memory)}
+        tasks={tasksOf(progress, memory, closed, stage)}
         {...{ greetingName, isAdmin, today, onOpen, onBackToPortal, onSignOut }}
       />
 
@@ -108,10 +139,10 @@ const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, on
             key={part.number}
             part={part}
             cards={part.topics.length
-              ? [...part.topics.map((id, i) => <TopicCard key={id} shape={three && i === 0 ? 'wideOnTablet' : 'tall'} topic={TOPICS.find((t) => t.id === id)!} progress={progress} onOpen={() => onOpen({ topic: id })} />), ...more]
+              ? [...TOPICS.filter((t) => part.topics.includes(t.id)).map((t, i) => <TopicCard key={t.id} shape={three && i === 0 ? 'wideOnTablet' : 'tall'} topic={t} after={closed.topic(t)} progress={progress} onOpen={() => onOpen({ topic: t.id })} />), ...more]
               : [
                 <PrayCard key="pray" progress={progress} onOpen={() => onOpen({ part: 'pray' })} />,
-                <FinalCard key="final" best={progress.quizBest[FINAL_KEY] ?? 0} open={finalOpen} questions={15} onOpen={() => onOpen({ part: 'final' })} />,
+                <ExamCard key="final" stage={stage} marks={sumOf(result.marks)} lit={lit.filter(Boolean).length} after={closed.final} onOpen={() => onOpen({ part: 'final' })} />,
               ]}
           />
         );
@@ -127,7 +158,7 @@ const CourseHome = ({ greetingName, isAdmin, progress, memory, today, onOpen, on
 
       <section aria-label="Another course"><IslamCard onOpen={() => onOpen({ course: 'islam' })} /></section>
 
-      <StarsAndBadges stats={stats} badges={salahBadges(progress, memory)} />
+      <StarsAndBadges stats={stats} badges={salahBadges(progress, memory, result)} />
     </div>
   );
 };

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { BookHeart, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { RAKAH_TOTAL, WRITTEN_MARKS } from '@/content/salah-exam';
+import { sumOf, type ExamResult } from '@/lib/course/record';
 import type { CourseSummary, Practice } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
-import { listPractice } from '@/lib/students/api';
+import { listPractice, waitsForMark, type ExamMark } from '@/lib/students/api';
 import { formatDate } from './progressUi';
 
 // What a student has done in the courses, for teachers.
@@ -28,17 +30,28 @@ export const PracticeBars = ({ practice }: { practice: Practice }) => (
   </div>
 );
 
-/** Everything about one student’s courses. It shows nothing while it loads, or when the database does not keep it yet. */
-export const PracticeDetails = ({ session, username }: { session: Session; username: string }) => {
+/** null while it loads, or when the database does not keep it yet. ‘none’: the student has not opened a course. */
+export function usePractice(session: Session, username?: string) {
   const [practice, setPractice] = useState<Practice | 'none' | null>(null);
   useEffect(() => {
     let left = false;
     setPractice(null);
-    listPractice(session, [username]).then((all) => { if (!left) setPractice(all[username] ?? 'none'); }).catch(() => undefined);
+    if (username) listPractice(session, [username]).then((all) => { if (!left) setPractice(all[username] ?? 'none'); }).catch(() => undefined);
     return () => { left = true; };
   }, [session, username]);
+  return practice;
+}
 
-  if (!practice) return null;
+/** The final examination in one line, or nothing before it is finished. */
+export const examLine = (exam: ExamResult | undefined, mark: ExamMark | null) => {
+  const know = exam?.tries ? sumOf(exam.marks) : null;
+  if (know === null) return mark ? `${mark.marks} of ${RAKAH_TOTAL} for the two rak‘ahs` : '';
+  if (waitsForMark(exam, mark)) return `${know} of ${WRITTEN_MARKS} for the questions. ${exam!.way === 'class' ? 'The two rak‘ahs will be in class.' : 'The two rak‘ahs are with the teacher.'}`;
+  return mark ? `${know + mark.marks} of ${WRITTEN_MARKS + RAKAH_TOTAL}` : `${know} of ${WRITTEN_MARKS} for the questions`;
+};
+
+/** Everything about one student’s courses. */
+export const PracticeDetails = ({ practice }: { practice: Practice | 'none' }) => {
   const started = practice !== 'none' && practice.started;
   return (
     <section aria-label="In the courses" className="space-y-4 rounded-2xl border p-4">

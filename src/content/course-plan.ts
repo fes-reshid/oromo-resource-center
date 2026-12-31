@@ -5,7 +5,7 @@ export interface CoursePart {
   number: number;
   title: string;
   blurb: string;
-  topics: string[]; // topic ids; the last part is the whole-salah practice and the final challenge
+  topics: string[]; // topic ids; the last part is the whole-salah practice and the final examination
 }
 
 export const PARTS: CoursePart[] = [
@@ -200,17 +200,17 @@ export const CLASSES: ClassPlan[] = [
   },
   {
     part: 4,
-    title: 'Four rak‘ahs, and the final challenge',
+    title: 'Four rak‘ahs, and the final examination',
     teach: 'Dhuhr, ‘Asr and ‘Isha: what changes in the last two rak‘ahs.',
     memorise: 'All the words from memory.',
-    together: 'Practise four rak‘ahs, then play the final challenge in teams.',
-    home: 'Say your whole salah to your family from memory.',
+    together: 'Practise four rak‘ahs. Then open the final examination, and show the class how it works.',
+    home: 'Take the final examination. Then film your two rak‘ahs and send the film to your teacher, or get ready to pray them in class.',
     open: { part: 'final' },
   },
   {
     part: 4,
     title: 'Show what you know',
-    teach: 'Each student practises two rak‘ahs aloud in front of the teacher.',
+    teach: 'Students who sent no film pray their two rak‘ahs aloud in front of the teacher, who marks them.',
     memorise: 'Nothing new. Each student says one text they know by heart.',
     together: 'Certificates and prizes, with the families watching.',
     home: 'Keep praying all five, and keep saying your lines so you never lose them.',
