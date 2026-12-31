@@ -518,7 +518,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
       <CredentialsDialog login={newLogin} onClose={() => setNewLogin(null)} />
       {open && (
         <StudentSheet
-          key={open.username}
+          key={`panel-${open.username}`}
           session={session}
           student={open}
           start={openStudent!.at}
@@ -530,7 +530,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
       )}
       {linkFor.length > 0 && (
         <FamilyLinkDialog
-          key={linkFor[0].map((s) => s.username).join()}
+          key={`link-${linkFor[0].map((s) => s.username).join()}`}
           session={session}
           lead={lead}
           mail={mail}
