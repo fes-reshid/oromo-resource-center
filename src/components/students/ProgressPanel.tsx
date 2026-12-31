@@ -12,6 +12,7 @@ import type { Session } from '@/lib/students/auth';
 import { examMarkFrom, listPractice, listProgress, waitsForMark, type Attendance, type ExamMark, type ProgressEntry, type Student } from '@/lib/students/api';
 import type { Doc } from '@/lib/students/firestore';
 import { PracticeBars, examLine } from './CoursePractice';
+import type { StudentTab } from './StudentSheet';
 import { formatDate, scoreLabel, scoreTone } from './progressUi';
 
 const PARENTS_PAGE = 'https://oromorc.org/parents';
@@ -120,7 +121,7 @@ interface RowProps {
   summary?: Summary;
   practice?: Practice | null; // null: has not opened a course. undefined: not known
   failed: boolean;
-  onOpen: () => void;
+  onOpen: (at: StudentTab | 'record') => void;
   onLink: () => void;
 }
 
@@ -133,7 +134,7 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onLink }: 
     <li className="flex flex-col rounded-3xl border-2 border-amber-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-lg">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <button type="button" onClick={onOpen} className="fd break-words text-left text-lg font-bold leading-tight text-slate-900 hover:text-emerald-800 hover:underline">{s.firstName} {s.lastName}</button>
+          <button type="button" onClick={() => onOpen('progress')} className="fd break-words text-left text-lg font-bold leading-tight text-slate-900 hover:text-emerald-800 hover:underline">{s.firstName} {s.lastName}</button>
           <p className="font-mono text-xs text-slate-600">{s.username}</p>
           {s.className && <p className="mt-1 text-sm text-slate-700">{s.className}</p>}
           <p className="text-xs text-slate-600">{s.lastLoginAt ? `Signed in ${formatDate(s.lastLoginAt)}` : 'Not signed in yet'}</p>
@@ -184,13 +185,13 @@ const StudentCard = ({ student: s, summary, practice, failed, onOpen, onLink }: 
         {exam && (
           <div className={`rounded-2xl p-3 text-sm ${waits ? 'bg-amber-100 text-amber-950' : 'bg-emerald-50 text-emerald-950'}`}>
             <p className="flex gap-2"><ClipboardCheck aria-hidden className="h-5 w-5 shrink-0" /><span><b>Final examination:</b> {exam}</span></p>
-            {waits && <button type="button" onClick={onOpen} className="mt-1 pl-7 font-bold underline underline-offset-4">Mark the two rak‘ahs</button>}
+            {waits && <button type="button" onClick={() => onOpen('exam')} className="mt-1 pl-7 font-bold underline underline-offset-4">Mark the two rak‘ahs</button>}
           </div>
         )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-        <Button size="sm" className="rounded-full" onClick={onOpen}><Plus className="mr-1 h-4 w-4" />Record lesson</Button>
+        <Button size="sm" className="rounded-full" onClick={() => onOpen('record')}><Plus className="mr-1 h-4 w-4" />Record lesson</Button>
         <Button size="sm" variant="outline" className="rounded-full" onClick={onLink}><HeartHandshake className="mr-1 h-4 w-4" />Parent link</Button>
         {s.familySentAt && <span className="text-xs text-slate-600">Sent {formatDate(s.familySentAt)}</span>}
       </div>
@@ -205,7 +206,7 @@ interface Props {
   students: Doc<Student>[];
   version: number; // goes up when the students are read again: then the progress is read again too
   openId: string | null;
-  onOpenStudent: (id: string) => void;
+  onOpenStudent: (id: string, at: StudentTab | 'record') => void;
   onParentLink: (s: Student) => void;
 }
 
@@ -381,7 +382,7 @@ const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onPa
         ) : view === 'cards' ? (
           <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {rows.map(({ id, data }) => (
-              <StudentCard key={id} student={data} summary={summaries[id]} practice={practices ? practices[data.username] ?? null : undefined} failed={failed.has(id)} onOpen={() => onOpenStudent(id)} onLink={() => onParentLink(data)} />
+              <StudentCard key={id} student={data} summary={summaries[id]} practice={practices ? practices[data.username] ?? null : undefined} failed={failed.has(id)} onOpen={(at) => onOpenStudent(id, at)} onLink={() => onParentLink(data)} />
             ))}
           </ul>
         ) : (
@@ -406,7 +407,7 @@ const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onPa
                   return (
                     <TableRow key={id}>
                       <TableCell>
-                        <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenStudent(id)}>{s.firstName} {s.lastName}</button>
+                        <button type="button" className="text-left font-medium hover:underline" onClick={() => onOpenStudent(id, 'progress')}>{s.firstName} {s.lastName}</button>
                         <div className="text-xs text-muted-foreground font-mono">{s.username}</div>
                       </TableCell>
                       <TableCell className="text-sm">{s.lastLoginAt ? formatDate(s.lastLoginAt) : <Badge variant="outline" className="whitespace-nowrap">Not yet</Badge>}</TableCell>

@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
-import { BookHeart, Star } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { BookHeart, ChevronDown, Star } from 'lucide-react';
 import { RAKAH_TOTAL, WRITTEN_MARKS } from '@/content/salah-exam';
 import { sumOf, type ExamResult } from '@/lib/course/record';
 import type { CourseSummary, Practice } from '@/lib/course/summary';
 import type { Session } from '@/lib/students/auth';
 import { listPractice, waitsForMark, type ExamMark } from '@/lib/students/api';
+import { Nothing } from './Rows';
 import { formatDate } from './progressUi';
 
 // What a student has done in the courses, for teachers.
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+const Bar = ({ part }: { part: number }) => (
+  <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-[#dcefe7]"><span className="block h-full rounded-full bg-[#0f9d76]" style={{ width: `${part * 100}%` }} /></span>
+);
+
 const CourseBar = ({ course: c }: { course: CourseSummary }) => (
   <div>
     <p className="flex justify-between gap-3 text-sm text-slate-700"><span>{c.title}</span><span className="shrink-0"><b className="text-slate-900">{c.lessons} of {c.allLessons}</b> lessons</span></p>
-    <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-[#dcefe7]"><span className="block h-full rounded-full bg-[#0f9d76]" style={{ width: `${(c.lessons / c.allLessons) * 100}%` }} /></span>
+    <Bar part={c.lessons / c.allLessons} />
   </div>
 );
 
@@ -30,13 +34,14 @@ export const PracticeBars = ({ practice }: { practice: Practice }) => (
   </div>
 );
 
-/** null while it loads, or when the database does not keep it yet. ‘none’: the student has not opened a course. */
-export function usePractice(session: Session, username?: string) {
-  const [practice, setPractice] = useState<Practice | 'none' | null>(null);
+/** ‘none’: the student has not opened a course. null: the database does not keep it yet, or it could not be read. */
+export function usePractice(session: Session, username: string) {
+  const [practice, setPractice] = useState<Practice | 'none' | 'loading' | null>('loading');
   useEffect(() => {
     let left = false;
-    setPractice(null);
-    if (username) listPractice(session, [username]).then((all) => { if (!left) setPractice(all[username] ?? 'none'); }).catch(() => undefined);
+    const show = (p: Practice | 'none' | null) => { if (!left) setPractice(p); };
+    setPractice('loading');
+    listPractice(session, [username]).then((all) => show(all[username] ?? 'none')).catch(() => show(null));
     return () => { left = true; };
   }, [session, username]);
   return practice;
@@ -51,27 +56,34 @@ export const examLine = (exam: ExamResult | undefined, mark: ExamMark | null) =>
 };
 
 /** Everything about one student’s courses. */
-export const PracticeDetails = ({ practice }: { practice: Practice | 'none' }) => {
-  const started = practice !== 'none' && practice.started;
+export const PracticeDetails = ({ practice }: { practice: Practice | 'none' | 'loading' | null }) => {
+  if (practice === 'loading') return <Nothing>One moment…</Nothing>;
+  if (practice === null) return <Nothing>What this student does in the courses can’t be shown yet.</Nothing>;
+  if (practice === 'none' || !practice.started) return <Nothing>This student has not started a course yet.</Nothing>;
   return (
-    <section aria-label="In the courses" className="space-y-4 rounded-2xl border p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-semibold">In the courses</h3>
-        {started && <p className="text-sm text-muted-foreground">Last practised {formatDate(practice.lastOn)}</p>}
-      </div>
-      {!started ? <p className="text-sm text-muted-foreground">Not started yet.</p> : (
-        practice.courses.map((c) => (
-          <div key={c.id} className="space-y-1.5 text-sm">
-            <CourseBar course={c} />
-            <p>{plural(c.stars, 'star', 'stars')}, level “{c.level}”, {c.lines} of {c.allLines} lines by heart</p>
-            {c.duas && c.duas.said > 0 && <p>{c.duas.said} of {c.duas.all} du‘as of the salah said aloud</p>}
-            <p>{c.next ? <>Next: <b>{c.next}</b></> : 'Every lesson is finished, masha’Allah.'}</p>
-            {c.texts.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5"><span>Knows by heart:</span>{c.texts.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}</div>
+    <section aria-label="In the courses">
+      <p className="mb-6 text-slate-600">Last practised {formatDate(practice.lastOn)}</p>
+      <div className="space-y-8">
+        {practice.courses.map((c) => (
+          <div key={c.id}>
+            <div className="flex items-baseline justify-between gap-3"><h3 className="text-lg font-semibold">{c.title}</h3><span className="shrink-0 text-slate-600"><b className="font-semibold text-slate-900">{c.lessons} of {c.allLessons}</b> lessons</span></div>
+            <Bar part={c.lessons / c.allLessons} />
+            {c.lessons + c.stars + c.lines > 0 && (
+              <div className="mt-3 space-y-1 text-slate-700">
+                <p>{c.next ? <>Next: <b className="font-semibold text-slate-900">{c.next}</b></> : 'Every lesson is finished, masha’Allah.'}</p>
+                <p className="text-sm text-slate-600">{plural(c.stars, 'star', 'stars')}, level “{c.level}”</p>
+                <p className="text-sm text-slate-600">{c.lines} of {c.allLines} lines by heart{c.duas && c.duas.said > 0 ? `, ${c.duas.said} of ${c.duas.all} du‘as said aloud` : ''}</p>
+                {c.texts.length > 0 && (
+                  <details className="group pt-1">
+                    <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 [&::-webkit-details-marker]:hidden">Knows by heart ({c.texts.length})<ChevronDown aria-hidden className="h-4 w-4 transition-transform group-open:rotate-180" /></summary>
+                    <ul className="mt-2 list-disc space-y-0.5 pl-6 text-sm">{c.texts.map((t) => <li key={t}>{t}</li>)}</ul>
+                  </details>
+                )}
+              </div>
             )}
           </div>
-        ))
-      )}
+        ))}
+      </div>
     </section>
   );
 };

@@ -1,30 +1,42 @@
-import { useEffect, useState } from 'react';
-import { HeartHandshake, KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { useEffect, useState, type ReactNode } from 'react';
+import { HeartHandshake, KeyRound, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Slider } from '@/components/ui/slider';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { RAKAH_TOPIC, RAKAH_TOTAL } from '@/content/salah-exam';
 import { useToast } from '@/hooks/use-toast';
+import { readText, writeText } from '@/lib/course/device';
 import type { Session } from '@/lib/students/auth';
 import {
-  ATTENDANCE, SUBJECTS, addProgress, examMarkFrom, listProgress, removeProgress, resetStudentPassword, updateStudent,
+  ATTENDANCE, SUBJECTS, addProgress, examMarkFrom, listProgress, removeProgress, resetStudentPassword, updateStudent, waitsForMark,
   type Attendance, type NewLogin, type ProgressEntry, type Student,
 } from '@/lib/students/api';
+import { hasWhatsApp, whatsAppLink } from '@/lib/students/contact';
 import type { Doc } from '@/lib/students/firestore';
 import { PracticeDetails, usePractice } from './CoursePractice';
-import ExamMarking from './ExamMarking';
-import { attendanceTone, formatDate, scoreLabel } from './progressUi';
+import ExamMarking, { TEACHER } from './ExamMarking';
+import { Group, Nothing, Row, Rows } from './Rows';
+import { formatDate, scoreLabel } from './progressUi';
+
+// One student, for teachers. Four quiet pages, so that there is one thing to look at at a time.
+
+const TABS = [
+  { value: 'details', label: 'Details' },
+  { value: 'progress', label: 'Progress' },
+  { value: 'lessons', label: 'Lessons' },
+  { value: 'exam', label: 'Exam' },
+] as const;
+export type StudentTab = (typeof TABS)[number]['value'];
 
 interface Props {
   session: Session;
-  student: Student | null;
+  student: Student;
+  /** What to show first. ‘record’ is a new lesson. */
+  start: StudentTab | 'record';
   onClose: () => void;
   onChanged: () => void;
   onNewLogin: (l: NewLogin) => void;
@@ -33,22 +45,31 @@ interface Props {
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date());
 
-const Detail = ({ label, value }: { label: string; value?: string }) =>
-  value ? (
-    <div>
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm">{value}</p>
-    </div>
-  ) : null;
+const FIELD = 'h-11 rounded-xl border-slate-300 bg-white text-base';
+const SELECT = `${FIELD} w-full border px-3`;
+const TEXT = 'rounded-xl border-slate-300 bg-white text-base';
+const LINK = 'text-emerald-800 underline-offset-4 hover:underline';
+const SMALL = 'rounded-full border-slate-300 bg-white hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900';
+const BIG = 'h-12 rounded-full text-base';
+
+const Field = ({ id, label, wide, children }: { id: string; label: string; wide?: boolean; children: ReactNode }) => (
+  <div className={`space-y-1.5 ${wide ? 'sm:col-span-2' : ''}`}>
+    <Label htmlFor={id} className="text-slate-700">{label}</Label>
+    {children}
+  </div>
+);
+
+// ---------- Details ----------
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', required: true },
   { key: 'lastName', label: 'Last name', required: true },
-  { key: 'dob', label: 'Date of birth' },
+  { key: 'className', label: 'Class', hint: 'e.g. Level 2 boys' },
   { key: 'program', label: 'Program' },
+  { key: 'dob', label: 'Date of birth' },
   { key: 'parentName', label: 'Parent or guardian' },
   { key: 'parentPhone', label: 'Parent mobile', type: 'tel' },
-  { key: 'parentEmail', label: 'Parent email', type: 'email', wide: true },
+  { key: 'parentEmail', label: 'Parent email', type: 'email' },
   { key: 'emergencyName', label: 'Emergency contact name' },
   { key: 'emergencyPhone', label: 'Emergency contact phone', type: 'tel' },
 ] as const;
@@ -64,64 +85,121 @@ const EditDetails = ({ student, busy, onSave, onCancel }: { student: Student; bu
   const set = (key: keyof Details, value: string) => setDetails((d) => ({ ...d, [key]: value }));
   return (
     <form
-      className="space-y-4 rounded-2xl border p-4"
+      aria-label="Edit details"
+      className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
         onSave(Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v.trim()])) as Details);
       }}
     >
-      <h3 className="font-semibold text-lg">Edit details</h3>
-      <div className="grid grid-cols-2 gap-3">
+      <h3 className="text-lg font-semibold">Edit details</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map((f) => (
-          <div key={f.key} className={`space-y-1.5 ${'wide' in f ? 'col-span-2' : ''}`}>
-            <Label htmlFor={`edit-${f.key}`}>{f.label}</Label>
+          <Field key={f.key} id={`edit-${f.key}`} label={f.label}>
             <Input
               id={`edit-${f.key}`}
+              className={FIELD}
               type={f.key === 'dob' ? dobType : 'type' in f ? f.type : 'text'}
               required={'required' in f}
               pattern={'required' in f ? '.*\\S.*' : undefined}
+              placeholder={'hint' in f ? f.hint : undefined}
               maxLength={120}
               value={details[f.key]}
               onChange={(e) => set(f.key, e.target.value)}
             />
-          </div>
+          </Field>
+        ))}
+        {LONG_FIELDS.map((f) => (
+          <Field key={f.key} id={`edit-${f.key}`} label={f.label} wide>
+            <Textarea id={`edit-${f.key}`} className={TEXT} rows={2} value={details[f.key]} onChange={(e) => set(f.key, e.target.value)} />
+          </Field>
         ))}
       </div>
-      {LONG_FIELDS.map((f) => (
-        <div key={f.key} className="space-y-1.5">
-          <Label htmlFor={`edit-${f.key}`}>{f.label}</Label>
-          <Textarea id={`edit-${f.key}`} rows={2} value={details[f.key]} onChange={(e) => set(f.key, e.target.value)} />
-        </div>
-      ))}
-      <p className="text-sm text-muted-foreground">The username stays <span className="font-mono">{student.username}</span>, so the student signs in the same way.</p>
-      <div className="flex gap-2">
-        <Button type="submit" disabled={busy}>Save details</Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button>
+      <p className="text-sm text-slate-600">The username stays <span className="font-mono">{student.username}</span>, so the student signs in the same way.</p>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className={`${BIG} ${SMALL}`} disabled={busy} onClick={onCancel}>Cancel</Button>
+        <Button type="submit" className={BIG} disabled={busy}>Save details</Button>
       </div>
     </form>
   );
 };
 
-const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin, onParentLink }: Props) => {
+const Phone = ({ number }: { number: string }) => (
+  <span className="inline-flex items-center gap-3">
+    <a href={`tel:${number.replace(/[^\d+]/g, '')}`} className={LINK}>{number}</a>
+    {hasWhatsApp(number) && (
+      <a href={whatsAppLink('', number)} target="_blank" rel="noreferrer" aria-label={`Write to ${number} in WhatsApp`} title="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100"><MessageCircle aria-hidden className="h-4 w-4" /></a>
+    )}
+  </span>
+);
+
+// ---------- Lessons ----------
+
+const ATTENDED: Record<Attendance, { on: string; dot: string }> = {
+  present: { on: 'bg-emerald-700 text-white', dot: 'bg-emerald-600' },
+  late: { on: 'bg-amber-300 text-amber-950', dot: 'bg-amber-400' },
+  absent: { on: 'bg-red-700 text-white', dot: 'bg-red-600' },
+};
+
+type NewLesson = Omit<ProgressEntry, 'createdAt'>;
+
+const LessonForm = ({ form, busy, onChange, onSave, onCancel }: { form: NewLesson; busy: boolean; onChange: (f: NewLesson) => void; onSave: () => void; onCancel: () => void }) => (
+  <form aria-label="Record a lesson" className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave(); }}>
+    <h3 className="text-lg font-semibold">Record a lesson</h3>
+    <div role="group" aria-label="Attendance" className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
+      {ATTENDANCE.map((a) => (
+        <button key={a} type="button" aria-pressed={form.attendance === a} onClick={() => onChange({ ...form, attendance: a })} className={`h-11 rounded-xl font-semibold capitalize ${form.attendance === a ? ATTENDED[a].on : 'text-slate-700 hover:bg-white'}`}>{a}</button>
+      ))}
+    </div>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field id="p-date" label="Date"><Input id="p-date" type="date" required className={FIELD} value={form.date} onChange={(e) => onChange({ ...form, date: e.target.value })} /></Field>
+      <Field id="p-subject" label="Subject">
+        <select id="p-subject" className={SELECT} value={form.subject} onChange={(e) => onChange({ ...form, subject: e.target.value })}>
+          {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+        </select>
+      </Field>
+      <Field id="p-topic" label="What was covered" wide><Input id="p-topic" className={FIELD} value={form.topic} onChange={(e) => onChange({ ...form, topic: e.target.value })} placeholder="e.g. Surah Al-Mulk 1–10" /></Field>
+    </div>
+    {form.attendance !== 'absent' && (
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor="p-score" className="text-slate-700">Score</Label>
+          <span className="font-semibold">{form.score}% · {scoreLabel(form.score)}</span>
+        </div>
+        <input id="p-score" type="range" min={0} max={100} step={5} value={form.score} onChange={(e) => onChange({ ...form, score: Number(e.target.value) })} className="mt-1 h-8 w-full cursor-pointer accent-emerald-700" />
+      </div>
+    )}
+    <Field id="p-comment" label="Comment for the student"><Textarea id="p-comment" rows={2} className={TEXT} value={form.comment} onChange={(e) => onChange({ ...form, comment: e.target.value })} /></Field>
+    <Field id="p-teacher" label="Teacher"><Input id="p-teacher" className={FIELD} value={form.teacher} onChange={(e) => onChange({ ...form, teacher: e.target.value })} placeholder="e.g. Ustaaz Ahmed" /></Field>
+    <div className="grid grid-cols-2 gap-3">
+      <Button type="button" variant="outline" className={`${BIG} ${SMALL}`} disabled={busy} onClick={onCancel}>Cancel</Button>
+      <Button type="submit" className={BIG} disabled={busy}>Save lesson</Button>
+    </div>
+  </form>
+);
+
+// ---------- The panel ----------
+
+const StudentSheet = ({ session, student, start, onClose, onChanged, onNewLogin, onParentLink }: Props) => {
   const { toast } = useToast();
+  const [tab, setTab] = useState<StudentTab>(start === 'record' ? 'lessons' : start);
   const [entries, setEntries] = useState<Doc<ProgressEntry>[]>([]);
-  const [className, setClassName] = useState('');
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({
-    date: today(), subject: SUBJECTS[0] as string, topic: '', score: 80, attendance: 'present' as Attendance, comment: '', teacher: '',
-  });
+  const [recording, setRecording] = useState(start === 'record');
+  const [form, setForm] = useState<NewLesson>(() => ({
+    date: today(), subject: SUBJECTS[0], topic: '', score: 80, attendance: 'present', comment: '', teacher: readText(TEACHER) ?? '',
+  }));
   const [busy, setBusy] = useState(false);
-  const practice = usePractice(session, student?.username);
+  const { username } = student;
+  const practice = usePractice(session, username);
+  const exam = practice && practice !== 'none' && practice !== 'loading' ? practice.exam : undefined;
+  const mark = examMarkFrom(entries.map((e) => e.data));
 
   useEffect(() => {
-    if (!student) return;
-    setEntries([]);
-    setClassName(student.className ?? '');
-    setEditing(false);
-    listProgress(session, student.username).then(setEntries).catch(() => setEntries([]));
-  }, [session, student]);
-
-  if (!student) return null;
+    let left = false;
+    listProgress(session, username).then((list) => { if (!left) setEntries(list); }).catch(() => undefined);
+    return () => { left = true; };
+  }, [session, username]);
 
   const run = async (fn: () => Promise<void>, done: string) => {
     setBusy(true);
@@ -135,174 +213,153 @@ const StudentSheet = ({ session, student, onClose, onChanged, onNewLogin, onPare
     }
   };
 
-  const save = () =>
+  const saveLesson = () =>
     run(async () => {
-      await addProgress(session, student.username, { ...form, score: form.attendance === 'absent' ? 0 : form.score });
-      setEntries(await listProgress(session, student.username));
+      writeText(TEACHER, form.teacher.trim());
+      await addProgress(session, username, { ...form, score: form.attendance === 'absent' ? 0 : form.score });
+      setEntries(await listProgress(session, username));
       setForm((f) => ({ ...f, topic: '', comment: '' }));
+      setRecording(false);
     }, 'Lesson saved');
+
+  const page = 'mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-6 data-[state=inactive]:hidden sm:px-7';
+  const emergency = [student.emergencyName, student.emergencyPhone].filter(Boolean).join(', ');
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="text-2xl">{student.firstName} {student.lastName}</SheetTitle>
-          <SheetDescription className="flex flex-wrap gap-2">
-            <Badge variant="outline" className="font-mono">{student.username}</Badge>
-            {student.program && <Badge variant="secondary">{student.program}</Badge>}
-            {!student.active && <Badge variant="destructive">Turned off</Badge>}
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="space-y-6 py-6">
-          {editing ? (
-            <EditDetails
-              student={student}
-              busy={busy}
-              onCancel={() => setEditing(false)}
-              onSave={(details) => run(async () => { await updateStudent(session, student.username, details); setEditing(false); onChanged(); }, 'Details saved')}
-            />
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-4">
-                <Detail label="Date of birth" value={student.dob} />
-                <Detail label="Parent or guardian" value={student.parentName} />
-                <Detail label="Parent mobile" value={student.parentPhone} />
-                <Detail label="Parent email" value={student.parentEmail} />
-                <Detail label="Emergency contact" value={[student.emergencyName, student.emergencyPhone].filter(Boolean).join(', ')} />
-                <Detail label="Last signed in" value={student.lastLoginAt ? formatDate(student.lastLoginAt) : 'Not yet'} />
+      <SheetContent className="w-full bg-white p-0 text-base text-slate-900 sm:max-w-xl [&>button]:right-3 [&>button]:top-3 [&>button]:rounded-full [&>button]:p-3 [&>button]:opacity-100 [&>button]:hover:bg-slate-100">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as StudentTab)} className="flex h-full flex-col">
+          <header className="shrink-0 border-b border-slate-200 px-5 pt-6 sm:px-7">
+            <div className="flex items-center gap-4 pr-8">
+              <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald-50 text-xl font-semibold uppercase text-emerald-900">{student.firstName.charAt(0)}{student.lastName.charAt(0)}</span>
+              <div className="min-w-0">
+                <SheetTitle className="text-xl font-semibold leading-tight text-slate-900 [overflow-wrap:anywhere]">{student.firstName} {student.lastName}</SheetTitle>
+                <SheetDescription className="mt-0.5 text-slate-600">{student.className || student.program || 'No class yet'}</SheetDescription>
+                {!student.active && <p className="text-sm font-semibold text-red-700">The login is off</p>}
               </div>
-              {student.medical && (
-                <div className="rounded-lg bg-destructive/10 p-3 text-sm"><span className="font-semibold">Medical / allergy: </span>{student.medical}</div>
-              )}
-              {student.notes && <p className="text-sm text-muted-foreground">{student.notes}</p>}
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => setEditing(true)}><Pencil className="h-4 w-4 mr-2" />Edit details</Button>
-                {student.active && <Button variant="outline" onClick={() => onParentLink(student)}><HeartHandshake className="h-4 w-4 mr-2" />Parent link</Button>}
-              </div>
-            </>
-          )}
-
-          <div className="flex items-end gap-3">
-            <div className="flex-1 space-y-1.5">
-              <Label htmlFor="class-name">Class</Label>
-              <Input id="class-name" value={className} onChange={(e) => setClassName(e.target.value)} placeholder="e.g. Level 2 boys" />
             </div>
-            <Button variant="outline" disabled={busy} onClick={() => run(async () => { await updateStudent(session, student.username, { className }); onChanged(); }, 'Class saved')}>Save</Button>
-          </div>
+            <TabsList className="-mb-px mt-5 grid h-auto w-full grid-cols-4 rounded-none bg-transparent p-0">
+              {TABS.map(({ value, label }) => (
+                <TabsTrigger key={value} value={value} className="gap-1.5 rounded-none border-b-[3px] border-transparent px-1 pb-3 pt-2 text-base font-medium text-slate-600 hover:text-slate-900 data-[state=active]:border-emerald-700 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-emerald-900 data-[state=active]:shadow-none">
+                  {label}
+                  {value === 'exam' && waitsForMark(exam, mark) && <span className="h-2.5 w-2.5 rounded-full bg-amber-500"><span className="sr-only">(two rak‘ahs to mark)</span></span>}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </header>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Switch
-                id="active"
-                checked={student.active}
-                onCheckedChange={(v) => run(async () => { await updateStudent(session, student.username, { active: v }); onChanged(); }, v ? 'Login turned on' : 'Login turned off')}
+          <TabsContent value="details" forceMount className={page}>
+            {editing ? (
+              <EditDetails
+                student={student}
+                busy={busy}
+                onCancel={() => setEditing(false)}
+                onSave={(details) => run(async () => { await updateStudent(session, username, details); setEditing(false); onChanged(); }, 'Details saved')}
               />
-              <Label htmlFor="active">Login on</Label>
-            </div>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => run(async () => { onNewLogin(await resetStudentPassword(session, student)); onChanged(); }, 'New first password made')}
-            >
-              <KeyRound className="h-4 w-4 mr-2" />New password
-            </Button>
-          </div>
-
-          {practice && <PracticeDetails practice={practice} />}
-
-          <ExamMarking
-            key={student.username}
-            exam={practice && practice !== 'none' ? practice.exam : undefined}
-            mark={examMarkFrom(entries.map((e) => e.data))}
-            busy={busy}
-            onSave={({ marks, comment, teacher }, done) => run(async () => {
-              await addProgress(session, student.username, { date: today(), subject: 'Islamic studies', topic: RAKAH_TOPIC, score: Math.round((marks / RAKAH_TOTAL) * 100), attendance: 'present', comment, teacher });
-              setEntries(await listProgress(session, student.username));
-              done();
-            }, 'Marks saved')}
-          />
-
-          <Separator />
-
-          <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Record a lesson</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="p-date">Date</Label>
-                <Input id="p-date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Attendance</Label>
-                <Select value={form.attendance} onValueChange={(v) => setForm({ ...form, attendance: v as Attendance })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{ATTENDANCE.map((a) => <SelectItem key={a} value={a} className="capitalize">{a}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5 col-span-2">
-                <Label>Subject</Label>
-                <Select value={form.subject} onValueChange={(v) => setForm({ ...form, subject: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5 col-span-2">
-                <Label htmlFor="p-topic">What was covered</Label>
-                <Input id="p-topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })} placeholder="e.g. Surah Al-Mulk 1–10, rules of noon saakin" />
-              </div>
-            </div>
-            {form.attendance !== 'absent' && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <Label>Score</Label>
-                  <span className="font-semibold">{form.score}% · {scoreLabel(form.score)}</span>
-                </div>
-                <Slider value={[form.score]} min={0} max={100} step={5} onValueChange={([v]) => setForm({ ...form, score: v })} />
+            ) : (
+              <div className="space-y-8">
+                {student.medical && (
+                  <div className="rounded-2xl bg-red-50 p-4 text-red-950"><p className="font-semibold">Medical / allergy</p><p className="whitespace-pre-line">{student.medical}</p></div>
+                )}
+                <Group title="Family" action={<Button variant="outline" size="sm" className={SMALL} onClick={() => setEditing(true)}><Pencil className="mr-2 h-4 w-4" />Edit details</Button>}>
+                  <Rows>
+                    <Row label="Parent">{student.parentName || '–'}</Row>
+                    <Row label="Mobile">{student.parentPhone ? <Phone number={student.parentPhone} /> : '–'}</Row>
+                    <Row label="Email">{student.parentEmail ? <a href={`mailto:${student.parentEmail}`} className={LINK}>{student.parentEmail}</a> : '–'}</Row>
+                    {emergency && <Row label="Emergency">{emergency}</Row>}
+                  </Rows>
+                </Group>
+                {(student.dob || student.program || student.notes) && (
+                  <Group title="Student">
+                    <Rows>
+                      {student.dob && <Row label="Born">{/^\d{4}-\d\d-\d\d$/.test(student.dob) ? formatDate(student.dob) : student.dob}</Row>}
+                      {student.program && <Row label="Program">{student.program}</Row>}
+                      {student.notes && <Row label="Notes"><span className="whitespace-pre-line font-normal">{student.notes}</span></Row>}
+                    </Rows>
+                  </Group>
+                )}
+                <Group title="Login">
+                  <Rows>
+                    <Row label="Username"><span className="font-mono">{username}</span></Row>
+                    <Row label="Last signed in">{student.lastLoginAt ? formatDate(student.lastLoginAt) : 'Not yet'}</Row>
+                    <Row label={<label htmlFor="active">Can sign in</label>}>
+                      <span className="inline-flex items-center gap-3">
+                        {student.active ? 'Yes' : 'No'}
+                        <Switch
+                          id="active"
+                          disabled={busy}
+                          checked={student.active}
+                          onCheckedChange={(v) => run(async () => { await updateStudent(session, username, { active: v }); onChanged(); }, v ? 'Login turned on' : 'Login turned off')}
+                        />
+                      </span>
+                    </Row>
+                    <Row label="Password">
+                      <Button variant="outline" size="sm" className={SMALL} disabled={busy} onClick={() => run(async () => { onNewLogin(await resetStudentPassword(session, student)); onChanged(); }, 'New first password made')}>
+                        <KeyRound className="mr-2 h-4 w-4" />New password
+                      </Button>
+                    </Row>
+                    {student.active && (
+                      <Row label={<>For the parents{student.familySentAt && <span className="block text-sm">sent {formatDate(student.familySentAt)}</span>}</>}>
+                        <Button variant="outline" size="sm" className={SMALL} onClick={() => onParentLink(student)}><HeartHandshake className="mr-2 h-4 w-4" />Parent link</Button>
+                      </Row>
+                    )}
+                  </Rows>
+                </Group>
               </div>
             )}
-            <div className="space-y-1.5">
-              <Label htmlFor="p-comment">Comment for the student</Label>
-              <Textarea id="p-comment" rows={2} value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="p-teacher">Teacher</Label>
-              <Input id="p-teacher" value={form.teacher} onChange={(e) => setForm({ ...form, teacher: e.target.value })} placeholder="e.g. Ustaaz Ahmed" />
-            </div>
-            <Button className="w-full" disabled={busy} onClick={save}><Plus className="h-4 w-4 mr-2" />Save lesson</Button>
-          </div>
+          </TabsContent>
 
-          <Separator />
+          <TabsContent value="progress" forceMount className={page}><PracticeDetails practice={practice} /></TabsContent>
 
-          <div className="space-y-3">
-            <h3 className="font-semibold text-lg">Lessons ({entries.length})</h3>
-            {entries.length === 0 && <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>}
-            {entries.map(({ id, data: e }) => (
-              <div key={id} className="rounded-lg border p-3 flex gap-3">
-                <div className="flex-1 text-sm">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-muted-foreground">{formatDate(e.date)}</span>
-                    <span className="font-medium">{e.subject}</span>
-                    <span className={`text-xs px-2 rounded-full capitalize ${attendanceTone[e.attendance] ?? ''}`}>{e.attendance}</span>
-                    {e.attendance !== 'absent' && <span className="text-xs font-semibold">{e.score}%</span>}
-                  </div>
-                  {e.topic && <p>{e.topic}</p>}
-                  {e.comment && <p className="whitespace-pre-line text-muted-foreground italic">{e.comment}</p>}
-                </div>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label="Delete lesson"
-                  onClick={() => {
-                    if (!window.confirm('Delete this lesson record?')) return;
-                    run(async () => { await removeProgress(session, student.username, id); setEntries((l) => l.filter((x) => x.id !== id)); }, 'Lesson deleted');
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+          <TabsContent value="lessons" forceMount className={page}>
+            {recording ? <LessonForm form={form} busy={busy} onChange={setForm} onSave={saveLesson} onCancel={() => setRecording(false)} /> : (
+              <div className="space-y-6">
+                <Button className={`${BIG} w-full`} onClick={() => setRecording(true)}><Plus className="mr-2 h-5 w-5" />Record a lesson</Button>
+                {entries.length === 0 ? <Nothing>No lessons recorded yet.</Nothing> : (
+                  <ul aria-label="Lessons" className="divide-y divide-slate-200/80">
+                    {entries.map(({ id, data: e }) => (
+                      <li key={id} className="flex gap-3 py-4 first:pt-0">
+                        <span aria-hidden className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${ATTENDED[e.attendance]?.dot ?? 'bg-slate-300'}`} />
+                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                          <p className="flex justify-between gap-3 font-semibold"><span>{e.subject}</span>{e.attendance !== 'absent' && <span>{e.score}%</span>}</p>
+                          <p className="text-sm text-slate-600">{formatDate(e.date)}, {e.attendance}</p>
+                          {e.topic && <p className="mt-1">{e.topic}</p>}
+                          {e.comment && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{e.comment}</p>}
+                        </div>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="-mr-2 -mt-1.5 shrink-0 text-slate-500 hover:bg-red-50 hover:text-red-700"
+                          aria-label={`Delete the lesson of ${formatDate(e.date)}`}
+                          disabled={busy}
+                          onClick={() => {
+                            if (!window.confirm('Delete this lesson record?')) return;
+                            run(async () => { await removeProgress(session, username, id); setEntries((l) => l.filter((x) => x.id !== id)); }, 'Lesson deleted');
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="exam" forceMount className={page}>
+            <ExamMarking
+              exam={exam}
+              mark={mark}
+              busy={busy}
+              onSave={({ marks, comment, teacher }, done) => run(async () => {
+                await addProgress(session, username, { date: today(), subject: 'Islamic studies', topic: RAKAH_TOPIC, score: Math.round((marks / RAKAH_TOTAL) * 100), attendance: 'present', comment, teacher });
+                setEntries(await listProgress(session, username));
+                done();
+              }, 'Marks saved')}
+            />
+          </TabsContent>
+        </Tabs>
       </SheetContent>
     </Sheet>
   );

@@ -28,7 +28,7 @@ import { FamilyLinkDialog } from './FamilyLink';
 import Minimisable from '@/components/Minimisable';
 import ProgressPanel from './ProgressPanel';
 import RulesNotice from './RulesNotice';
-import StudentSheet from './StudentSheet';
+import StudentSheet, { type StudentTab } from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
 import './quest.css';
 import { formatDate } from './progressUi';
@@ -56,7 +56,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   const [className, setClassName] = useState('');
   const [busy, setBusy] = useState(false);
   const [newLogin, setNewLogin] = useState<NewLogin | null>(null);
-  const [openStudent, setOpenStudent] = useState<string | null>(null);
+  const [openStudent, setOpenStudent] = useState<{ id: string; at: StudentTab | 'record' } | null>(null);
   const [pasted, setPasted] = useState('');
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkClass, setBulkClass] = useState('');
@@ -203,7 +203,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   const proposed = approving
     ? nextFreeUsername(baseUsername(approving.data.firstName, approving.data.lastName), taken)
     : '';
-  const open = students.find((s) => s.id === openStudent)?.data ?? null;
+  const open = students.find((s) => s.id === openStudent?.id)?.data;
 
   const lead = role === 'admin';
   const withLogin = students.filter((s) => s.data.active).length;
@@ -392,7 +392,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="progress">
           <Minimisable id="admin-progress" title="Student progress">
-            <ProgressPanel session={session} students={students} version={version} openId={openStudent} onOpenStudent={setOpenStudent} onParentLink={(s) => setLinkFor([[s]])} />
+            <ProgressPanel session={session} students={students} version={version} openId={openStudent?.id ?? null} onOpenStudent={(id, at) => setOpenStudent({ id, at })} onParentLink={(s) => setLinkFor([[s]])} />
           </Minimisable>
         </TabsContent>
 
@@ -426,7 +426,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
                       <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-10">{loading ? 'Loading…' : 'No students yet. Give a login from Registrations.'}</TableCell></TableRow>
                     )}
                     {shownStudents.map(({ id, data: s }) => (
-                      <TableRow key={id} className="cursor-pointer" onClick={() => setOpenStudent(id)}>
+                      <TableRow key={id} className="cursor-pointer" onClick={() => setOpenStudent({ id, at: 'details' })}>
                         <TableCell className="font-medium">{s.firstName} {s.lastName}{!s.active && <Badge variant="destructive" className="ml-2">Off</Badge>}</TableCell>
                         <TableCell className="font-mono">{s.username}</TableCell>
                         <TableCell className="hidden md:table-cell">{s.className || '–'}</TableCell>
@@ -516,14 +516,18 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
       <BulkCredentialsDialog logins={bulkLogins} failed={bulkFailed} onClose={() => { setBulkLogins(null); setBulkFailed([]); }} />
       <CredentialsDialog login={newLogin} onClose={() => setNewLogin(null)} />
-      <StudentSheet
-        session={session}
-        student={open}
-        onClose={() => setOpenStudent(null)}
-        onChanged={load}
-        onNewLogin={setNewLogin}
-        onParentLink={(s) => setLinkFor([[s]])}
-      />
+      {open && (
+        <StudentSheet
+          key={open.username}
+          session={session}
+          student={open}
+          start={openStudent!.at}
+          onClose={() => setOpenStudent(null)}
+          onChanged={load}
+          onNewLogin={setNewLogin}
+          onParentLink={(s) => setLinkFor([[s]])}
+        />
+      )}
       {linkFor.length > 0 && (
         <FamilyLinkDialog
           key={linkFor[0].map((s) => s.username).join()}
