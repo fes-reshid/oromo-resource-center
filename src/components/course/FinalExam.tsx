@@ -315,6 +315,8 @@ const FinalExam = ({ progressKey, studentName, isAdmin, findMark, play, open, ho
   const go = (to?: string) => open({ part: 'final', play: to });
   const n = Number(play);
   const written = stage !== 'new' && stage !== 'writing';
+  // The questions of a paper can change with the course. Then the old answers no longer belong to them, and only the marks are shown.
+  const kept = paper.finished && EXAM_PARTS.every((p) => questions[p.id].every((q) => isAnswered(q, paper.answers[q.id])));
 
   const end = () => {
     const marks = marksOf(questions, paper.answers);
@@ -328,11 +330,11 @@ const FinalExam = ({ progressKey, studentName, isAdmin, findMark, play, open, ho
 
   const page = () => {
     if (play === 'film' && (written || isAdmin)) return <ExamFilm name={studentName} marks={written ? sumOf(result.marks) : undefined} result={result} ticks={paper.answers} onTick={answer} onSent={(way) => { prayed(way); mark('salah'); setCelebrate(way === 'film'); go(); window.scrollTo({ top: 0 }); }} />;
-    if (play === 'answers' && paper.finished) return <Answers questions={questions} paper={paper} open={open} />;
+    if (play === 'answers' && kept) return <Answers questions={questions} paper={paper} open={open} />;
     if (stage === 'writing' && n >= 1 && n <= 6) return <Part key={n} n={n} questions={questions} paper={paper} lit={lit} onAnswer={answer} onPart={(to) => go(`${to}`)} onHall={() => go()} />;
     if (stage === 'writing') return <Hall questions={questions} paper={paper} lit={lit} best={result.tries ? sumOf(result.marks) : undefined} onPart={(to) => go(`${to}`)} onFinish={end} />;
     if (stage === 'new') return <Start onBegin={() => { begin(); go('1'); }} />;
-    return <Result result={result} now={paper.finished ? marksOf(questions, paper.answers) : undefined} teacher={teacher} celebrate={celebrate} onAnswers={paper.finished ? () => go('answers') : undefined} onFilm={() => go('film')} onAgain={() => { begin(); go('1'); }} />;
+    return <Result result={result} now={kept ? marksOf(questions, paper.answers) : undefined} teacher={teacher} celebrate={celebrate} onAnswers={kept ? () => go('answers') : undefined} onFilm={() => go('film')} onAgain={() => { begin(); go('1'); }} />;
   };
   const inside = play !== undefined && (stage === 'writing' ? n >= 1 : true) && stage !== 'new';
 

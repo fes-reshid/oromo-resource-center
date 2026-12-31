@@ -21,6 +21,8 @@ let audio: HTMLAudioElement | undefined; // always the same one: phones only let
 let speaking: SpeechSynthesisUtterance | undefined; // kept here, or some browsers forget to say when it has ended
 let turn = 0; // goes up with every tap, so a sound that was stopped can never carry on
 let timer = 0;
+let clock = 0; // looks out for the end of a part of a recording
+let loaded = ''; // the recording the player holds now
 
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((l) => l());
@@ -45,11 +47,18 @@ if (speech) {
 export const useArabicVoice = () => useSyncExternalStore(subscribe, () => voice);
 
 export const keyOf = (line: Heard) => line.audio ?? line.ar;
-const fileOf = (name: string) => `/sounds/${name}.mp3`;
+
+/** ‘dua-16-1’ is a whole recording. ‘dua-16-1#3.41-6.93’ is the part between these two seconds, and ‘#6.93-’ goes on to the end. */
+const cutOf = (name: string) => {
+  const [file, part = ''] = name.split('#');
+  const [from, to] = part.split('-').map(Number);
+  return { src: `/sounds/${file}.mp3`, from: from || 0, to: to || Infinity };
+};
 
 export function stop() {
   turn += 1;
   window.clearTimeout(timer);
+  window.clearInterval(clock);
   audio?.pause();
   speech?.cancel();
   if (now !== QUIET) set(QUIET);
@@ -62,12 +71,13 @@ export const soundTime = () => audio?.currentTime ?? 0;
 export const stopLine = (line: string) => { if (now.line === line) stop(); };
 export const stopList = (list: string) => { if (now.list === list) stop(); };
 
-/** Reads one line, or a whole text line by line. With repeat, it waits after each line for the student to say it. */
+/** Reads one line, or a whole text line by line. With repeat, it waits after each line for the student to say it.
+ *  Parts of one recording that follow each other are read in one go, without a gap between them. */
 export function play(lines: Heard[], list?: string, repeat = false) {
   stop();
   const mine = turn;
 
-  const read = (i: number) => {
+  const read = (i: number, running = false) => { // running: the recording has gone on into this line by itself
     const line = lines[i];
     if (!line) return stop();
     const state: Now = { line: keyOf(line), list, repeat };
@@ -81,15 +91,37 @@ export function play(lines: Heard[], list?: string, repeat = false) {
     const failed = () => {
       if (mine !== turn) return;
       stop();
+      loaded = '';
       toast.error('The sound did not load. Check your internet and tap again.');
     };
 
+    window.clearInterval(clock);
+    const after = lines[i + 1]?.audio;
     if (line.audio) {
       const player = (audio ??= new Audio());
-      player.onended = () => next(player.duration || 3);
+      const { src, from, to } = cutOf(line.audio);
+      player.onended = () => { window.clearInterval(clock); next((player.duration || 3) - from); };
       player.onerror = failed;
-      player.src = fileOf(line.audio);
-      player.play().catch((e: DOMException) => { if (e.name !== 'AbortError') failed(); });
+      if (!running) {
+        if (loaded === src && player.readyState > 0) {
+          player.currentTime = from;
+        } else {
+          loaded = src;
+          player.onloadedmetadata = () => { if (Math.abs(player.currentTime - from) > 0.2) player.currentTime = from; };
+          player.src = from ? `${src}#t=${from}` : src;
+        }
+        player.play().catch((e: DOMException) => { if (e.name !== 'AbortError') failed(); });
+      }
+      if (to < Infinity) {
+        clock = window.setInterval(() => {
+          if (mine !== turn || player.currentTime < to - 0.03) return;
+          window.clearInterval(clock);
+          const then = after ? cutOf(after) : undefined;
+          if (!repeat && then?.src === src && then.from === to) return read(i + 1, true);
+          player.pause();
+          next(to - from);
+        }, 25);
+      }
     } else if (speech && voice) {
       const start = Date.now();
       speaking = new SpeechSynthesisUtterance(line.ar.replace(/ﷺ/g, 'صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ').replace(/[\u064B-\u0650\u0652]$/, '')); // we stop on the last letter without its vowel
@@ -103,8 +135,7 @@ export function play(lines: Heard[], list?: string, repeat = false) {
       next(0);
     }
 
-    const after = lines[i + 1]?.audio;
-    if (after) void fetch(fileOf(after)).catch(() => { /* it is loaded again when its turn comes */ });
+    if (after && cutOf(after).src !== loaded) void fetch(cutOf(after).src).catch(() => { /* it is loaded again when its turn comes */ });
   };
   read(0);
 }

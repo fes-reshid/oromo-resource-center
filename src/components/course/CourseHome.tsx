@@ -7,7 +7,10 @@ import { PRAYERS } from '@/content/salah-walk';
 import { sumOf } from '@/lib/course/record';
 import { ClosedNote, ClosedPicture } from './Closed';
 import { HangingLantern, HeroScene, PrayerSky, SKY } from './CourseArt';
+import { SALAH, textsOf } from './courseBook';
 import type { Closed, HomeProps } from './CourseFrame';
+import { LanternGarden } from './DuaArt';
+import { lanternsOf } from './duaProgress';
 import { ExamMasjid } from './ExamArt';
 import { ArabicTag, ByHeartBand, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
 import { salahBadges } from './salahBadges';
@@ -39,7 +42,7 @@ const LAST_TASKS: Record<ExamStage, Omit<Task, 'id' | 'title'>> = {
 
 const tasksOf = (progress: GameProgress, memory: Memory, closed: Closed, exam: ExamStage): Task[] => {
   const stop = nextStop(progress);
-  const due = PASSAGES.flatMap((p) => p.items).filter((i) => isDue(memory[i.id])).length;
+  const due = textsOf(SALAH).flatMap((p) => p.items).filter((i) => isDue(memory[i.id])).length;
   const fresh = PASSAGES.find((p) => !closed.text(p) && p.items.some((i) => !memory[i.id]));
   const prayer = PRAYERS.find((p) => (progress.games[`pray-${p.id}`] ?? 0) < 3) ?? PRAYERS[0];
   return [
@@ -63,6 +66,20 @@ const PrayCard = ({ progress, onOpen }: { progress: GameProgress; onOpen: () => 
     foot={<span className="text-sm font-semibold text-slate-700">{PRAYERS.filter((p) => `pray-${p.id}` in progress.games).length} of 5 practised</span>}
     action={<Go>Practise</Go>}
     onOpen={onOpen}
+  />
+);
+
+/** All the du‘as of the salah: a garden at night, with a lantern for every du‘a that the student has said. */
+const DuasCard = ({ lit, after, onOpen }: { lit: boolean[]; after?: Topic; onOpen: () => void }) => (
+  <PictureCard
+    shape="wide"
+    sky="bg-emerald-950"
+    picture={<><LanternGarden lit={lit} />{after && <ClosedPicture />}</>}
+    title="All the du‘as of the salah"
+    text="More that the Prophet ﷺ taught us to say, from the opening takbir until after the salam. Every du‘a lights a lantern."
+    onOpen={onOpen}
+    foot={after ? <ClosedNote after={after} /> : <span className="text-sm font-semibold text-slate-700">{lit.filter(Boolean).length} of {lit.length} lanterns</span>}
+    action={after ? null : <Go>Open</Go>}
   />
 );
 
@@ -134,10 +151,12 @@ const CourseHome = ({ progressKey, greetingName, isAdmin, progress, memory, toda
       {PARTS.map((part) => {
         const more = part.number === 1 ? [<WuduCard key="wudu" onOpen={() => onOpen({ course: 'wudu' })} />] : [];
         const three = part.topics.length + more.length === 3;
+        const sunan = part.topics.includes('sunan') ? TOPICS.find((t) => t.id === 'sunan') : undefined;
         return (
           <PartSection
             key={part.number}
             part={part}
+            below={sunan && <DuasCard lit={lanternsOf(progress)} after={closed.topic(sunan)} onOpen={() => onOpen({ topic: 'sunan', part: 'duas' })} />}
             cards={part.topics.length
               ? [...TOPICS.filter((t) => part.topics.includes(t.id)).map((t, i) => <TopicCard key={t.id} shape={three && i === 0 ? 'wideOnTablet' : 'tall'} topic={t} after={closed.topic(t)} progress={progress} onOpen={() => onOpen({ topic: t.id })} />), ...more]
               : [

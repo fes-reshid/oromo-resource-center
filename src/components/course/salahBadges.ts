@@ -1,8 +1,9 @@
-import { BookOpenCheck, Ear, Flower2, Footprints, Heart, HeartHandshake, Landmark, Moon, PenLine, ScrollText, Sprout, Star, Sun, TreePine, type LucideIcon } from 'lucide-react';
+import { BookOpenCheck, Ear, Flower2, Footprints, Heart, HeartHandshake, Lamp, Landmark, Moon, PenLine, ScrollText, Sprout, Star, Sun, TreePine, type LucideIcon } from 'lucide-react';
 import { PARTS } from '@/content/course-plan';
 import { PASSAGES } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
 import { PRAYERS } from '@/content/salah-walk';
+import { duasRead } from './duaProgress';
 import { SALAH_LESSONS, lessonDone, topicDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
 import type { ExamResult } from './useExam';
@@ -24,6 +25,7 @@ export function salahBadges(p: GameProgress, m: Memory, exam: ExamResult): Salah
     { title: 'Al-Fatihah', how: 'Know all 7 ayat', icon: Sun, won: byHeart('fatihah') },
     { title: '14 pillars', how: 'Know them all by heart', icon: Star, won: byHeart('fourteen-pillars') },
     { title: 'At-Tahiyyat', how: 'Know it all by heart', icon: ScrollText, won: byHeart('tahiyyat') },
+    { title: '10 lanterns', how: 'Say 10 du‘as of the salah aloud', icon: Lamp, won: duasRead(p) >= 10 },
     { title: 'Said it aloud', how: 'Say a text to someone with no help', icon: Ear, won: PASSAGES.some((x) => p.games[`heart-${x.id}-say`] === 3) },
     { title: 'Five prayers', how: 'Practise all five', icon: Moon, won: PRAYERS.every((x) => `pray-${x.id}` in p.games) },
     { title: 'From my heart', how: 'Practise a whole salah from memory', icon: Heart, won: PRAYERS.some((x) => p.games[`pray-${x.id}`] === 3) },

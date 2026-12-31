@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookHeart, Download, Droplets, Footprints, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookHeart, Download, Droplets, Footprints, Lamp, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Passage } from '@/content/course-passages';
 import type { Topic } from '@/content/course-topics';
 import { storeOf } from '@/lib/course/record';
 import type { ExamMark } from '@/lib/students/api';
 import { ClosedNote, ClosedPage } from './Closed';
-import type { CourseBook } from './courseBook';
+import { textsOf, type CourseBook, type More } from './courseBook';
 import { BackButton, CoursePanel } from './CoursePanel';
 import { Confetti, QuizRun, shuffled } from './games';
 import type { Place } from './HomeParts';
 import LearnByHeart from './LearnByHeart';
+import MoreBand from './MoreBand';
 import Road from './Road';
 import { SoundsProvider } from './Sounds';
 import TopicLesson from './TopicLesson';
@@ -58,6 +59,8 @@ export interface PageTools {
   onRecalled: (id: string) => void;
   mark: (task: DailyTask) => void;
   play?: string; // which of its pages is open
+  text?: string;
+  tabs?: ReactNode; // the way to the lessons, for a page that belongs to a topic
   open: (to: Place) => void;
   home: () => void;
 }
@@ -88,15 +91,22 @@ const CourseTabs = ({ active, onOpen }: { active: CourseBook['id']; onOpen: (id:
   </nav>
 );
 
-const TopicTabs = ({ active, onOpen }: { active: 'lessons' | 'memorise'; onOpen: (part?: string) => void }) => (
-  <nav aria-label="This topic" className={`grid-cols-2 gap-2 ${TABS}`}>
-    {([['lessons', 'Lessons', Footprints], ['memorise', 'Learn by heart', BookHeart]] as const).map(([id, label, Icon]) => (
-      <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id === 'lessons' ? undefined : id)} className={`gap-2 px-3 ${tab(id === active)}`}>
-        <Icon aria-hidden className="h-5 w-5" />{label}
-      </button>
-    ))}
-  </nav>
-);
+const TopicTabs = ({ active, more, onOpen }: { active: string; more?: More; onOpen: (part?: string) => void }) => {
+  const tabs = [
+    { id: 'lessons', before: '', label: 'Lessons', icon: Footprints },
+    { id: 'memorise', before: 'Learn ', label: 'by heart', icon: BookHeart },
+    ...(more ? [{ id: more.page, before: 'All the ', label: 'du‘as', icon: Lamp }] : []),
+  ];
+  return (
+    <nav aria-label="This topic" className={`gap-1 sm:gap-2 ${more ? 'grid-cols-3' : 'grid-cols-2'} ${TABS}`}>
+      {tabs.map(({ id, before, label, icon: Icon }) => (
+        <button key={id} type="button" aria-current={id === active ? 'page' : undefined} onClick={() => onOpen(id === 'lessons' ? undefined : id)} className={`whitespace-nowrap ${more ? 'gap-1.5 px-1.5 sm:gap-2 sm:px-3' : 'gap-2 px-3'} ${tab(id === active)}`}>
+          <Icon aria-hidden className="h-5 w-5 shrink-0" /><span className="first-letter:uppercase">{before && <span className={more ? 'sr-only sm:not-sr-only' : ''}>{before}</span>}{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+};
 
 const Poster = ({ src, title }: { src: string; title: string }) => (
   <section aria-label="Poster" className="flex items-center gap-4 rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-4 shadow-md md:gap-6 md:p-5">
@@ -169,15 +179,16 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
   };
   const open = (to: Place) => openCourse(book.id, to);
   const home = () => open({});
-  const topic = book.topics.find((t) => t.id === params.get('topic'));
   const part = params.get('part') ?? undefined;
-  const text = book.passages.find((p) => p.id === params.get('text'));
+  const more = part === book.more?.page ? book.more : undefined; // the page of the texts that nobody has to know
+  const topic = book.topics.find((t) => t.id === (more?.topic ?? params.get('topic')));
+  const text = textsOf(book).find((p) => p.id === params.get('text'));
   const play = params.get('play') ?? undefined;
 
   const isHome = !topic && !['memorise', 'final', ...Object.keys(pages)].includes(part ?? '');
 
   // A new page starts at its top. The course home keeps the place the browser gives it when it first opens.
-  const place = `${topic?.id}|${part}|${text?.id}|${play}`;
+  const place = `${topic?.id}|${part}|${more ? '' : text?.id}|${play}`;
   const shown = useRef(isHome ? place : '');
   useEffect(() => {
     if (shown.current === place) return;
@@ -198,6 +209,7 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
     const stop = nextStop(progress, book.topics)!; // something is closed, so there is something left to do
     return <ClosedPage title={title} arabic={arabic} after={after} stop={stop} progress={progress} onGo={() => open({ topic: stop.topic.id, part: stop.part })} onHome={home} />;
   };
+  const tabsOf = (t: Topic, active: string) => <TopicTabs active={active} more={book.more?.topic === t.id ? book.more : undefined} onOpen={(p) => open({ topic: t.id, part: p })} />;
   const mayDo = (t: Topic, n: number) => isAdmin || (!closed.topic(t) && t.lessons.slice(0, n).every((l) => lessonDone(l, progress)));
 
   const page = () => {
@@ -211,7 +223,7 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
           topic={topic}
           text={text}
           play={play}
-          tabs={topic && <TopicTabs active="memorise" onOpen={(p) => open({ topic: topic.id, part: p })} />}
+          tabs={topic && tabsOf(topic, 'memorise')}
           progress={progress}
           memory={memory}
           closed={closed}
@@ -220,12 +232,14 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
           onGame={onGame}
           onPractised={() => mark('lines')}
           onOpen={(to) => open({ topic: topic?.id, part: 'memorise', ...to })}
+          onMore={(id) => book.more && open({ topic: book.more.topic, part: book.more.page, text: id })}
           onHome={home}
         />
       );
     }
     if (part === 'final' && closed.final) return closedPage(closed.final, book.final.title);
-    if (part && part in pages) return pages[part]({ progress, memory, onGame, onLearned: learned, onRecalled: recalled, mark, play, open, home });
+    if (more && topic && closed.topic(topic)) return closedPage(closed.topic(topic)!, more.title, more.arabic);
+    if (part && part in pages) return pages[part]({ progress, memory, onGame, onLearned: learned, onRecalled: recalled, mark, play, text: params.get('text') ?? undefined, tabs: more && topic && tabsOf(topic, more.page), open, home });
     if (part === 'final') {
       return (
         <article className="mx-auto max-w-3xl space-y-5">
@@ -289,10 +303,11 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
     return (
       <div className="mx-auto max-w-4xl space-y-5">
         <BackButton onClick={home}>The course</BackButton>
-        {book.passages.some((p) => p.topic === topic.id) && <TopicTabs active="lessons" onOpen={(p) => open({ topic: topic.id, part: p })} />}
+        {book.passages.some((p) => p.topic === topic.id) && tabsOf(topic, 'lessons')}
         {after && <div className="rounded-2xl border-2 border-amber-300 bg-[#fffdf6] px-5 py-3 shadow"><ClosedNote after={after} />You can still open the lessons you have finished.</div>}
         <Road key={topic.id} topic={topic} next={next.title} progress={progress} closed={Boolean(after)} unlockAll={isAdmin} onOpen={(id) => open({ topic: topic.id, part: id })} onNext={next.go} />
         {topic.poster && <Poster {...topic.poster} />}
+        {book.more?.near.includes(topic.id) && !after && <MoreBand progress={progress} onOpen={() => open({ topic: book.more!.topic, part: book.more!.page })} />}
       </div>
     );
   };

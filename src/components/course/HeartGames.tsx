@@ -2,6 +2,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, Ear, Hand, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Passage, PassageItem } from '@/content/course-passages';
+import type { Posture } from '@/content/salah-walk';
+import { PostureMark } from './CourseArt';
 import { Confetti, ResultScreen, Stars, TILE_COLOURS, mistakeStars, shuffled, wrongTile } from './games';
 import { meaningPicks, nextOptions, orderSets } from './heartActivities';
 import { Arabic, CoveredWord, HiddenLine } from './HiddenLine';
@@ -104,7 +106,7 @@ export const GoldenBeads = ({ passage, isGold, onGold, onBack }: { passage: Pass
 // ---------------------------------------------------------------------------
 
 /** Plays one round, shows the stars, and mixes everything up again for the next one. */
-export const Rounds = ({ onStars, onBack, children }: { onStars: (stars: number) => void; onBack: () => void; children: (seed: string, end: (mistakes: number) => void) => ReactNode }) => {
+export const Rounds = ({ onStars, onBack, backLabel = 'More ways to practise', children }: { onStars: (stars: number) => void; onBack: () => void; backLabel?: string; children: (seed: string, end: (mistakes: number) => void) => ReactNode }) => {
   const [seed, setSeed] = useState(() => `${Date.now()}`);
   const [mistakes, setMistakes] = useState<number | null>(null);
   if (mistakes === null) return <>{children(seed, (m) => { onStars(mistakeStars(m)); setMistakes(m); })}</>;
@@ -117,24 +119,26 @@ export const Rounds = ({ onStars, onBack, children }: { onStars: (stars: number)
         detail={mistakes === 0 ? 'You did it all without one mistake.' : `You finished it with ${mistakes} mistake${mistakes === 1 ? '' : 's'}. Try again for more stars.`}
         onAgain={() => { setSeed(`${Date.now()}`); setMistakes(null); }}
         onBack={onBack}
-        backLabel="More ways to practise"
+        backLabel={backLabel}
       />
     </>
   );
 };
 
-interface Option { id: string; ar?: string; tr?: string; en?: string }
-interface Question { prompt: ReactNode; ask: string; options: Option[]; answer: string }
+interface Option { id: string; ar?: string; tr?: string; en?: string; mark?: Posture }
+export interface Question { prompt: ReactNode; ask: string; options: Option[]; answer: string }
 
-const Pieces = ({ ar, tr, en }: Omit<Option, 'id'>) => (
+const Pieces = ({ ar, tr, en, mark }: Omit<Option, 'id'>) => (
   <>
+    {mark && <PostureMark posture={mark} className="mx-auto mb-1 h-8 w-8" />}
     {ar && <span dir="rtl" lang="ar" className="block font-arabic text-2xl leading-[1.9] md:text-3xl md:leading-[1.8]">{ar}</span>}
     {tr && !en && <Sound className="text-sm text-white">{tr}</Sound>}
     {en && <span className={`block font-bold ${ar ? 'text-sm' : 'text-base'}`}>{en}</span>}
   </>
 );
 
-const PickGame = ({ questions, onEnd }: { questions: Question[]; onEnd: (mistakes: number) => void }) => {
+/** ‘hint’ is what is said after a wrong answer. */
+export const PickGame = ({ questions, hint = 'Not that one. Say it from the start, then try again.', onEnd }: { questions: Question[]; hint?: string; onEnd: (mistakes: number) => void }) => {
   const [at, setAt] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
@@ -165,7 +169,7 @@ const PickGame = ({ questions, onEnd }: { questions: Question[]; onEnd: (mistake
       </div>
       <div key={at} className="rounded-3xl bg-emerald-50 px-4 py-5 text-center motion-safe:animate-pop">{q.prompt}</div>
       <p className="text-center text-lg font-extrabold text-emerald-900">{q.ask}</p>
-      <div className="grid gap-3">
+      <div className={`grid gap-3 ${q.options[0].mark ? 'grid-cols-2' : ''}`}>
         {q.options.map((o, i) => {
           const isRight = right && o.id === q.answer;
           const isWrong = wrong.includes(o.id);
@@ -183,7 +187,7 @@ const PickGame = ({ questions, onEnd }: { questions: Question[]; onEnd: (mistake
           );
         })}
       </div>
-      <p aria-live="polite" className="min-h-[1.75rem] text-center font-bold text-slate-700">{right ? 'Yes!' : wrong.length ? 'Not that one. Say it from the start, then try again.' : ''}</p>
+      <p aria-live="polite" className="min-h-[1.75rem] text-center font-bold text-slate-700">{right ? 'Yes!' : wrong.length ? hint : ''}</p>
     </div>
   );
 };

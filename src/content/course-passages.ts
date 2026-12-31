@@ -108,9 +108,10 @@ export const PASSAGES: Passage[] = [
   { id: 'be-still', topic: 'pillars', title: 'Be still in salah', when: 'What the Prophet ﷺ taught the man who rushed', items: take('what-is-a-rukn', 1) },
   { id: 'fatihah-hadith', topic: 'pillars', title: 'No salah without al-Fatihah', when: 'The proof for pillar 3', items: take('pillars-stand', 3) },
 
-  { id: 'eight-wajibat', topic: 'wajibat-sunan', title: 'The 8 wajibat', when: 'What we must do, and make up for if we forget', list: true, items: [...take('wajibat-1-4'), ...take('wajibat-5-8')] },
-  { id: 'the-sunan', topic: 'wajibat-sunan', title: 'The sunan', when: 'What brings more reward', list: true, items: [...take('sunan-said'), ...take('sunan-done')], loose: true },
-  { id: 'if-we-forget', topic: 'wajibat-sunan', title: 'If we forget', when: 'The hadith of the two extra sujuds', items: take('if-we-forget') },
+  { id: 'eight-wajibat', topic: 'wajibat', title: 'The 8 wajibat', when: 'What we must do, and make up for if we forget', list: true, items: [...take('wajibat-1-4'), ...take('wajibat-5-8')] },
+  { id: 'if-we-forget', topic: 'wajibat', title: 'If we forget', when: 'The hadith of the two extra sujuds', items: take('if-we-forget') },
+
+  { id: 'the-sunan', topic: 'sunan', title: 'The sunan', when: 'What brings more reward', list: true, items: [...take('sunan-said'), ...take('sunan-done')], loose: true },
 
   { id: 'opening-dua', topic: 'standing', title: 'The opening du‘a', when: 'After the opening takbir', items: take('say-opening') },
   { id: 'seek-refuge', topic: 'standing', title: 'Seeking refuge', when: 'Before we recite', items: take('start-prayer', 2) },

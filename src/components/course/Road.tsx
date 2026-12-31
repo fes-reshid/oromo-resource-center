@@ -2,7 +2,7 @@ import { Check, DoorClosed, DoorOpen, Lock, Trophy } from 'lucide-react';
 import type { Topic } from '@/content/course-topics';
 import { Stars } from './games';
 import { Decor, Horizon, Lantern, SCENES } from './TopicScenery';
-import { challengeDone, lessonDone, topicDone } from './topicProgress';
+import { challengeDone, challengeStars, lessonDone, topicDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
 
 const ROW = 156;
@@ -31,7 +31,7 @@ const Road = ({ topic, next, progress, closed, unlockAll, onOpen, onNext }: {
     ...topic.lessons.map((s, i) => ({
       id: s.id, title: s.title, done: doneFlags[i], open: unlockAll || doneFlags[i] || (!closed && doneFlags.slice(0, i).every(Boolean)), stars: progress.games[s.activity.id], kind: 'lesson' as const,
     })),
-    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || (!closed && allLessons) || challengeDone(topic, progress), stars: progress.quizBest[topic.reviewKey], kind: 'challenge' as const },
+    { id: 'challenge', title: 'Topic challenge', done: challengeDone(topic, progress), open: unlockAll || (!closed && allLessons) || challengeDone(topic, progress), stars: challengeStars(topic, progress), kind: 'challenge' as const },
   ];
   const nextIndex = nodes.findIndex((n) => !n.done);
   const rows = nodes.length + 1;

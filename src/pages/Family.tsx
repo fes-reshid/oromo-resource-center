@@ -68,6 +68,7 @@ const CourseCard = ({ course: c }: { course: CourseSummary }) => (
         <span aria-hidden className="block h-3.5 overflow-hidden rounded-full bg-emerald-100"><span className="block h-full rounded-full bg-gradient-to-r from-emerald-600 to-amber-400" style={{ width: `${(c.lessons / c.allLessons) * 100}%` }} /></span>
         <p className="mt-1.5 flex justify-between gap-3 font-bold text-slate-900"><span>{c.lessons} of {c.allLessons} lessons</span><span className="inline-flex items-center gap-1"><Star aria-hidden className="h-4 w-4 fill-amber-400 text-amber-600" />{c.stars}<span className="sr-only"> stars</span></span></p>
       </div>
+      {c.duas && c.duas.said > 0 && <p className="text-slate-700"><b className="text-slate-900">{c.duas.said} of {c.duas.all}</b> du‘as of the salah said aloud</p>}
       <p className="mt-auto text-slate-700">{c.next ? <>Next: <b className="text-slate-900">{c.next}</b></> : <b className="text-emerald-800">Every lesson is finished, masha’Allah!</b>}</p>
     </div>
   </li>

@@ -5,7 +5,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
 import { PASSAGES, type Passage } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
-import { LISTEN_PARTS, VIDEO_ID, listenAddress } from '@/content/listen';
+import { DUAS_ID, LISTEN_PARTS, VIDEO_ID, listenAddress } from '@/content/listen';
+import { DUA_PASSAGES } from '@/content/salah-duas';
 import type { CourseBook } from '@/components/course/courseBook';
 import { canHide, firstLetter, wordsOf } from '@/components/course/memoriseLevels';
 
@@ -98,28 +99,35 @@ export function printClassPlan() {
   });
 }
 
-/** A chart for the wall or the fridge: every text to learn, with boxes to tick. The whole course fits on both sides of one sheet. */
+const BOX = '<span class="box"></span>';
+const LANTERN = '<svg viewBox="0 0 24 32" width="17" height="22" fill="#fff" stroke="#b45309" stroke-width="1.7" stroke-linejoin="round"><path d="M12 1v5M9 6h6l3 4H6zM6 10h12l2 7-3 9H7L4 17zM8 26h8v4H8z"/><path d="M12 10v16M4 17h16" fill="none"/></svg>';
+
+/** A chart for the wall or the fridge: every text to learn, with boxes to tick. The whole course fits on both sides of one sheet.
+ *  The chart of the sunan also has the du‘as of the salah, each with a lantern to colour. */
 export function printChart(topicId?: string) {
   const topics = TOPICS.filter((t) => !topicId || t.id === topicId);
+  const duas = DUA_PASSAGES.filter((p) => p.topic === topicId);
+  const rows = (texts: Passage[], marks: string[]) => texts.map((p) => `<tr><td><div class="what"><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</div></td>${marks.map((mark) => `<td class="c">${mark}</td>`).join('')}<td></td></tr>`).join('');
+  const table = (wide: number, marks: string[], body: string) => `<table><thead><tr><th style="width:${wide}%">What to learn</th>${marks.map((m) => `<th class="c">${m}</th>`).join('')}<th style="width:18%">I said it to</th></tr></thead><tbody>${body}</tbody></table>`;
   openPrint({
     title: 'My memorising chart',
     intro: 'Tick a box each time. Ask someone to sign when you can say it from your heart.',
-    scan: scanCode(listenAddress(), 'Scan to listen'),
-    css: `td { vertical-align: middle; padding: 2px 6px; } .what { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 10px; } .ar { font-size: 14.5pt; line-height: 1.8; margin-left: auto; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 11px; }`,
-    body: topics.map((t) => `<h2>${esc(t.title)}</h2>
-      <table><thead><tr><th style="width:54%">What to learn</th><th class="c">Said it 10 times</th><th class="c">Know the meaning</th><th class="c">By heart</th><th style="width:18%">I said it to</th></tr></thead><tbody>
-      ${PASSAGES.filter((p) => p.topic === t.id).map((p) => `<tr><td><div class="what"><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</div></td>${'<td class="c"><span class="box"></span></td>'.repeat(3)}<td></td></tr>`).join('')}
-      </tbody></table>`).join(''),
+    scan: scanCode(listenAddress(duas.length ? DUAS_ID : undefined), 'Scan to listen'),
+    css: `td { vertical-align: middle; padding: 2px 6px; } .what { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 10px; } .ar { font-size: 14.5pt; line-height: 1.8; margin-left: auto; } .c { text-align: center; white-space: nowrap; } h2 { margin-top: 11px; } .place td { background: #fdf3d3; color: #064e3b; font-weight: 800; break-after: avoid; } .place { break-after: avoid; } .duas .ar { font-size: 13pt; line-height: 1.65; } .duas svg { display: block; margin: 0 auto; }`,
+    body: topics.map((t) => `<h2>${esc(t.title)}</h2>${table(54, ['Said it 10 times', 'Know the meaning', 'By heart'], rows(PASSAGES.filter((p) => p.topic === t.id), [BOX, BOX, BOX]))}`).join('')
+      + (duas.length ? `<h2>The du‘as of the salah</h2><p>Say a du‘a aloud, then colour its lantern. You do not have to know them all.</p><div class="duas">${table(62, ['Said it aloud', 'By heart'], [...new Set(duas.map((d) => d.when))].map((when) => `<tr class="place"><td colspan="4">${esc(when)}</td></tr>${rows(duas.filter((d) => d.when === when), [LANTERN, BOX])}`).join(''))}</div>` : ''),
   });
 }
 
 /** A practice sheet: read it, fill in the hidden words, say it from the first letters, then say it to someone. */
 export function printSheet(passage: Passage, book: CourseBook) {
   const { items, list } = passage;
+  const small = Boolean(list) || items.length > 7; // two columns, so that a long text fits on both sides of one sheet
+  const letter = small ? 17 : items.length > 5 ? 19 : 23;
   const onListen = book.id === 'salah' || LISTEN_PARTS.some((p) => p.id === passage.id);
-  const row = (inner: string, i: number) => `<div class="line">${list ? `<b class="num">${i + 1}</b>` : ''}<div>${inner}</div></div>`;
+  const row = (inner: string, i: number) => `<div class="line">${small ? `<b class="num">${i + 1}</b>` : ''}<div>${inner}</div></div>`;
   let n = -1; // counts the words across all the lines
-  const read = items.map(({ line }, i) => row(`${arabic(esc(line.ar))}<div class="en"><p>${esc(line.en)}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
+  const read = items.map(({ line }, i) => row(`${arabic(esc(line.ar))}<div class="en"><p>${line.times ? `<b>${line.times} times:</b> ` : ''}${esc(line.en)}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
   const gaps = items.map(({ line }, i) => {
     const words = wordsOf(line);
     // A list loses one word from every line. Other texts lose every third word.
@@ -136,9 +144,9 @@ export function printSheet(passage: Passage, book: CourseBook) {
     scan: onListen ? scanCode(listenAddress(passage.id), passage.id === VIDEO_ID ? 'Scan to watch the video' : 'Scan to listen') : scanCode(`https://oromorc.org/${book.address}`, 'Scan to open the course'),
     css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
       .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
-      .ar { font-size: ${list ? 17 : 23}pt; line-height: ${list ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${list ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }
+      .ar { font-size: ${letter}pt; line-height: ${small ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${small ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }
       .tr { font-style: italic; color: #475569; font-size: 10pt; } section { break-inside: avoid; }
-      ${list ? '.read .line > div { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; } .read .ar { flex: 1; text-align: right; } .read .en { flex: 1; text-align: left; } .two { columns: 2; column-gap: 9mm; }' : ''}
+      ${small ? '.read .line > div { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; } .read .ar { flex: 1; text-align: right; } .read .en { flex: 1; text-align: left; } .two { columns: 2; column-gap: 9mm; }' : ''}
       .sign { display: flex; gap: 10px; } .sign div { flex: 1; height: 17mm; border: 1.6px solid #d99a2b; border-radius: 9px; padding: 5px 8px; font-size: 9pt; }`,
     body: `<section class="read"><h2>1. Read it aloud three times</h2>${read.join('')}</section>
       <section><h2>2. Fill in the missing words, or say them</h2><div class="two">${gaps.join('')}</div></section>

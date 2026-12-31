@@ -3,6 +3,7 @@
 
 import { PASSAGES } from './course-passages';
 import { TOPICS, type MatnLine } from './course-topics';
+import { DUAS } from './salah-duas';
 
 export interface ListenPart { id: string; title: string; when: string; lines: MatnLine[] }
 
@@ -22,6 +23,7 @@ export const LISTEN_PARTS: ListenPart[] = [
 ];
 
 export const VIDEO_ID = 'nine-conditions';
+export const DUAS_ID = 'all-the-duas'; // under it is every du‘a, with its own id
 
 /** Where the code on a printed paper goes: straight to its text when that text can be heard, or to the top of the page. */
-export const listenAddress = (id?: string) => `https://oromorc.org/listen${id === VIDEO_ID || LISTEN_PARTS.some((p) => p.id === id) ? `#${id}` : ''}`;
+export const listenAddress = (id?: string) => `https://oromorc.org/listen${id && [VIDEO_ID, DUAS_ID, ...[...LISTEN_PARTS, ...DUAS].map((p) => p.id)].includes(id) ? `#${id}` : ''}`;

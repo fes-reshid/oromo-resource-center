@@ -64,6 +64,7 @@ export const PracticeDetails = ({ practice }: { practice: Practice | 'none' }) =
           <div key={c.id} className="space-y-1.5 text-sm">
             <CourseBar course={c} />
             <p>{plural(c.stars, 'star', 'stars')}, level “{c.level}”, {c.lines} of {c.allLines} lines by heart</p>
+            {c.duas && c.duas.said > 0 && <p>{c.duas.said} of {c.duas.all} du‘as of the salah said aloud</p>}
             <p>{c.next ? <>Next: <b>{c.next}</b></> : 'Every lesson is finished, masha’Allah.'}</p>
             {c.texts.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5"><span>Knows by heart:</span>{c.texts.map((t) => <Badge key={t} variant="secondary">{t}</Badge>)}</div>

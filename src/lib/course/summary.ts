@@ -1,4 +1,6 @@
-import { SALAH, lessonsOf, linesOf, type CourseBook } from '@/components/course/courseBook';
+import { DUAS } from '@/content/salah-duas';
+import { SALAH, lessonsOf, linesOf, textsOf, type CourseBook } from '@/components/course/courseBook';
+import { duasRead } from '@/components/course/duaProgress';
 import { lessonDone, nextStop } from '@/components/course/topicProgress';
 import { LEVELS, levelFor, totalStars, totalXp, type Level } from '@/components/course/useCourseProgress';
 import { ISLAM, ISLAM_LEVELS } from '@/components/course/islamBook';
@@ -19,6 +21,7 @@ export interface CourseSummary {
   level: string;
   next: string; // the lesson or challenge that comes next, empty after the last one
   texts: string[]; // known by heart from start to end
+  duas?: { said: number; all: number }; // the du‘as of the salah, which nobody has to know
 }
 
 export interface Practice {
@@ -43,13 +46,14 @@ const summaryOf = (book: CourseBook, progress: GameProgress, memory: Memory, lev
     stars: totalStars(progress),
     level: levelFor(totalXp(progress), levels).current.name,
     next: next ? `${next.title} (${next.topic.title})` : '',
-    texts: book.passages.filter((p) => p.items.every((i) => memory[i.id])).map((p) => p.title),
+    texts: textsOf(book).filter((p) => p.items.every((i) => memory[i.id])).map((p) => (book.more?.passages.includes(p) ? `Du‘a: ${p.title}` : p.title)),
+    duas: book.more && { said: duasRead(progress), all: DUAS.length },
   };
 };
 
 export function practiceFrom({ salah, wudu, islam, byHeart, exam }: CourseRecord, lastOn?: string): Practice {
   const courses = [summaryOf(SALAH, salah, byHeart, LEVELS), summaryOf(WUDU, wudu, byHeart, WUDU_LEVELS), summaryOf(ISLAM, islam, byHeart, ISLAM_LEVELS)];
   const stars = courses.reduce((n, c) => n + c.stars, 0);
-  const lines = new Set([SALAH, WUDU, ISLAM].flatMap(linesOf).filter((i) => byHeart[i.id]).map((i) => i.id)).size;
+  const lines = new Set([SALAH, WUDU, ISLAM].flatMap(textsOf).flatMap((p) => p.items).filter((i) => byHeart[i.id]).map((i) => i.id)).size;
   return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, exam, lastOn };
 }

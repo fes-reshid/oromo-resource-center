@@ -21,6 +21,7 @@ export const SCENES: Record<Scene, { sky: string; ground: string; road: string; 
   makkah: { sky: 'from-sky-500 via-sky-200 to-amber-100', ground: 'from-stone-100 via-amber-100 to-amber-200', road: '#fffdf6', roadEdge: '#b7791f', ink: 'text-stone-900', button: 'bg-stone-800' },
   madinah: { sky: 'from-teal-500 via-emerald-200 to-amber-100', ground: 'from-emerald-100 via-lime-200 to-emerald-400', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-emerald-950', button: 'bg-emerald-700' },
   lamps: { sky: 'from-[#15123f] via-[#3a1c5f] to-[#c75a6a]', ground: 'from-[#3a1c5f] via-[#2a1a58] to-[#15123f]', road: '#f3dfae', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-fuchsia-800' },
+  pavilion: { sky: 'from-rose-300 via-pink-100 to-amber-50', ground: 'from-emerald-200 via-lime-200 to-emerald-400', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-emerald-950', button: 'bg-pink-800' },
   tree: { sky: 'from-sky-400 via-cyan-100 to-lime-50', ground: 'from-lime-200 via-green-300 to-emerald-500', road: '#f6e3b4', roadEdge: '#a06a34', ink: 'text-emerald-950', button: 'bg-green-800' },
 };
 
@@ -82,6 +83,22 @@ export const Horizon = ({ scene }: { scene: Scene }) => (
         <path d="M0 120 V112 Q200 104 400 112 V120 Z" fill="#d1fae5" />
         <path d="M195 95 H205 L208.75 112 V120 H191.25 V112 Z" fill="#b7791f" /><path d="M196.3 95 H203.7 L207 112 V120 H193 V112 Z" fill="#fff4d6" />
         <Roses x={122} y={107} /><Roses x={278} y={107} /><Roses x={76} y={109} /><Roses x={324} y={109} />
+      </>
+    )}
+    {scene === 'pavilion' && (
+      <>
+        <circle cx="200" cy="62" r="70" fill="#fff7d6" opacity=".8" />
+        <g fill="#fff" opacity=".85"><ellipse cx="82" cy="28" rx="22" ry="6" /><ellipse cx="95" cy="23" rx="13" ry="7" /><ellipse cx="318" cy="38" rx="19" ry="5" /><ellipse cx="308" cy="34" rx="10" ry="5" /></g>
+        <path d="M0 120 V86 Q66 64 146 84 T296 78 T400 84 V120 Z" fill="#9ad8ae" />
+        {[[22, 107, 62], [48, 107, 46], [352, 107, 46], [378, 107, 62]].map(([x, y, h]) => <Cypress key={x} x={x} y={y} h={h} />)}
+        <path d="M148 53 C146 30 192 31 200 9 C208 31 254 30 252 53 Z" fill="#0f766e" /><path d="M172 53 C172 36 197 32 200 9 C203 32 228 36 228 53" fill="none" stroke="#5eead4" strokeWidth="1.4" opacity=".7" />
+        <path d="M200 10 V2" stroke="#d99a2b" strokeWidth="1.8" /><circle cx="200" cy="2.500" r="2.2" fill="#e7b84f" />
+        <path d="M140 60 L146 52 H254 L260 60 Z" fill="#e7b84f" /><path d="M146 60 H254 V104 H247 V80 Q247 70 235 66 Q223 70 223 80 V104 H216 V78 Q216 66 200 61 Q184 66 184 78 V104 H177 V80 Q177 70 165 66 Q153 70 153 80 V104 H146 Z" fill="#fffaf0" stroke="#e2c584" strokeWidth=".8" />
+        {[[165, 66, 10], [200, 61, 12], [235, 66, 10]].map(([x, y, d]) => <g key={x}><path d={`M${x} ${y} V${y + d}`} stroke="#b7791f" strokeWidth=".9" /><circle cx={x} cy={y + d + 5} r="8" fill="#fde68a" opacity=".55" /><path d={`M${x - 3} ${y + d} H${x + 3} L${x + 4.4} ${y + d + 4} L${x + 2.8} ${y + d + 9.500} H${x - 2.8} L${x - 4.4} ${y + d + 4} Z`} fill="#fbbf24" stroke="#b7791f" strokeWidth=".9" /></g>)}
+        <path d="M138 104 H262 V108 H138 Z" fill="#f3dc9d" /><path d="M130 108 H270 V112 H130 Z" fill="#e7c878" />
+        <path d="M0 120 V113 Q100 106 200 112 T400 113 V120 Z" fill="#c9f0c4" />
+        <path d="M193 112 H207 L212 120 H188 Z" fill="#fff4d6" />
+        <Roses x={112} y={108} /><Roses x={288} y={108} /><Roses x={74} y={111} /><Roses x={326} y={111} />
       </>
     )}
     {scene === 'mountains' && (
@@ -283,6 +300,11 @@ export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => 
         </g>
       ) : (
         <g><path d="M28 57 V26 H32 V57 Z" fill="#92502a" /><path d="M21 57 H39 V53 H21 Z" fill="#7c4a21" /><path d="M20 10 H40 L37 27 H23 Z" fill="#fff4cf" stroke="#d99a2b" strokeWidth="2.4" strokeLinejoin="round" /><path d="M18 10 Q30 -3 42 10 Z" fill="#d99a2b" /><path d="M30 12 Q35 19 30 24 Q25 19 30 12 Z" fill="#f59e0b" /></g>
+      ))}
+      {scene === 'pavilion' && (odd ? (
+        <g><path d="M12 57 V28 Q12 8 30 8 Q48 8 48 28 V57" fill="none" stroke="#b7791f" strokeWidth="4" /><path d="M12 44 H48 M12 32 H48" stroke="#d9a441" strokeWidth="1.6" opacity=".7" /><path d="M12 56 Q6 40 13 28 Q16 9 30 8 Q45 9 47 28 Q54 40 48 56" fill="none" stroke="#2f855a" strokeWidth="5" strokeLinecap="round" strokeDasharray="7 5" />{[[12, 46], [11, 30], [19, 14], [31, 7], [43, 15], [49, 31], [47, 47]].map(([x, y], i) => <circle key={y} cx={x} cy={y} r="4" fill={i % 2 ? '#fda4af' : '#e11d62'} />)}</g>
+      ) : (
+        <g><path d="M30 57 V24" stroke="#7c4a21" strokeWidth="4" strokeLinecap="round" /><path d="M20 57 H40" stroke="#7c4a21" strokeWidth="4" strokeLinecap="round" /><circle cx="30" cy="19" r="17" fill="#fde68a" opacity=".5" /><path d="M20 12 Q30 0 40 12 Z" fill="#b7791f" /><path d="M19 13 H41 L43 20 L38 31 H22 L17 20 Z" fill="#fff4cf" stroke="#b7791f" strokeWidth="2.4" strokeLinejoin="round" /><path d="M30 13 V31 M17 20 H43" stroke="#d99a2b" strokeWidth="1.4" /><path d="M30 17 Q34 22 30 27 Q26 22 30 17 Z" fill="#f59e0b" /></g>
       ))}
       {scene === 'mountains' && (odd ? (
         <g><path d="M6 56 L16 36 L30 30 L44 40 L54 56 Z" fill="#78909c" /><path d="M16 36 L30 30 L28 44 L18 50 Z" fill="#b0bec5" /></g>

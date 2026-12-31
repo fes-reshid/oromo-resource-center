@@ -13,6 +13,21 @@ const useHeard = (lines: Heard[]) => {
   return lines.filter((l) => l.audio || (l.name && voice));
 };
 
+const SoundButton = ({ on, name, small, onClick }: { on: boolean; name?: string; small?: boolean; onClick: () => void }) => {
+  const Icon = on ? Square : Volume2;
+  const label = on ? 'Stop' : 'Listen';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={name ? `${label}: ${name}` : label}
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full font-bold transition ${small ? 'w-11' : 'px-5'} ${on ? ON : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'}`}
+    >
+      <Icon aria-hidden className={`h-5 w-5 ${on ? 'fill-current' : ''}`} />{!small && label}
+    </button>
+  );
+};
+
 /** Listen to one line. Nothing is shown for a line that has no sound. */
 export const Listen = ({ line, small }: { line: Heard & { tr?: string }; small?: boolean }) => {
   const now = useNow();
@@ -20,19 +35,15 @@ export const Listen = ({ line, small }: { line: Heard & { tr?: string }; small?:
   const key = keyOf(line);
   const on = now.line === key;
   useEffect(() => () => stopLine(key), [key]);
-  if (!heard) return null;
-  const Icon = on ? Square : Volume2;
-  const label = on ? 'Stop' : 'Listen';
-  return (
-    <button
-      type="button"
-      onClick={() => (on ? stop() : play([line]))}
-      aria-label={line.tr ? `${label}: ${line.tr}` : label}
-      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full font-bold transition ${small ? 'w-11' : 'px-5'} ${on ? ON : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'}`}
-    >
-      <Icon aria-hidden className={`h-5 w-5 ${on ? 'fill-current' : ''}`} />{!small && label}
-    </button>
-  );
+  return heard ? <SoundButton on={on} name={line.tr} small={small} onClick={() => (on ? stop() : play([line]))} /> : null;
+};
+
+/** A small button for a whole text that is not shown in full. */
+export const ListenText = ({ id, name, lines }: { id: string; name: string; lines: Heard[] }) => {
+  const on = useNow().list === id;
+  const heard = useHeard(lines);
+  useEffect(() => () => stopList(id), [id]);
+  return heard.length ? <SoundButton small on={on} name={name} onClick={() => (on ? stop() : play(heard, id))} /> : null;
 };
 
 /** Listen to a whole text, or repeat each line after the reader. */

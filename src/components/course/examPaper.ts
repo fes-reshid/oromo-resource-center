@@ -35,7 +35,7 @@ const learnText = (id: string) => ({ name: textOf(id).title, to: { part: 'memori
 // 1. What I know: from the questions at the end of each topic
 // ---------------------------------------------------------------------------
 
-const FROM_EACH: [topic: string, count: number][] = [['purity', 1], ['salah', 2], ['conditions', 2], ['pillars', 2], ['wajibat-sunan', 1], ['standing', 1], ['words-of-salah', 1]];
+const FROM_EACH: [topic: string, count: number][] = [['purity', 1], ['salah', 1], ['conditions', 2], ['pillars', 2], ['wajibat', 1], ['sunan', 1], ['standing', 1], ['words-of-salah', 1]];
 const LEFT_OUT = ['w1d1-review:6', 'w1d1-review:7']; // the manners of eating are not about the salah
 
 const know = (seed: string): ExamQuestion[] => FROM_EACH.flatMap(([id, count]) => {

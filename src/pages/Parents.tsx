@@ -14,6 +14,7 @@ import { ACTIVITIES } from '@/components/course/heartActivities';
 import { SALAH_LESSONS } from '@/components/course/topicProgress';
 import { WORKSHOP } from '@/content/course-january-2027';
 import { SALAH_LINES } from '@/content/course-passages';
+import { DUAS } from '@/content/salah-duas';
 import { PARTS } from '@/content/course-plan';
 import { TOPICS } from '@/content/course-topics';
 import { RAKAH_TOTAL, WRITTEN_MARKS } from '@/content/salah-exam';
@@ -174,7 +175,7 @@ const Parents = () => {
             </h2>
             <p className="max-w-3xl text-lg leading-relaxed">
               There are {SALAH_LINES.length} lines to learn, from wudu to the final salam. Your child learns one line, then plays with it until they can say it without looking.
-              The course brings each line back after a few days, so it is not forgotten.
+              The course brings each line back after a few days, so it is not forgotten. For children who want more, there are {DUAS.length} other du‘as of the salah to hear and say.
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,6 +6,7 @@
 // schools of fiqh differ on a detail, the lesson says to follow the teacher.
 
 import type { Game, QuizQuestion } from './course-january-2027';
+import { wholeDua } from './salah-duas';
 
 export interface MatnLine {
   ar: string;
@@ -13,8 +14,9 @@ export interface MatnLine {
   en: string; // what it means
   source: string;
   label?: string; // e.g. "Before wudu"
-  audio?: string; // a recording in public/sounds, without “.mp3”
+  audio?: string; // a recording in public/sounds, without “.mp3”. ‘name#2-5.5’ is only a part of it, in seconds
   name?: boolean; // the name of something, such as a pillar. Nobody has recorded these, so the phone’s own Arabic voice may say them
+  times?: number; // said more than once
 }
 
 export interface LessonVideo { src: string; poster: string; title: string }
@@ -46,7 +48,7 @@ export interface TopicLesson {
   activity: Game;
 }
 
-export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake' | 'sunrise' | 'library' | 'makkah' | 'madinah' | 'lamps' | 'tree';
+export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake' | 'sunrise' | 'library' | 'makkah' | 'madinah' | 'lamps' | 'tree' | 'pavilion';
 
 export interface Topic {
   scene: Scene;
@@ -58,6 +60,7 @@ export interface Topic {
   poster?: { src: string; title: string };
   lessons: TopicLesson[];
   reviewKey: string; // progress key for the challenge
+  before?: string; // this topic was once part of a bigger one, with this key: who finished that one has finished this one too
   review: QuizQuestion[];
 }
 
@@ -758,11 +761,11 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
-    id: 'wajibat-sunan',
+    id: 'wajibat',
     scene: 'sea',
-    title: 'Wajibat and sunan',
-    arabicTitle: 'وَاجِبَاتُ الصَّلَاةِ وَسُنَنُهَا',
-    blurb: 'What must be there, and what makes it beautiful',
+    title: 'The wajibat',
+    arabicTitle: 'وَاجِبَاتُ الصَّلَاةِ',
+    blurb: 'What we must do, and how to put it right if we forget',
     lessons: [
       {
         id: 'wajibat-1-4',
@@ -875,6 +878,58 @@ export const TOPICS: Topic[] = [
         },
       },
       {
+        id: 'if-we-forget',
+        memo: 'memo-if-we-forget',
+        title: 'If we forget something',
+        arabicTitle: 'سُجُودُ السَّهْو',
+        intro: 'Everyone forgets sometimes. Allah has made it easy to put right.',
+        lines: [
+          {
+            label: 'The rule',
+            ar: 'إِذَا نَسِيَ أَحَدُكُمْ فَلْيَسْجُدْ سَجْدَتَيْنِ',
+            tr: 'Idhā nasiya aḥadukum falyasjud sajdatayn',
+            en: 'When one of you forgets, let him make two sujuds.',
+            source: 'Sahih Muslim 572',
+          },
+        ],
+        points: ['A pillar (rukn): it has to be done, so we go back and do it, then make two extra sujuds.', 'A wajib: if we forgot it, two extra sujuds make up for it. We never leave it on purpose.', 'A sunnah: this is an extra that brings more reward. You will learn the sunan in the next class. If we forget one, the salah still counts.'],
+        note: 'The two extra sujuds are called sujud as-sahw. Ask your teacher to show you when to do them.',
+        activity: {
+          id: 'play-if-we-forget',
+          module: 'topics',
+          kind: 'match',
+          title: 'What do I do?',
+          intro: 'Match what was forgotten with how to put it right.',
+          pairs: [
+            { left: 'I forgot a pillar', right: 'Go back and do it, then two sujuds' },
+            { left: 'I forgot a wajib', right: 'Make up for it with two sujuds' },
+            { left: 'I forgot a sunnah', right: 'The salah still counts' },
+            { left: 'I am not sure', right: 'Ask my teacher' },
+          ],
+        },
+      },
+    ],
+    reviewKey: 'wajibat-review',
+    before: 'wajibat-sunan-review',
+    review: [
+      { question: 'How many wajibat does salah have in our lesson?', options: ['Eight', 'Fourteen', 'Two'], answer: 0 },
+      { question: 'What do we say while bowing?', options: ['Subhana Rabbiyal-‘Adhim', 'Subhana Rabbiyal-A‘la', 'Rabbighfir li'], answer: 0 },
+      { question: 'You pray alone. What do you say while you rise from ruku‘?', options: ['Sami‘allahu liman hamidah', 'Rabbighfir li', 'Ameen'], answer: 0 },
+      { question: 'What do we say in sujud?', options: ['Subhana Rabbiyal-A‘la', 'Sami‘allahu liman hamidah', 'Ameen'], answer: 0 },
+      { question: 'What do we say between the two sujuds?', options: ['Rabbighfir li', 'Rabbana wa lakal-hamd', 'Ameen'], answer: 0 },
+      { question: 'The first tashahhud is…', options: ['A wajib', 'A pillar', 'A condition'], answer: 0 },
+      { question: 'You forgot a wajib. What makes up for it?', options: ['Two extra sujuds', 'Praying all day', 'Nothing can'], answer: 0 },
+      { question: 'You forgot a pillar. What do you do first?', options: ['Go back and do it', 'Carry on, because it does not matter', 'Say Ameen'], answer: 0 },
+    ],
+  },
+  {
+    id: 'sunan',
+    scene: 'pavilion',
+    title: 'The sunan',
+    arabicTitle: 'سُنَنُ الصَّلَاةِ',
+    blurb: 'What makes our salah beautiful, and all its du‘as',
+    lessons: [
+      {
         id: 'sunan-said',
         memo: 'memo-sunan-said',
         title: 'Sunan we say',
@@ -885,7 +940,7 @@ export const TOPICS: Topic[] = [
             label: 'The opening du‘a',
             ar: 'دُعَاءُ الِاسْتِفْتَاحِ',
             tr: 'Du‘ā’ul-istiftāḥ',
-            en: '“Subhanakallahumma…”, said after the opening takbir.',
+            en: '“Subhanaka Allahumma…”, said after the opening takbir.',
             source: 'The sunan of salah',
             name: true,
           },
@@ -999,47 +1054,44 @@ export const TOPICS: Topic[] = [
         },
       },
       {
-        id: 'if-we-forget',
-        memo: 'memo-if-we-forget',
-        title: 'If we forget something',
-        arabicTitle: 'سُجُودُ السَّهْو',
-        intro: 'Everyone forgets sometimes. Allah has made it easy to put right.',
+        id: 'sunan-duas',
+        memo: 'memo-sunan-duas',
+        title: 'Four short du‘as',
+        arabicTitle: 'أَدْعِيَةٌ فِي الصَّلَاة',
+        intro: 'The Prophet ﷺ filled his salah with du‘as. They are sunan: the salah counts without them, and it is more beautiful with them. Here are four short ones, each for its own place.',
         lines: [
-          {
-            label: 'The rule',
-            ar: 'إِذَا نَسِيَ أَحَدُكُمْ فَلْيَسْجُدْ سَجْدَتَيْنِ',
-            tr: 'Idhā nasiya aḥadukum falyasjud sajdatayn',
-            en: 'When one of you forgets, let him make two sujuds.',
-            source: 'Sahih Muslim 572',
-          },
+          wholeDua('dua-17-2', 'In ruku‘ and in sujud'),
+          wholeDua('dua-20-2', 'Between the two sujuds'),
+          wholeDua('dua-24-5', 'Before the salam'),
+          wholeDua('dua-25-1', 'After the salam'),
         ],
-        points: ['A pillar (rukn): it has to be done, so we go back and do it, then make two extra sujuds.', 'A wajib: if we forgot it, two extra sujuds make up for it. We never leave it on purpose.', 'A sunnah: the salah still counts. We try to do it next time for the reward.'],
-        note: 'The two extra sujuds are called sujud as-sahw. Ask your teacher to show you when to do them.',
+        note: 'In ruku‘ and sujud, say “Subhana Rabbiyal-‘Adhim” or “Subhana Rabbiyal-A‘la” first, because that is a wajib. All the other du‘as of the salah are waiting for you on the page “All the du‘as”.',
         activity: {
-          id: 'play-if-we-forget',
+          id: 'play-sunan-duas',
           module: 'topics',
           kind: 'match',
-          title: 'What do I do?',
-          intro: 'Match what was forgotten with how to put it right.',
+          title: 'Where does this du‘a go?',
+          intro: 'Tap the du‘a, then tap its place in the salah.',
           pairs: [
-            { left: 'I forgot a pillar', right: 'Go back and do it, then two sujuds' },
-            { left: 'I forgot a wajib', right: 'Make up for it with two sujuds' },
-            { left: 'I forgot a sunnah', right: 'The salah still counts' },
-            { left: 'I am not sure', right: 'Ask my teacher' },
+            { left: 'Allahumma a‘inni ‘ala dhikrik', right: 'Before the salam' },
+            { left: 'Astaghfirullah, three times', right: 'After the salam' },
+            { left: 'Subhanaka Allahumma Rabbana wa bihamdik', right: 'In ruku‘ and in sujud' },
+            { left: 'Allahummaghfir li warhamni', right: 'Between the two sujuds' },
           ],
         },
       },
     ],
-    reviewKey: 'wajibat-sunan-review',
+    reviewKey: 'sunan-review',
+    before: 'wajibat-sunan-review',
     review: [
-      { question: 'How many wajibat does salah have in our lesson?', options: ['Eight', 'Fourteen', 'Two'], answer: 0 },
-      { question: 'What do we say while bowing?', options: ['Subhana Rabbiyal-‘Adhim', 'Subhana Rabbiyal-A‘la', 'Rabbighfir li'], answer: 0 },
-      { question: 'What do we say in sujud?', options: ['Subhana Rabbiyal-A‘la', 'Sami‘allahu liman hamidah', 'Ameen'], answer: 0 },
-      { question: 'What do we say between the two sujuds?', options: ['Rabbighfir li', 'Rabbana wa lakal-hamd', 'Ameen'], answer: 0 },
-      { question: 'The first tashahhud is…', options: ['A wajib', 'A sunnah', 'A condition'], answer: 0 },
+      { question: 'What is a sunnah of salah?', options: ['An extra that brings more reward', 'A part that we must never leave out', 'A mistake in the salah'], answer: 0 },
       { question: 'The opening du‘a is…', options: ['A sunnah', 'A pillar', 'A wajib'], answer: 0 },
-      { question: 'You forgot a wajib. What makes up for it?', options: ['Two extra sujuds', 'Praying all day', 'Nothing can'], answer: 0 },
+      { question: 'What do we say after al-Fatihah?', options: ['Ameen', 'Rabbighfir li', 'Subhana Rabbiyal-A‘la'], answer: 0 },
       { question: 'Which hand goes on top while standing?', options: ['The right', 'The left', 'Neither'], answer: 0 },
+      { question: 'Where do we look in salah?', options: ['At the place of sujud', 'Up at the sky', 'At the person next to us'], answer: 0 },
+      { question: 'You forgot a sunnah. What about your salah?', options: ['It still counts', 'It is broken', 'You have to start again'], answer: 0 },
+      { question: 'What do we say three times right after the salam?', options: ['Astaghfirullah', 'Ameen', 'Bismillah'], answer: 0 },
+      { question: 'The Prophet ﷺ told Mu‘adh never to leave one du‘a before the salam. What does it ask for?', options: ['Help to remember Allah', 'A big house', 'A long sleep'], answer: 0 },
     ],
   },
   {
@@ -1302,7 +1354,7 @@ export const TOPICS: Topic[] = [
     ],
     reviewKey: 'standing-review',
     review: [
-      { question: 'When do we say “Subhanakallahumma…”?', options: ['After the opening takbir', 'In sujud', 'After the salam'], answer: 0 },
+      { question: 'When do we say “Subhanaka Allahumma…”?', options: ['After the opening takbir', 'In sujud', 'After the salam'], answer: 0 },
       { question: 'What do we say before we start to recite?', options: ['A‘udhu billahi minash-shaytanir-rajim', 'Rabbighfir li', 'As-salamu ‘alaykum'], answer: 0 },
       { question: 'How many ayat are in al-Fatihah?', options: ['Seven', 'Three', 'Ten'], answer: 0 },
       { question: 'What does “Iyyaka na‘budu” mean?', options: ['You alone we worship', 'Guide us', 'All praise is for Allah'], answer: 0 },

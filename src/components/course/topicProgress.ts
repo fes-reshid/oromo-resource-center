@@ -5,8 +5,13 @@ export const FINAL_KEY = 'final-salah-challenge'; // progress key for the final 
 
 /** A lesson with nothing to learn by heart is finished when its game is. */
 export const lessonDone = (l: TopicLesson, p: GameProgress) => (!l.lines.length || l.memo in p.games) && l.activity.id in p.games;
-export const challengeDone = (t: Topic, p: GameProgress) => (p.quizBest[t.reviewKey] ?? 0) > 0;
-export const topicDone = (t: Topic, p: GameProgress) => t.lessons.every((l) => lessonDone(l, p)) && challengeDone(t, p);
+/** A topic that was once part of a bigger one keeps the stars of that one. */
+export const challengeStars = (t: Topic, p: GameProgress): number | undefined => {
+  const won = [t.reviewKey, t.before ?? ''].filter((key) => key in p.quizBest).map((key) => p.quizBest[key]);
+  return won.length ? Math.max(...won) : undefined;
+};
+export const challengeDone = (t: Topic, p: GameProgress) => (challengeStars(t, p) ?? 0) > 0;
+export const topicDone = (t: Topic, p: GameProgress) => Boolean(t.before && p.quizBest[t.before]) || (t.lessons.every((l) => lessonDone(l, p)) && challengeDone(t, p));
 
 export const SALAH_LESSONS = TOPICS.flatMap((t) => t.lessons);
 
@@ -16,6 +21,7 @@ export const waitsFor = (before: Topic[], p: GameProgress) => [...before].revers
 /** The first lesson or challenge a student has not finished, in course order. */
 export function nextStop(p: GameProgress, topics = TOPICS): { topic: Topic; part: string; title: string } | null {
   for (const topic of topics) {
+    if (topicDone(topic, p)) continue;
     const lesson = topic.lessons.find((l) => !lessonDone(l, p));
     if (lesson) return { topic, part: lesson.id, title: lesson.title };
     if (!challengeDone(topic, p)) return { topic, part: 'challenge', title: 'Topic challenge' };

@@ -519,6 +519,12 @@ const CourseView = (props: CourseProps) => {
   useEffect(() => { saveNow(); }, [params]); // a new page often means that something has just been finished
   // The ten things were once a topic of the Salah Course. Old links, also the ones on printed papers, open their own course.
   if (!params.get('course') && [params.get('topic'), params.get('text')].includes('ten-things')) return <Navigate replace to={params.get('part') === 'memorise' ? '/course?course=islam&part=memorise&text=ten-things' : '/course?course=islam'} />;
+  // “Wajibat and sunan” was one topic, and is now two.
+  if (params.get('topic') === 'wajibat-sunan') {
+    const to = new URLSearchParams(params);
+    to.set('topic', ['sunan-said', 'sunan-done'].includes(params.get('part') ?? '') || params.get('text') === 'the-sunan' ? 'sunan' : 'wajibat');
+    return <Navigate replace to={`/course?${to}`} />;
+  }
   const Other = OTHERS[params.get('course') ?? ''];
   return Other ? <Suspense fallback={null}><Other {...props} /></Suspense> : <SalahView {...props} />;
 };

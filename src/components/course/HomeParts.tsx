@@ -81,7 +81,7 @@ export const HomeHero = ({ title, line, art, greetingName, isAdmin, stats, tasks
 );
 
 /** One part of the course: its number, its name and its cards. */
-export const PartSection = ({ part, cards }: { part: CoursePart; cards: ReactNode[] }) => (
+export const PartSection = ({ part, cards, below }: { part: CoursePart; cards: ReactNode[]; below?: ReactNode }) => (
   <section aria-label={`Part ${part.number}: ${part.title}`} className="space-y-4">
     <header className="flex items-center gap-4">
       <StarMedal size="h-16 w-16"><b className="text-2xl">{part.number}</b></StarMedal>
@@ -95,6 +95,7 @@ export const PartSection = ({ part, cards }: { part: CoursePart; cards: ReactNod
     <div className={`grid gap-4 sm:grid-cols-2 ${cards.length === 3 ? 'lg:grid-cols-3' : ''}`}>
       {cards.map((card, i) => <div key={i} className={cards.length === 3 && i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''}>{card}</div>)}
     </div>
+    {below}
   </section>
 );
 
