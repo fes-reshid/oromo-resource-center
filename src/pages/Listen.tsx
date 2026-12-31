@@ -6,7 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { PostureMark, StarMedal } from '@/components/course/CourseArt';
 import { CoursePanel } from '@/components/course/CoursePanel';
-import { Arabic } from '@/components/course/HiddenLine';
+import { ArabicLine, Words } from '@/components/course/Ayah';
 import { Listen as ListenButton, ListenAll, Reading, Watch } from '@/components/course/Listen';
 import { CONDITIONS_VIDEO, type MatnLine } from '@/content/course-topics';
 import { DUAS_ID, LISTEN_PARTS, VIDEO_ID, type ListenPart } from '@/content/listen';
@@ -25,9 +25,9 @@ const Lines = ({ id, lines, source }: { id: string; lines: MatnLine[]; source?: 
           {lines.length > 1 && <ListenButton small line={line} />}
           <div className="min-w-0 flex-1 space-y-1 text-center">
             {line.times && <p><span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-extrabold text-amber-950">Say it {line.times} times</span></p>}
-            <Arabic>{line.ar}</Arabic>
-            <p className="italic text-slate-600">{line.tr}</p>
-            <p className="text-slate-900">{line.en}</p>
+            <ArabicLine line={line} tap />
+            <p className="italic text-slate-600"><Words line={line} of="tr" /></p>
+            <p className="text-slate-900"><Words line={line} of="en" /></p>
             {!source && <p className="text-xs text-slate-600">{line.source}</p>}
             {lines.length === 1 && (line.audio ? <div className="pt-3"><ListenButton line={line} /></div> : <p className="pt-2 text-sm font-semibold text-amber-800">This one has no recording yet. Ask your teacher to say it with you.</p>)}
           </div>
@@ -143,7 +143,7 @@ const Listen = () => {
             <Button size="lg" variant="outline" className="rounded-full" asChild><Link to="/parents">For parents</Link></Button>
           </div>
         </section>
-        <p className="text-center text-sm text-slate-700">The du‘as are from Hisnul Muslim. Al-Fatihah, al-Ikhlas, al-Falaq, an-Nas and Ayat al-Kursi are read by Sheikh Mahmoud Khalil al-Husary. Say each line to your teacher too, so they can check how you say it.</p>
+        <p className="text-center text-sm text-slate-700">The du‘as are from Hisnul Muslim. Al-Fatihah, al-Ikhlas, al-Falaq, an-Nas and Ayat al-Kursi are read by Shaykh Abdul Rashid Ali Sufi (Hafs from ‘Asim, mp3quran.net), and their meanings are from Saheeh International. Say each line to your teacher too, so they can check how you say it.</p>
       </main>
       <Footer />
     </div>

@@ -197,6 +197,14 @@ const PICTURES: Record<string, (on: boolean) => ReactNode> = {
   rain: () => (
     <><rect width="240" height="180" fill="#bae6fd" /><g fill="#64748b"><ellipse cx="96" cy="62" rx="46" ry="26" /><ellipse cx="144" cy="58" rx="46" ry="30" /><ellipse cx="120" cy="44" rx="34" ry="28" /></g><g fill="#94a3b8"><ellipse cx="112" cy="64" rx="50" ry="17" /></g>{[[64, 108], [96, 122], [128, 106], [160, 122], [190, 106], [80, 150], [112, 156], [144, 150], [176, 156]].map(([x, y], i) => <Drop key={x} x={x} y={y} k={1.15} fill={DEEP} delay={(i % 4) * 0.3} />)}</>
   ),
+  earth: () => (
+    <>
+      <rect width="240" height="180" fill="#bae6fd" /><circle cx="194" cy="38" r="18" fill="#fde047" /><path d="M0 92 Q56 66 120 86 T240 78 V180 H0 Z" fill="#f0cd8a" /><path d="M0 116 Q70 92 140 112 T240 104 V180 H0 Z" fill="#e2b062" />
+      <path d="M36 164 Q84 96 120 92 Q156 96 204 164 Z" fill="#d19a45" /><path d="M120 92 Q156 96 204 164 H140 Q150 122 120 92 Z" fill="#bd8433" /><path d="M66 146 Q92 136 112 144 M84 126 Q102 118 118 124 M150 150 Q166 144 180 152" fill="none" stroke="#f3d9a4" strokeWidth="4" strokeLinecap="round" />
+      <g fill="#a16207"><ellipse cx="34" cy="158" rx="8" ry="5" /><ellipse cx="214" cy="140" rx="9" ry="5" /><ellipse cx="48" cy="126" rx="5" ry="3.4" /></g>
+      <g fill="#fffbeb" className="motion-safe:animate-twinkle"><path d="M88 74 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z M152 66 l2.4 6.4 6.4 2.4 -6.4 2.4 -2.4 6.4 -2.4 -6.4 -6.4 -2.4 6.4 -2.4 Z" /></g>
+    </>
+  ),
   river: () => <><rect width="240" height="180" fill="#bae6fd" /><path d="M0 76 Q60 44 120 72 T240 60 V180 H0 Z" fill="#86d99a" /><path d="M108 70 Q150 92 104 114 Q48 140 86 180 H204 Q150 142 184 114 Q206 92 128 70 Z" fill={WATER} /><path d="M126 92 Q146 100 128 112 M106 140 Q122 128 138 134 M124 162 Q140 152 154 160" stroke="#e0f7ff" strokeWidth="4" fill="none" strokeLinecap="round" /><g fill="#15803d"><circle cx="42" cy="96" r="17" /><circle cx="212" cy="92" r="19" /></g><path d="M39 108 h6 v18 h-6 Z M209 106 h6 v20 h-6 Z" fill="#7c4a21" /></>,
   sea: () => <><rect width="240" height="180" fill="#bae6fd" /><circle cx="190" cy="40" r="19" fill="#fde047" /><path d="M0 92 Q20 78 40 92 T80 92 T120 92 T160 92 T200 92 T240 92 V180 H0 Z" fill="#38a9d8" /><path d="M0 122 Q20 108 40 122 T80 122 T120 122 T160 122 T200 122 T240 122 V180 H0 Z" fill="#0284c7" /><path d="M0 150 Q20 138 40 150 T80 150 T120 150 T160 150 T200 150 T240 150 V180 H0 Z" fill="#fdeec4" /></>,
   well: () => <><rect width="240" height="180" fill="#fef3c7" /><path d="M0 128 Q120 108 240 128 V180 H0 Z" fill="#e2a94a" /><path d="M76 40 H84 V108 H76 Z M156 40 H164 V108 H156 Z" fill="#7c4a21" /><path d="M62 46 L120 14 L178 46 Z" fill="#92502a" /><path d="M80 58 H160" stroke="#7c4a21" strokeWidth="6" /><path d="M120 58 V84" stroke="#475569" strokeWidth="2.5" /><path d="M108 84 H132 L128 104 H112 Z" fill="#64748b" /><path d="M64 104 H176 V154 Q120 172 64 154 Z" fill="#cbd5e1" /><ellipse cx="120" cy="105" rx="56" ry="12" fill="#94a3b8" /><ellipse cx="120" cy="106" rx="45" ry="8" fill={DEEP} /><path d="M64 128 Q120 146 176 128 M92 114 V138 M120 118 V142 M148 114 V138 M78 134 V158 M106 140 V164 M134 140 V164 M162 134 V158" stroke="#94a3b8" strokeWidth="2.5" fill="none" /></>,
@@ -282,6 +290,12 @@ const PICTURES: Record<string, (on: boolean) => ReactNode> = {
     </>
   ),
   'tap-little': () => <WashPlace><g transform="translate(-24 6) scale(1.5)"><Tap x={98} /></g><Drop x={125} y={86} k={1.3} delay={0} /><Drop x={125} y={122} k={1.3} delay={0.6} /></WashPlace>,
+  'no-water': () => (
+    <>
+      <rect width="240" height="180" fill="#fdf0d2" /><path d="M0 140 Q60 128 120 138 T240 134 V180 H0 Z" fill="#e2b062" /><path d="M30 158 l22 -8 l14 10 l26 -8 M150 152 l24 10 l18 -9 l22 7" fill="none" stroke="#a16207" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <g transform="translate(-24 6) scale(1.5)"><Tap x={98} /></g><path d="M125 88 C117 100 112 107 112 114 A13 13 0 0 0 138 114 C138 107 133 100 125 88 Z" fill="none" stroke="#94a3b8" strokeWidth="3.5" strokeDasharray="6 6" />
+    </>
+  ),
   'tap-off': () => <WashPlace><g transform="translate(-24 6) scale(1.5)"><Tap x={98} /></g><circle cx="176" cy="104" r="30" fill="#15803d" /><path d="M161 104 L172 116 L192 92" stroke="#fff" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></WashPlace>,
   three: () => (
     <>

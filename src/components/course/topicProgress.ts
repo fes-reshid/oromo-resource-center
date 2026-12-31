@@ -15,8 +15,11 @@ export const topicDone = (t: Topic, p: GameProgress) => Boolean(t.before && p.qu
 
 export const SALAH_LESSONS = TOPICS.flatMap((t) => t.lessons);
 
+/** A topic that was added while a student was already further in the course. It closes nothing for them. */
+export const goneBy = (t: Topic, p: GameProgress) => Boolean(t.added) && TOPICS.slice(TOPICS.indexOf(t) + 1).some((later) => challengeDone(later, p) || later.lessons.some((l) => l.memo in p.games || l.activity.id in p.games));
+
 /** Of the topics that come before something, the last one that is not finished. It opens when there is none left. */
-export const waitsFor = (before: Topic[], p: GameProgress) => [...before].reverse().find((t) => !topicDone(t, p));
+export const waitsFor = (before: Topic[], p: GameProgress) => [...before].reverse().find((t) => !topicDone(t, p) && !goneBy(t, p));
 
 /** The first lesson or challenge a student has not finished, in course order. */
 export function nextStop(p: GameProgress, topics = TOPICS): { topic: Topic; part: string; title: string } | null {

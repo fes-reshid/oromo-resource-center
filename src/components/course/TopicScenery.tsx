@@ -22,6 +22,7 @@ export const SCENES: Record<Scene, { sky: string; ground: string; road: string; 
   madinah: { sky: 'from-teal-500 via-emerald-200 to-amber-100', ground: 'from-emerald-100 via-lime-200 to-emerald-400', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-emerald-950', button: 'bg-emerald-700' },
   lamps: { sky: 'from-[#15123f] via-[#3a1c5f] to-[#c75a6a]', ground: 'from-[#3a1c5f] via-[#2a1a58] to-[#15123f]', road: '#f3dfae', roadEdge: '#a77f2f', ink: 'text-white', button: 'bg-fuchsia-800' },
   pavilion: { sky: 'from-rose-300 via-pink-100 to-amber-50', ground: 'from-emerald-200 via-lime-200 to-emerald-400', road: '#fff4d6', roadEdge: '#b7791f', ink: 'text-emerald-950', button: 'bg-pink-800' },
+  bridge: { sky: 'from-indigo-400 via-sky-200 to-amber-100', ground: 'from-sky-200 via-indigo-200 to-indigo-400', road: '#fff4d6', roadEdge: '#8a6a3a', ink: 'text-indigo-950', button: 'bg-indigo-800' },
   tree: { sky: 'from-sky-400 via-cyan-100 to-lime-50', ground: 'from-lime-200 via-green-300 to-emerald-500', road: '#f6e3b4', roadEdge: '#a06a34', ink: 'text-emerald-950', button: 'bg-green-800' },
 };
 
@@ -188,6 +189,17 @@ export const Horizon = ({ scene }: { scene: Scene }) => (
         <g stroke="#5a8f3a" strokeWidth="2" strokeLinecap="round"><path d="M128 114 V100 M134 115 V104 M272 114 V101 M278 115 V105" /></g><g fill="#7c4a21"><rect x="126" y="97" width="4" height="8" rx="2" /><rect x="270" y="98" width="4" height="8" rx="2" /></g>
       </>
     )}
+    {scene === 'bridge' && (
+      <>
+        <circle cx="92" cy="34" r="17" fill="#fff3c4" /><circle cx="92" cy="34" r="27" fill="#fff3c4" opacity=".35" />
+        <path d="M0 120 V80 Q60 48 130 74 T270 70 T400 62 V120 Z" fill="#8fb8e8" /><path d="M0 120 V94 Q80 72 170 88 T400 84 V120 Z" fill="#7cc78a" />
+        <path d="M0 120 V104 Q200 92 400 104 V120 Z" fill="#38bdf8" /><path d="M20 112 q12 -5 24 0 t24 0 M170 114 q12 -5 24 0 t24 0 M320 111 q12 -5 24 0 t24 0" stroke="#e0f7ff" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        <path d="M40 82 Q200 50 360 82 V110 H330 Q328 88 306 88 Q284 88 282 110 H262 Q260 80 231 80 Q202 80 200 110 H198 Q196 80 169 80 Q140 80 138 110 H118 Q116 88 94 88 Q72 88 70 110 H40 Z" fill="#d6b988" />
+        <path d="M34 82 Q200 46 366 82 L366 76 Q200 40 34 76 Z" fill="#f3e0b8" /><path d="M94 88 v-7 M169 80 v-8 M231 80 v-8 M306 88 v-7" stroke="#a97e3a" strokeWidth="2.4" />
+        {[[74, 71], [137, 62], [200, 58.5], [263, 62], [326, 71]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}><path d="M0 0 V-15" stroke="#7c4a21" strokeWidth="2.2" /><path d="M-4.5 -15 H4.5 L3.4 -26 H-3.4 Z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.2" /><path d="M-5 -26 H5 L0 -31 Z" fill="#0f766e" /></g>)}
+        <Cypress x={18} y={100} h={42} /><Cypress x={384} y={98} h={46} />
+      </>
+    )}
     {scene === 'well' && (
       <>
         <circle cx="106" cy="34" r="16" fill="#fff7cc" />
@@ -345,6 +357,11 @@ export const Decor = ({ scene, variant }: { scene: Scene; variant: number }) => 
         <g><path d="M14 57 V26 M24 57 V14 M36 57 V20 M46 57 V32" stroke="#4d7c0f" strokeWidth="2.8" strokeLinecap="round" /><g fill="#7c4a21"><rect x="11" y="16" width="6.5" height="16" rx="3.2" /><rect x="21" y="5" width="6.5" height="18" rx="3.2" /><rect x="33" y="11" width="6.5" height="17" rx="3.2" /></g><path d="M14 57 Q4 44 6 32 M36 57 Q50 46 54 34" stroke="#65a30d" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
       ) : (
         <g><rect x="27" y="38" width="6" height="19" fill="#7c4a21" /><path d="M30 4 Q8 10 9 30 Q10 42 21 40 Q30 45 39 40 Q50 42 51 30 Q52 10 30 4 Z" fill="#3f8f4f" /><path d="M20 24 Q24 18 30 20 M32 32 Q38 28 42 31" stroke="#7cc78a" strokeWidth="2.6" fill="none" strokeLinecap="round" /></g>
+      ))}
+      {scene === 'bridge' && (odd ? (
+        <g><path d="M30 57 V24" stroke="#7c4a21" strokeWidth="4" strokeLinecap="round" /><path d="M20 24 H40 L37 6 H23 Z" fill="#fbbf24" stroke="#b45309" strokeWidth="2" /><path d="M18 6 H42 L30 -4 Z" fill="#0f766e" transform="translate(0 4)" /><path d="M22 57 H38" stroke="#7c4a21" strokeWidth="5" strokeLinecap="round" /></g>
+      ) : (
+        <g><path d="M4 50 Q15 42 26 50 T48 50 T58 48 V58 H4 Z" fill="#38bdf8" /><path d="M8 40 Q30 14 52 40 V48 H42 Q41 34 30 34 Q19 34 18 48 H8 Z" fill="#d6b988" /><path d="M6 40 Q30 10 54 40 L54 35 Q30 5 6 35 Z" fill="#f3e0b8" /></g>
       ))}
       {scene === 'well' && (odd ? (
         <g><path d="M13 26 H47 L42 55 H18 Z" fill="#a9743c" /><path d="M11 22 H49 V28 H11 Z" fill="#7c4a21" /><path d="M16 40 H45" stroke="#7c4a21" strokeWidth="3.4" /><path d="M14 24 Q30 -8 46 24" stroke="#475569" strokeWidth="2.8" fill="none" /><path d="M17 25 Q30 31 43 25 L43 22 H17 Z" fill="#38bdf8" /></g>

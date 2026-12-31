@@ -4,7 +4,7 @@ import { PASSAGES } from '@/content/course-passages';
 import { TOPICS } from '@/content/course-topics';
 import { PRAYERS } from '@/content/salah-walk';
 import { duasRead } from './duaProgress';
-import { SALAH_LESSONS, lessonDone, topicDone } from './topicProgress';
+import { SALAH_LESSONS, goneBy, lessonDone, topicDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
 import type { ExamResult } from './useExam';
 import type { Memory } from './useMemory';
@@ -14,7 +14,7 @@ export interface SalahBadge { title: string; how: string; icon: LucideIcon; won:
 export function salahBadges(p: GameProgress, m: Memory, exam: ExamResult): SalahBadge[] {
   const byHeart = (id: string) => PASSAGES.find((x) => x.id === id)!.items.every((i) => m[i.id]);
   const lines = Object.keys(m).length;
-  const part = (n: number) => PARTS[n - 1].topics.every((id) => topicDone(TOPICS.find((t) => t.id === id)!, p));
+  const part = (n: number) => PARTS[n - 1].topics.map((id) => TOPICS.find((t) => t.id === id)!).every((t) => topicDone(t, p) || goneBy(t, p));
   return [
     { title: 'First step', how: 'Finish one lesson', icon: Footprints, won: SALAH_LESSONS.some((l) => lessonDone(l, p)) },
     { title: 'Ready to pray', how: 'Finish Part 1', icon: Sprout, won: part(1) },

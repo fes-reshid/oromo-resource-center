@@ -1,9 +1,10 @@
 // The du‘as of the salah: everything the Prophet ﷺ taught us to say in it, more than what must be said, in the order of
 // the salah. They belong to the class about the sunan. Nobody has to know them all.
 //
-// The Arabic and the recordings are from Hisnul Muslim. The three texts of the Qur’an at “After the salam” are read by
-// Sheikh Mahmoud Khalil al-Husary. The workshop’s teachers should check the Arabic, the meanings and the references.
+// The Arabic and the recordings are from Hisnul Muslim. The three texts of the Qur’an at “After the salam” are in ayat.ts.
+// The workshop’s teachers should check the Arabic, the meanings and the references.
 
+import { itemOf, recited } from './ayat';
 import type { Passage } from './course-passages';
 import type { MatnLine } from './course-topics';
 
@@ -436,48 +437,24 @@ export const DUAS: Dua[] = [
     ],
   }),
   dua({
-    id: 'dua-25-6', sound: 'kursi', place: 'after', title: 'Ayat al-Kursi',
+    id: 'dua-25-6', sound: 'ayah-2-255', place: 'after', title: 'Ayat al-Kursi',
     story: 'The Prophet ﷺ said: whoever recites this after every salah, only death stands between them and Paradise.',
-    source: 'Hisnul Muslim; Qur’an 2:255; an-Nasa’i, as-Sunan al-Kubra 9848',
-    parts: [
-      [0, 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ', 'Allāhu lā ilāha illā huw', 'Allah, there is no god but Him,'],
-      [6.86, 'الْحَيُّ الْقَيُّومُ', 'Al-Ḥayyul-Qayyūm', 'the Ever-Living, the One who looks after everything.'],
-      [10.85, 'لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ', 'Lā ta’khudhuhū sinatuw-wa lā nawm', 'He is never sleepy, and He never sleeps.'],
-      [19, 'لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ', 'Lahū mā fis-samāwāti wa mā fil-arḍ', 'Everything in the heavens and everything on the earth is His.'],
-      [25.86, 'مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ', 'Man dhal-ladhī yashfa‘u ‘indahū illā bi-idhnih', 'Who can speak up for others before Him, unless He allows it?'],
-      [35.66, 'يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ', 'Ya‘lamu mā bayna aydīhim wa mā khalfahum', 'He knows what is in front of them and what is behind them,'],
-      [43.04, 'وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ', 'Wa lā yuḥīṭūna bishay’im-min ‘ilmihī illā bimā shā’', 'and they know nothing of what He knows, except what He wants them to know.'],
-      [55.76, 'وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ', 'Wasi‘a kursiyyuhus-samāwāti wal-arḍ', 'His Kursi is wider than the heavens and the earth,'],
-      [63.51, 'وَلَا يَئُودُهُ حِفْظُهُمَا', 'Wa lā ya’ūduhū ḥifẓuhumā', 'and He never gets tired of looking after them.'],
-      [68.84, 'وَهُوَ الْعَلِيُّ الْعَظِيمُ', 'Wa huwal-‘Aliyyul-‘Aẓīm', 'He is the Most High, the Most Great.'],
-    ],
+    source: 'Hisnul Muslim; Qur’an 2:255, Saheeh International; an-Nasa’i, as-Sunan al-Kubra 9848',
+    parts: recited('2:255'),
   }),
   dua({
-    id: 'dua-25-5-falaq', sound: 'falaq', place: 'after', title: 'Surah al-Falaq',
+    id: 'dua-25-5-falaq', sound: 'surah-113', place: 'after', title: 'Surah al-Falaq',
     story: 'The Prophet ﷺ told ‘Uqbah ibn ‘Amir to recite the surahs of protection after every salah. Recite al-Ikhlas, al-Falaq and an-Nas.',
-    source: 'Hisnul Muslim; Qur’an 113; Sunan Abi Dawud 1523; Sunan an-Nasa’i 1336',
+    source: 'Hisnul Muslim; Qur’an 113, Saheeh International; Sunan Abi Dawud 1523; Sunan an-Nasa’i 1336',
     note: 'Say “Bismillahir-rahmanir-rahim” before you start.',
-    parts: [
-      [0, 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', 'Qul a‘ūdhu bi-Rabbil-falaq', 'Say: I seek refuge with the Lord of the daybreak,'],
-      [5.09, 'مِنْ شَرِّ مَا خَلَقَ', 'Min sharri mā khalaq', 'from the evil of what He has made,'],
-      [9.76, 'وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ', 'Wa min sharri ghāsiqin idhā waqab', 'from the evil of the night when it grows dark,'],
-      [16.36, 'وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ', 'Wa min sharrin-naffāthāti fil-‘uqad', 'from the evil of those who blow on knots to do magic,'],
-      [23.76, 'وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ', 'Wa min sharri ḥāsidin idhā ḥasad', 'and from the evil of anyone who is jealous.'],
-    ],
+    parts: recited('113'),
   }),
   dua({
-    id: 'dua-25-5-nas', sound: 'nas', place: 'after', title: 'Surah an-Nas',
+    id: 'dua-25-5-nas', sound: 'surah-114', place: 'after', title: 'Surah an-Nas',
     story: 'This is the last surah of the Qur’an, and one of the surahs of protection we recite after every salah.',
-    source: 'Hisnul Muslim; Qur’an 114; Sunan Abi Dawud 1523; Sunan an-Nasa’i 1336',
+    source: 'Hisnul Muslim; Qur’an 114, Saheeh International; Sunan Abi Dawud 1523; Sunan an-Nasa’i 1336',
     note: 'Say “Bismillahir-rahmanir-rahim” before you start.',
-    parts: [
-      [0, 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', 'Qul a‘ūdhu bi-Rabbin-nās', 'Say: I seek refuge with the Lord of people,'],
-      [5.4, 'مَلِكِ النَّاسِ', 'Malikin-nās', 'the King of people,'],
-      [9.01, 'إِلَٰهِ النَّاسِ', 'Ilāhin-nās', 'the God of people,'],
-      [12.93, 'مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ', 'Min sharril-waswāsil-khannās', 'from the evil of the one who whispers and then hides,'],
-      [20.12, 'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ', 'Alladhī yuwaswisu fī ṣudūrin-nās', 'who whispers in the hearts of people,'],
-      [27.79, 'مِنَ الْجِنَّةِ وَالنَّاسِ', 'Minal-jinnati wan-nās', 'from among the jinn and the people.'],
-    ],
+    parts: recited('114'),
   }),
   dua({
     id: 'dua-25-7', place: 'after', title: 'Ten times, morning and evening', tag: 'After Fajr and Maghrib',
@@ -589,7 +566,7 @@ export const DUA_PASSAGES: Passage[] = DUAS.map(({ id, title, place, lines }) =>
   topic: 'sunan',
   title,
   when: placeOf(place).title,
-  items: lines.map((line, i) => ({ id: `${id}:${i}`, name: lines.length > 1 ? `${title}, part ${i + 1}` : title, line })),
+  items: lines.map((line, i) => itemOf(`${id}:${i}`, lines.length > 1 ? `${title}, part ${i + 1}` : title, line)),
   chunks: lines.map(({ ar, tr }) => ({ ar, tr })),
 }));
 

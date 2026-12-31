@@ -1,12 +1,14 @@
 // The texts students learn by heart, picked out of the lessons in the order they are said.
 // Nothing is typed again here: a long line is split by counting its words.
 
+import { itemOf, pieceOf } from './ayat';
 import { TOPICS, type MatnLine } from './course-topics';
 
 export interface PassageItem {
   id: string; // key for what a student knows by heart; changing it loses their saved progress
   name: string;
-  line: MatnLine;
+  line: MatnLine; // what is learned: a line, or the golden part of an ayah
+  whole: MatnLine; // what is shown: an ayah is always whole
 }
 
 export interface Chunk { ar: string; tr: string; en?: string } // the meaning is only kept for lists, where one part is one line
@@ -23,7 +25,7 @@ export interface Passage {
 
 /** How many words go in each part of a line: Arabic first, then how it sounds. */
 const CUTS: Record<string, [number[], number[]]> = {
-  'w1d1-memo-taharah:1': [[4, 2], [2, 2]],
+  'w1d1-memo-taharah:9-108': [[5, 3], [3, 2]],
   'w1d1-memo-wudu:0': [[5, 2, 2], [4, 2, 2]],
   'w1d1-memo-how-wudu:0': [[8, 2, 3, 2, 3], [6, 2, 3, 2, 3]],
   'w1d2-memo-what-is-salah:0': [[6, 2, 2, 1], [5, 1, 2, 1]],
@@ -69,16 +71,22 @@ export function chunksOf({ id, line }: PassageItem): Chunk[] {
   return ar.map((a, i) => ({ ar: a, tr: tr[i] }));
 }
 
+/** The first words of a text. */
+export function startOf({ chunks, items: [item] }: Passage) {
+  const { ar } = chunks[0] ?? item.line;
+  return pieceOf(item, ar, ar !== item.line.ar);
+}
+
 /** Lines from one lesson, all of them or from one place to another. */
 const take = (lessonId: string, from = 0, to?: number): PassageItem[] => {
   const lesson = TOPICS.flatMap((t) => t.lessons).find((l) => l.id === lessonId);
   if (!lesson) return [];
   return lesson.lines
-    .map((line, i) => ({
-      id: `${lesson.memo}:${i}`,
+    .map((line, i) => itemOf(
+      line.memory ?? `${lesson.memo}:${i}`,
+      line.label?.startsWith('Part ') ? `${lesson.title}, ${line.label.toLowerCase()}` : line.label ?? (lesson.lines.length > 1 ? `${lesson.title}, line ${i + 1}` : lesson.title),
       line,
-      name: line.label?.startsWith('Part ') ? `${lesson.title}, ${line.label.toLowerCase()}` : line.label ?? (lesson.lines.length > 1 ? `${lesson.title}, line ${i + 1}` : lesson.title),
-    }))
+    ))
     .slice(from, to);
 };
 
@@ -112,6 +120,8 @@ export const PASSAGES: Passage[] = [
   { id: 'if-we-forget', topic: 'wajibat', title: 'If we forget', when: 'The hadith of the two extra sujuds', items: take('if-we-forget') },
 
   { id: 'the-sunan', topic: 'sunan', title: 'The sunan', when: 'What brings more reward', list: true, items: [...take('sunan-said'), ...take('sunan-done')], loose: true },
+
+  { id: 'eight-breaks', topic: 'breaks', title: 'The 8 things that break the salah', when: 'Mubxilaatu salaati, what we keep away from', list: true, items: [...take('breaks-1-4'), ...take('breaks-5-8')] },
 
   { id: 'opening-dua', topic: 'standing', title: 'The opening du‘a', when: 'After the opening takbir', items: take('say-opening') },
   { id: 'seek-refuge', topic: 'standing', title: 'Seeking refuge', when: 'Before we recite', items: take('start-prayer', 2) },

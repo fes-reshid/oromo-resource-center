@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Repeat, Square, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { soundOf } from '@/content/ayat';
 import type { LessonVideo } from '@/content/course-topics';
-import { keyOf, play, stop, stopLine, stopList, useArabicVoice, useNow, type Heard } from './player';
+import { isReading, keyOf, play, stop, stopLine, stopList, useArabicVoice, useNow, type Heard } from './player';
 import { useWatched, VideoNotes } from './Watched';
 
 const ON = 'bg-amber-400 text-amber-950 hover:bg-amber-300';
@@ -30,15 +31,27 @@ const SoundButton = ({ on, name, small, say = ['Listen', 'Stop'], onClick }: { o
   );
 };
 
-/** Listen to one line. Nothing is shown for a line that has no sound. */
-export const Listen = ({ line, small, say }: { line: Heard & { tr?: string }; small?: boolean; say?: Say }) => {
+interface ListenProps { line: Heard & { tr?: string }; small?: boolean; say?: Say }
+
+const ListenOne = ({ line, small, say }: ListenProps) => {
   const now = useNow();
   const [heard] = useHeard([line]);
   const key = keyOf(line);
   const on = now.line === key;
   useEffect(() => () => stopLine(key), [key]);
-  return heard ? <SoundButton on={on} name={line.tr} small={small} say={say} onClick={() => (on ? stop() : play([line]))} /> : null;
+  return heard ? <SoundButton on={on} name={line.parts?.[0].tr ?? line.tr} small={small} say={say} onClick={() => (on ? stop() : play([line]))} /> : null;
 };
+
+/** Listen to one line, or to an ayah and its golden part. Nothing is shown for a line that has no sound. */
+export const Listen = ({ line, small, say }: ListenProps) => (line.golden && !small ? (
+  <span className="inline-flex flex-wrap justify-center gap-2">
+    <ListenOne line={line} say={['Whole ayah', 'Stop']} />
+    <ListenOne line={{ ...line, audio: soundOf(line, ...line.golden) }} say={['Golden part', 'Stop']} />
+  </span>
+) : <ListenOne line={line} small={small} say={say} />);
+
+/** An ayah is read in its parts, so that a student can say each one after the reader. */
+const inParts = (line: Heard): Heard[] => line.parts?.map(({ ar }, i) => ({ ar, audio: soundOf(line, i) })) ?? [line];
 
 /** A small button for a whole text that is not shown in full. */
 export const ListenText = ({ id, name, lines }: { id: string; name: string; lines: Heard[] }) => {
@@ -51,12 +64,12 @@ export const ListenText = ({ id, name, lines }: { id: string; name: string; line
 /** Listen to a whole text, or repeat each line after the reader. */
 export const ListenAll = ({ id, lines }: { id: string; lines: Heard[] }) => {
   const now = useNow();
-  const heard = useHeard(lines);
+  const heard = useHeard(lines).flatMap(inParts);
   useEffect(() => () => stopList(id), [id]);
   if (heard.length < 2) return null;
   const on = now.list === id;
   const ways = [
-    { label: 'Listen to all', icon: Volume2, repeat: false },
+    { label: lines.length > 1 ? 'Listen to all' : 'Listen to the ayah', icon: Volume2, repeat: false },
     { label: 'Listen and repeat', icon: Repeat, repeat: true },
   ];
   return (
@@ -81,7 +94,7 @@ export const ListenAll = ({ id, lines }: { id: string; lines: Heard[] }) => {
 export const Reading = ({ line, idle = '', className = '', children }: { line: Heard; idle?: string; className?: string; children: ReactNode }) => {
   const now = useNow();
   const box = useRef<HTMLDivElement>(null);
-  const on = now.line === keyOf(line);
+  const on = isReading(now.line, line);
   const follow = on && Boolean(now.list);
   useEffect(() => { if (follow) box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [follow]);
   return (

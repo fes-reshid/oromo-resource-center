@@ -10,7 +10,7 @@ export interface CoursePart {
 
 export const PARTS: CoursePart[] = [
   { number: 1, title: 'Get ready', blurb: 'Get clean, and learn what salah is and why we pray.', topics: ['purity', 'salah'] },
-  { number: 2, title: 'Know my prayer', blurb: 'Learn what every salah needs, and what makes it beautiful.', topics: ['conditions', 'pillars', 'wajibat', 'sunan'] },
+  { number: 2, title: 'Know my prayer', blurb: 'Learn what every salah needs, what makes it beautiful, and what breaks it.', topics: ['conditions', 'pillars', 'wajibat', 'sunan', 'breaks'] },
   { number: 3, title: 'Say my prayer', blurb: 'Learn the words by heart, from the opening takbir to the salam.', topics: ['standing', 'words-of-salah'] },
   { number: 4, title: 'Pray it all', blurb: 'Put everything together, from start to finish.', topics: [] },
 ];
@@ -40,7 +40,7 @@ export const CLASSES: ClassPlan[] = [
     part: 1,
     title: 'What salah is, why we pray and how',
     teach: 'What salah is, why we pray, and the shape of one rak‘ah.',
-    memorise: '“Prayer keeps away from shameful and wrong deeds.” Then “Pray as you have seen me praying.”',
+    memorise: '“Indeed, prayer prohibits immorality and wrongdoing.” Then “Pray as you have seen me praying.”',
     together: 'Each student says one reason why we pray. Then make straight rows and do the movements slowly, without words.',
     home: 'Pray one salah next to a grown-up.',
     open: { topic: 'salah' },
@@ -74,12 +74,21 @@ export const CLASSES: ClassPlan[] = [
   },
   {
     part: 2,
-    title: 'The sunan and their du‘as, and a review',
+    title: 'The sunan and their du‘as',
     teach: 'The sunan we say, the sunan we do, and four short du‘as of the salah.',
     memorise: 'One of the four du‘as. Each student chooses.',
-    together: 'Two teams answer the topic challenges of Parts 1 and 2 on the big screen.',
+    together: 'In pairs, one student shows a sunnah, and the other says its name.',
     home: 'Open “All the du‘as”, listen to one and say it aloud. It lights your first lantern.',
     open: { topic: 'sunan' },
+  },
+  {
+    part: 2,
+    title: 'What breaks the salah, and a review',
+    teach: 'Mubxilaatu salaati: the 8 things that break the salah, and what does not break it.',
+    memorise: 'The 8 things in order.',
+    together: 'Two teams answer the topic challenges of Parts 1 and 2 on the big screen.',
+    home: 'Tell your family three things that break the salah, and one that does not.',
+    open: { topic: 'breaks' },
   },
   {
     part: 3,

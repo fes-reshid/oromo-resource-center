@@ -5,6 +5,7 @@
 // poster’s important note comes before the first number, and every lesson after it shows it again.
 // Every Arabic text, reference and explanation here should be checked by the workshop's teachers before it is relied on.
 
+import { ayah, itemOf, recited } from './ayat';
 import { chunksOf, type Passage, type PassageItem } from './course-passages';
 import type { CoursePart } from './course-plan';
 import type { MatnLine, Topic } from './course-topics';
@@ -63,14 +64,7 @@ export const NOTE: MatnLine = {
 // The lessons
 // ---------------------------------------------------------------------------
 
-const AYAH_FIRM: MatnLine = {
-  label: 'From the Qur’an',
-  ar: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ',
-  tr: 'Rabbanā lā tuzigh qulūbanā ba‘da idh hadaytanā wa hab lanā mil-ladunka raḥmah, innaka antal-Wahhāb',
-  en: 'Our Lord, do not let our hearts turn away after You have guided us, and give us mercy from You. You are the One who gives and gives.',
-  source: 'Qur’an 3:8',
-  audio: 'ayah-firm',
-};
+const AYAH_FIRM: MatnLine = { ...ayah('3:8'), label: 'From the Qur’an' };
 
 const FROM_SHIRK: MatnLine = {
   label: 'To be safe from shirk',
@@ -108,16 +102,11 @@ export const ISLAM_TOPICS: Topic[] = [
         arabicTitle: 'نِعْمَةُ الْإِسْلَام',
         intro: 'Of everything Allah gave us, the best gift is Islam. It tells us who made us, why we are here, and how to live so that Allah is pleased with us. When we have something precious, we look after it.',
         lines: [
-          { ar: 'إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلَامُ', tr: 'Innad-dīna ‘indallāhil-Islām', en: 'The religion with Allah is Islam.', source: 'Qur’an 3:19', audio: 'ayah-islam' },
+          ayah('3:19'),
         ],
         points: [{ art: 'gift', en: 'Allah chose Islam for us' }, { art: 'mushaf', en: 'He sent the Qur’an to guide us' }, { art: 'compass', en: 'He sent the Prophet ﷺ to show us the way' }, { art: 'gate', en: 'It is the way to Jannah' }],
-        proof: {
-          ar: 'الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِي وَرَضِيتُ لَكُمُ الْإِسْلَامَ دِينًا',
-          tr: 'Alyawma akmaltu lakum dīnakum wa atmamtu ‘alaykum ni‘matī wa raḍītu lakumul-islāma dīnā',
-          en: 'Today I have made your religion complete for you. I have given you all of My blessing, and I have chosen Islam as your religion.',
-          source: 'Qur’an 5:3',
-          audio: 'ayah-gift',
-        },
+        proof: ayah('5:3'),
+        note: 'Ayah 5:3 starts with the food that Allah has made haram. Its golden part is about our best gift.',
         activity: {
           id: 'is-play-islam', kind: 'match', module: 'islam', title: 'Words to know', intro: 'Tap a word, then tap what it means.',
           pairs: [
@@ -197,10 +186,10 @@ export const ISLAM_TOPICS: Topic[] = [
         arabicTitle: 'الْقِسْطُ وَحُسْنُ الظَّنّ',
         intro: 'A Muslim is sure about Islam and has beautiful manners. We are kind and fair to our neighbours, our classmates and our family, Muslim or not. And we do not guess bad things about people.',
         lines: [
-          { ar: 'يَا أَيُّهَا الَّذِينَ آمَنُوا اجْتَنِبُوا كَثِيرًا مِنَ الظَّنِّ إِنَّ بَعْضَ الظَّنِّ إِثْمٌ', tr: 'Yā ayyuhal-ladhīna āmanuj-tanibū kathīram-minaẓ-ẓann, inna ba‘ḍaẓ-ẓanni ithm', en: 'O you who believe, stay away from a lot of guessing about people. Some guessing is a sin.', source: 'Qur’an 49:12', audio: 'ayah-no-guessing' },
+          ayah('49:12'),
         ],
         points: [{ art: 'basket', en: 'I am kind to my neighbours' }, { art: 'scales', en: 'I am fair, even when I am upset' }, { art: 'heart-lock', en: 'Only Allah knows what is in a heart' }, { art: 'speech', en: 'I speak about Islam with gentle words' }],
-        proof: { ar: 'إِنَّ اللَّهَ يُحِبُّ الْمُقْسِطِينَ', tr: 'Innallāha yuḥibbul-muqsiṭīn', en: 'Allah loves those who are fair.', source: 'Qur’an 60:8', audio: 'ayah-fair' },
+        proof: ayah('60:8'),
         activity: {
           id: 'is-play-kind', kind: 'blanks', module: 'islam', title: 'What do I say?', intro: 'Finish each little story.',
           items: [
@@ -237,13 +226,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Allah made us. He gives us everything, and He has no partner. So we pray to Him alone, ask Him alone and bow to Him alone. Giving any worship to anyone else is called shirk. It is the biggest of all wrongs, so it is number 1.',
         lines: lineOf(1),
         points: [{ art: 'mat', en: 'I pray to Allah alone' }, { art: 'dua', en: 'I make du‘a to Allah alone' }, { art: 'moon', en: 'I fast for Allah alone' }, { art: 'kaabah', en: 'I face the Ka‘bah, and I worship the Lord of the Ka‘bah' }],
-        proof: {
-          ar: 'وَإِذْ قَالَ لُقْمَانُ لِابْنِهِ وَهُوَ يَعِظُهُ يَا بُنَيَّ لَا تُشْرِكْ بِاللَّهِ إِنَّ الشِّرْكَ لَظُلْمٌ عَظِيمٌ',
-          tr: 'Wa idh qāla Luqmānu libnihī wa huwa ya‘iẓuhū yā bunayya lā tushrik billāh, innash-shirka laẓulmun ‘aẓīm',
-          en: 'Luqman said to his son, as he was teaching him: “My dear son, do not worship anything with Allah. Shirk is truly a great wrong.”',
-          source: 'Qur’an 31:13',
-          audio: 'ayah-luqman',
-        },
+        proof: ayah('31:13'),
         activity: {
           id: 'is-play-1', kind: 'pick', module: 'islam', title: 'Only for Allah', intro: 'Tap everything that is worship. We do it only for Allah.',
           items: [
@@ -259,13 +242,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Some people think Allah is far away, so they call on someone else to pass their du‘a on to Him. But Allah is near. He hears you, even when you whisper. You can ask Him yourself, any time.',
         lines: lineOf(2),
         points: [{ art: 'road', en: 'I ask Allah myself, with nobody in between' }, { art: 'day-night', en: 'By day or by night, He always hears' }, { art: 'home', en: 'At home, at school, anywhere' }],
-        proof: {
-          ar: 'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',
-          tr: 'Wa idhā sa’alaka ‘ibādī ‘annī fa-innī qarīb, ujību da‘watad-dā‘i idhā da‘ān',
-          en: 'When My servants ask you about Me: I am near. I answer the one who calls, when he calls on Me.',
-          source: 'Qur’an 2:186',
-          audio: 'ayah-near',
-        },
+        proof: ayah('2:186'),
         note: 'You can still ask a person for something they can do, like help with a heavy bag. And you can ask your mum, your dad or your teacher to make du‘a for you. They ask Allah too.',
         activity: {
           id: 'is-play-2', kind: 'sort', module: 'islam', title: 'Who do I ask?', intro: 'What do we ask only Allah for, and what can a person help with?',
@@ -284,7 +261,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Allah sent many prophets, and all of them said the same thing: worship Allah alone. So a Muslim is sure. Worshipping others besides Allah is disbelief, and we never say that it is right.',
         lines: lineOf(3),
         points: [{ art: 'lanterns', en: 'Every prophet called people to Allah alone' }, { art: 'sun', en: 'The truth is clear, like the sun' }],
-        proof: { ar: 'إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلَامُ', tr: 'Innad-dīna ‘indallāhil-Islām', en: 'The religion with Allah is Islam.', source: 'Qur’an 3:19', audio: 'ayah-islam' },
+        proof: ayah('3:19'),
         note: 'This is about what we believe. We do not point at a person and judge them. That is for scholars. We are kind and fair to people, and we hope that Allah guides them.',
         activity: {
           id: 'is-play-3', kind: 'order', module: 'islam', title: 'One message', intro: 'These prophets all called people to worship Allah alone. Tap them in order, from the first to the last.',
@@ -295,7 +272,7 @@ export const ISLAM_TOPICS: Topic[] = [
     reviewKey: 'is-review-tawhid',
     review: [
       { question: 'What is number 1 on the poster?', options: ['Shirk: worshipping anyone besides Allah', 'Making fun of Islam', 'Doing magic'], answer: 0 },
-      { question: 'Who told his son, “Do not worship anything with Allah”?', options: ['Luqman', 'Pharaoh', 'A king'], answer: 0 },
+      { question: 'Who said, “O my son, do not associate [anything] with Allāh”?', options: ['Luqman', 'Pharaoh', 'A king'], answer: 0 },
       { question: 'You want to ask Allah for something. What do you do?', options: ['Ask Him yourself. He is near', 'Ask someone who has died', 'Wait until you are older'], answer: 0 },
       { question: 'Can I ask my dad to carry a heavy bag?', options: ['Yes, that is something he can do', 'No, never'], answer: 0 },
       { question: 'What did every prophet teach?', options: ['To worship Allah alone', 'To build big houses', 'To follow the stars'], answer: 0 },
@@ -318,13 +295,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Allah sent the Prophet ﷺ to show us how to live: how to pray, how to eat, how to treat people. Nobody has a better way than his way, because Allah taught him.',
         lines: [...lineOf(4), { label: 'What he taught us', ar: 'خَيْرُ الْهُدَى هُدَى مُحَمَّدٍ', tr: 'Khayrul-hudā hudā Muḥammad', en: 'The best way is the way of Muhammad.', source: 'Sahih Muslim 867' }],
         points: [{ art: 'compass', en: 'He shows me the way to Jannah' }, { art: 'mat', en: 'How to pray' }, { art: 'dates', en: 'How to eat' }, { art: 'bed', en: 'How to sleep' }],
-        proof: {
-          ar: 'لَقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ لِمَنْ كَانَ يَرْجُو اللَّهَ وَالْيَوْمَ الْآخِرَ وَذَكَرَ اللَّهَ كَثِيرًا',
-          tr: 'Laqad kāna lakum fī rasūlillāhi uswatun ḥasanatul-liman kāna yarjullāha wal-yawmal-ākhira wa dhakarallāha kathīrā',
-          en: 'In the Messenger of Allah you have a beautiful example to follow, for whoever hopes for Allah and the Last Day, and remembers Allah often.',
-          source: 'Qur’an 33:21',
-          audio: 'ayah-example',
-        },
+        proof: ayah('33:21'),
         note: 'Rules that keep us safe, like the rules of the road and of your school, are good to follow. This number is about thinking that someone else’s way is better than what Allah and His Messenger ﷺ taught us.',
         activity: {
           id: 'is-play-4', kind: 'match', module: 'islam', title: 'His way ﷺ, every day', intro: 'Tap a moment, then tap what the Prophet ﷺ taught us.',
@@ -345,7 +316,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'We love Allah, so we love everything He sent with His Messenger ﷺ. Really hating something he brought, deep in the heart, breaks Islam, even for a person who still does it.',
         lines: lineOf(5),
         points: [{ art: 'heart', en: 'I love what Allah loves' }, { art: 'dawn-clock', en: 'Fajr is hard, and I still love it' }, { art: 'ask', en: 'If I do not understand, I ask why' }],
-        proof: { ar: 'ذَلِكَ بِأَنَّهُمْ كَرِهُوا مَا أَنْزَلَ اللَّهُ فَأَحْبَطَ أَعْمَالَهُمْ', tr: 'Dhālika bi-annahum karihū mā anzalallāhu fa-aḥbaṭa a‘mālahum', en: 'That is because they hated what Allah sent down, so He made their deeds worth nothing.', source: 'Qur’an 47:9', audio: 'ayah-love' },
+        proof: ayah('47:9'),
         note: 'Being tired, hungry or cold is not hating. Finding something hard and still doing it for Allah brings you more reward.',
         activity: {
           id: 'is-play-5', kind: 'sort', module: 'islam', title: 'Hard, or hating?', intro: 'Feeling that something is hard is not number 5. Can you see the difference?',
@@ -364,13 +335,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Laughing and playing is fine, and the Prophet ﷺ smiled a lot. But we never make fun of Allah, the Qur’an, the Prophet ﷺ, Jannah or the Fire. They are far too great for jokes.',
         lines: lineOf(6),
         points: [{ art: 'mushaf', en: 'I respect the Qur’an' }, { art: 'adhan', en: 'I listen to the adhan' }, { art: 'speech', en: 'I say good words about Islam' }, { art: 'door', en: 'If others make fun of it, I say no, or I leave' }],
-        proof: {
-          ar: 'وَلَئِنْ سَأَلْتَهُمْ لَيَقُولُنَّ إِنَّمَا كُنَّا نَخُوضُ وَنَلْعَبُ قُلْ أَبِاللَّهِ وَآيَاتِهِ وَرَسُولِهِ كُنْتُمْ تَسْتَهْزِئُونَ',
-          tr: 'Wa la’in sa’altahum layaqūlunna innamā kunnā nakhūḍu wa nal‘ab, qul abillāhi wa āyātihī wa rasūlihī kuntum tastahzi’ūn',
-          en: 'If you ask them, they will say, “We were only talking and playing.” Say: “Were you making fun of Allah, His verses and His Messenger?”',
-          source: 'Qur’an 9:65',
-          audio: 'ayah-respect',
-        },
+        proof: ayah('9:65'),
         note: 'If you once laughed without thinking, say sorry to Allah and do not do it again. He loves to forgive.',
         activity: {
           id: 'is-play-6', kind: 'blanks', module: 'islam', title: 'What do I do?', intro: 'Finish each little story.',
@@ -390,7 +355,7 @@ export const ISLAM_TOPICS: Topic[] = [
       { question: 'I am tired at Fajr, but I get up and pray. Is that hating it?', options: ['No, it is only hard, and I get more reward', 'Yes, it is'], answer: 0 },
       { question: 'Can we joke about the Qur’an or the adhan?', options: ['No, never', 'Yes, with friends', 'Only at home'], answer: 0 },
       { question: 'Friends are making fun of Islam, and they do not stop. What do I do?', options: ['Go somewhere else', 'Laugh with them', 'Film it'], answer: 0 },
-      { question: 'What does the Qur’an say we have in the Messenger of Allah ﷺ?', options: ['A beautiful example', 'A long story', 'A hard puzzle'], answer: 0 },
+      { question: 'What does the Qur’an say we have in the Messenger of Allah ﷺ?', options: ['An excellent pattern to follow', 'A long story', 'A hard puzzle'], answer: 0 },
     ],
   },
   {
@@ -409,8 +374,8 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Magic is real, and it is very bad. It is used to harm people and to split families, and it needs help from the shayatin. We never do it, and we never go to someone who does it. Allah is the One who protects us.',
         lines: lineOf(7),
         points: [{ art: 'shield', en: 'I read Ayat al-Kursi before I sleep' }, { art: 'three-surahs', en: 'I read the last three surahs, morning and evening' }, { art: 'charm-no', en: 'I do not wear a lucky charm' }, { art: 'stars-no', en: 'I do not ask the stars about my future' }],
-        proof: { ar: 'وَلَا يُفْلِحُ السَّاحِرُ حَيْثُ أَتَى', tr: 'Wa lā yufliḥus-sāḥiru ḥaythu atā', en: 'The magician will never win, wherever he goes.', source: 'Qur’an 20:69', audio: 'ayah-magic' },
-        note: 'Do not be afraid. Nothing can harm us unless Allah allows it. Say your morning and evening du‘as, and tell your parents if something scares you.',
+        proof: ayah('20:69'),
+        note: 'In this ayah Allah speaks to Musa, peace be upon him, when he stood before the magicians. So do not be afraid. Nothing can harm us unless Allah allows it. Say your morning and evening du‘as, and tell your parents if something scares you.',
         activity: {
           id: 'is-play-7', kind: 'pick', module: 'islam', title: 'What keeps me safe?', intro: 'Tap everything the Prophet ﷺ taught us for protection.',
           items: [
@@ -427,13 +392,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'All Muslims are one family. A Muslim never helps those who fight the Muslims, and never helps anyone to hurt them.',
         lines: [...lineOf(8), { label: 'What he ﷺ taught us', ar: 'الْمُسْلِمُ أَخُو الْمُسْلِمِ، لَا يَظْلِمُهُ وَلَا يُسْلِمُهُ', tr: 'Al-muslimu akhul-muslim, lā yaẓlimuhū wa lā yuslimuh', en: 'A Muslim is the brother of a Muslim. He does not wrong him, and he does not leave him to be harmed.', source: 'Sahih al-Bukhari 2442' }],
         points: [{ art: 'wall', en: 'We hold each other up, like the bricks of one wall' }, { art: 'basket', en: 'I help a Muslim who needs me' }, { art: 'dua', en: 'I make du‘a for Muslims everywhere' }],
-        proof: {
-          ar: 'إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ وَاتَّقُوا اللَّهَ لَعَلَّكُمْ تُرْحَمُونَ',
-          tr: 'Innamal-mu’minūna ikhwatun fa-aṣliḥū bayna akhawaykum, wattaqullāha la‘allakum turḥamūn',
-          en: 'The believers are brothers and sisters. So make peace between them, and be mindful of Allah, so that He has mercy on you.',
-          source: 'Qur’an 49:10',
-          audio: 'ayah-brothers',
-        },
+        proof: ayah('49:10'),
         note: 'This does not mean being unkind to people who are not Muslim. Islam never lets us hurt people who live with us in peace. We are good neighbours and good friends.',
         activity: {
           id: 'is-play-8', kind: 'sort', module: 'islam', title: 'One family', intro: 'What does a good brother or sister do?',
@@ -452,13 +411,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Allah sent Prophet Muhammad ﷺ to all people, until the Last Day. Rich or poor, young or old, a king or a farmer: nobody is so special that they can leave his way.',
         lines: lineOf(9),
         points: [{ art: 'globe', en: 'He was sent to people in every land' }, { art: 'crown', en: 'Even a king must pray' }, { art: 'mat', en: 'Nobody is too good to need salah' }],
-        proof: {
-          ar: 'وَمَا أَرْسَلْنَاكَ إِلَّا كَافَّةً لِلنَّاسِ بَشِيرًا وَنَذِيرًا وَلَكِنَّ أَكْثَرَ النَّاسِ لَا يَعْلَمُونَ',
-          tr: 'Wa mā arsalnāka illā kāffatal-linnāsi bashīraw-wa nadhīrā, walākinna aktharan-nāsi lā ya‘lamūn',
-          en: 'We sent you to all people, to give good news and to warn them, but most people do not know.',
-          source: 'Qur’an 34:28',
-          audio: 'ayah-everyone',
-        },
+        proof: ayah('34:28'),
         note: 'Allah made things easy for people who need it. Someone who is sick may pray sitting down, and a traveller may make some prayers shorter. That is part of his way ﷺ, and not leaving it.',
         activity: {
           id: 'is-play-9', kind: 'sort', module: 'islam', title: 'Right or not right?', intro: 'Does it fit with what we learned?',
@@ -477,7 +430,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'The last one is turning away from Islam completely: not wanting to learn it, and not wanting to live by it. You are doing the opposite right now. You are learning!',
         lines: lineOf(10),
         points: [{ art: 'learn', en: 'I learn a little every day' }, { art: 'water-plant', en: 'I do what I have learned' }, { art: 'masjid', en: 'I go where Islam is taught' }],
-        proof: { ar: 'وَقُلْ رَبِّ زِدْنِي عِلْمًا', tr: 'Wa qur-rabbi zidnī ‘ilmā', en: 'And say: “My Lord, give me more knowledge.”', source: 'Qur’an 20:114', audio: 'ayah-knowledge' },
+        proof: ayah('20:114'),
         note: 'Missing a class, forgetting a surah or being slow is not number 10. Just start again, a little at a time.',
         activity: {
           id: 'is-play-10', kind: 'memory', module: 'islam', title: 'Find the pairs', intro: 'Turn over two cards at a time. Match each word with its meaning.', show: 5,
@@ -513,13 +466,7 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'What if somebody has done one of these things? The door is still open. If they stop, turn back to Allah and say sorry, He forgives everything, even the biggest wrong. Turning back is called tawbah.',
         lines: [],
         points: [{ art: 'gate', en: 'The door of tawbah is open to everyone' }, { art: 'clean-heart', en: 'Allah forgives, and the heart is clean again' }, { art: 'sun', en: 'It is a new beginning' }],
-        proof: {
-          ar: 'قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَى أَنْفُسِهِمْ لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ',
-          tr: 'Qul yā ‘ibādiyal-ladhīna asrafū ‘alā anfusihim lā taqnaṭū mir-raḥmatillāh, innallāha yaghfirudh-dhunūba jamī‘ā, innahū huwal-Ghafūrur-Raḥīm',
-          en: 'Say: “My servants who have done wrong to themselves, never give up on the mercy of Allah. Allah forgives all sins. He is the Forgiving, the Merciful.”',
-          source: 'Qur’an 39:53',
-          audio: 'ayah-hope',
-        },
+        proof: ayah('39:53'),
         activity: {
           id: 'is-play-turn', kind: 'order', module: 'islam', title: 'How do I turn back?', intro: 'Put the steps of tawbah in order.',
           items: ['I stop doing it', 'I feel sorry in my heart', 'I say “Astaghfirullah”', 'I promise not to do it again', 'I do something good'],
@@ -532,14 +479,9 @@ export const ISLAM_TOPICS: Topic[] = [
         arabicTitle: 'كَشَجَرَةٍ طَيِّبَة',
         intro: 'Allah tells us that a good word is like a good tree. “There is no god but Allah” is the best of words. When it is in our heart, its roots hold us firm, and our good deeds grow up like branches.',
         lines: [
-          { ar: 'أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ', tr: 'Alam tara kayfa ḍaraballāhu mathalan kalimatan ṭayyibatan ka-shajaratin ṭayyibatin aṣluhā thābitun wa far‘uhā fis-samā’', en: 'Do you not see how Allah gives an example? A good word is like a good tree: its root is firm, and its branches are in the sky.', source: 'Qur’an 14:24', audio: 'ayah-tree' },
+          ayah('14:24'),
         ],
-        follow: [
-          { at: 0, art: 'mushaf', ar: 'أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا', en: 'Do you not see how Allah gives an example?' },
-          { at: 4.6, art: 'tree-whole', ar: 'كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ', en: 'A good word is like a good tree:' },
-          { at: 16.2, art: 'tree-roots', ar: 'أَصْلُهَا ثَابِتٌ', en: 'its root is firm,' },
-          { at: 19, art: 'tree-sky', ar: 'وَفَرْعُهَا فِي السَّمَاءِ', en: 'and its branches are in the sky.' },
-        ],
+        follow: ['mushaf', 'tree-whole', 'tree-roots', 'tree-sky'],
         activity: {
           id: 'is-play-strong', kind: 'pick', module: 'islam', title: 'Water my tree', intro: 'Tap everything that makes our Islam strong.',
           items: [
@@ -556,8 +498,8 @@ export const ISLAM_TOPICS: Topic[] = [
         intro: 'Allah is the One who turns the hearts, so we ask Him to keep ours on Islam. Here are three beautiful things to say.',
         lines: [PLEASED, FROM_SHIRK, AYAH_FIRM],
         activity: {
-          id: 'is-play-dua', kind: 'build', module: 'islam', title: 'Build the du‘a', intro: 'Tap the words in the right order.',
-          words: ['رَبَّنَا', 'لَا', 'تُزِغْ', 'قُلُوبَنَا', 'بَعْدَ', 'إِذْ', 'هَدَيْتَنَا'],
+          id: 'is-play-dua', kind: 'build', module: 'islam', title: 'Build the du‘a', intro: 'Tap the parts in the right order.',
+          words: recited('3:8').map(([, ar]) => ar),
         },
       },
     ],
@@ -590,7 +532,7 @@ const passageOf = (id: string, topic: string, title: string, when: string, items
 const text = (lesson: string, title: string, when: string, at = 0): Passage => {
   const topic = ISLAM_TOPICS.find((t) => t.lessons.some((l) => l.id === lesson))!;
   const { memo, lines } = topic.lessons.find((l) => l.id === lesson)!;
-  return passageOf(at ? `${lesson}-${at + 1}` : lesson, topic.id, title, when, [{ id: `${memo}:${at}`, name: title, line: lines[at] }]);
+  return passageOf(at ? `${lesson}-${at + 1}` : lesson, topic.id, title, when, [itemOf(lines[at].memory ?? `${memo}:${at}`, title, lines[at])]);
 };
 
 export const ISLAM_PASSAGES: Passage[] = [
@@ -600,11 +542,11 @@ export const ISLAM_PASSAGES: Passage[] = [
     title: 'The ten things',
     when: 'The whole poster, number by number',
     list: true,
-    items: TEN.map(({ line, memory }) => ({ id: memory, name: line.label!, line })),
+    items: TEN.map(({ line, memory }) => itemOf(memory, line.label!, line)),
     chunks: TEN.map(({ line: { ar, tr, en } }) => ({ ar, tr, en })),
   },
-  passageOf('ten-note', 'is-ten', 'The important note', 'What we remember every time we read the list', [{ id: 'memo-ten-note:0', name: 'The important note', line: NOTE }]),
-  text('is-islam', 'The religion with Allah', 'An ayah about our best gift'),
+  passageOf('ten-note', 'is-ten', 'The important note', 'What we remember every time we read the list', [itemOf('memo-ten-note:0', 'The important note', NOTE)]),
+  text('is-islam', 'The religion is Islam', 'An ayah about our best gift'),
   text('is-breaks', 'We all make mistakes', 'A hadith about turning back to Allah'),
   text('is-kind', 'No guessing', 'An ayah about thinking well of people'),
   text('is-4', 'The best way', 'What the Prophet ﷺ said when he spoke to the people', 1),

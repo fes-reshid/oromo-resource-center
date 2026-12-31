@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, Headphones, Info, MapPin, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { Passage, PassageItem } from '@/content/course-passages';
+import { startOf, type Passage, type PassageItem } from '@/content/course-passages';
 import type { Topic } from '@/content/course-topics';
 import { printChart, printSheet } from '@/lib/course/print';
+import { ArabicLine, AyahHint, Words } from './Ayah';
 import { ClosedNote } from './Closed';
 import { StarMedal } from './CourseArt';
 import { linesOf, textsOf, type CourseBook } from './courseBook';
@@ -58,7 +59,7 @@ const TextCard = ({ passage, after, memory, onOpen }: { passage: Passage; after?
         </span>
         {all && <StarMedal size="h-10 w-10"><Check className="h-4 w-4" strokeWidth={4} /></StarMedal>}
       </span>
-      <span dir="rtl" lang="ar" className="my-2 block text-right font-arabic text-2xl leading-[1.9] text-emerald-800">{(passage.chunks[0] ?? passage.items[0].line).ar}</span>
+      <span dir="rtl" lang="ar" className="my-2 block text-right font-arabic text-2xl leading-[1.9] text-emerald-800">{startOf(passage)}</span>
       <span className="mt-auto block">
         {after ? <ClosedNote after={after} /> : (
           <>
@@ -142,34 +143,36 @@ const FullText = ({ passage, memory }: { passage: Passage; memory: Memory }) => 
   const { source } = passage.items[0].line;
   const oneSource = passage.items.length > 1 && passage.items.every((i) => i.line.source === source); // then it stands once, under the last line
   const [all, setAll] = useState(passage.items.length <= SHOWN + 1);
+  const alone = passage.items.length === 1 ? passage.items[0].whole : undefined;
   return (
     <div className="space-y-4">
-      <ListenAll id={passage.id} lines={passage.items.slice(0, all ? undefined : SHOWN).map((i) => i.line)} />
+      <ListenAll id={passage.id} lines={passage.items.slice(0, all ? undefined : SHOWN).map((i) => i.whole)} />
       <ol className="divide-y-2 divide-amber-100">
         {passage.items.slice(0, all ? undefined : SHOWN).map((item, i) => (
           <li key={item.id}>
-            <Reading line={item.line} className={`flex gap-3 py-3 ${item.line.photo ? 'items-center' : ''}`}>
+            <Reading line={item.whole} className={`flex gap-3 py-3 ${item.line.photo ? 'items-center' : ''}`}>
               {passage.items.length > 1 && (
                 <span className="flex shrink-0 flex-col items-center gap-2">
                   <span className={`mt-2 grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold ${memory[item.id] ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-950'}`}>
                     {memory[item.id] ? <Check className="h-4 w-4" strokeWidth={4} aria-label={`Line ${i + 1}, by heart`} /> : i + 1}
                   </span>
-                  <Listen small line={item.line} />
+                  <Listen small line={item.whole} />
                 </span>
               )}
               <LinePhoto line={item.line} className="w-20 shrink-0 sm:w-28" medal="" />
               <div className="min-w-0 flex-1 text-center">
-                <p dir="rtl" lang="ar" className="font-arabic text-[1.7rem] leading-[2] text-slate-900 md:text-3xl md:leading-[2]">{item.line.ar}</p>
-                <Sound>{item.line.tr}</Sound>
-                <p className="text-slate-800">{item.line.en}</p>
+                <ArabicLine line={item.whole} tap size="!text-[1.7rem] md:!text-3xl md:!leading-[2]" />
+                <Sound><Words line={item.whole} of="tr" /></Sound>
+                <p className="text-slate-800"><Words line={item.whole} of="en" /></p>
                 {!oneSource && <p className="text-xs text-slate-600">{item.line.source}</p>}
-                {passage.items.length === 1 && <div className="mt-3"><Listen line={item.line} /></div>}
+                {alone && !alone.parts && <div className="mt-3"><Listen line={alone} /></div>}
               </div>
             </Reading>
           </li>
         ))}
       </ol>
       {oneSource && <p className="text-center text-xs text-slate-600">{source}</p>}
+      {alone && <AyahHint line={alone} className="text-center" />}
       {!all && <Button variant="outline" className="mx-auto flex rounded-full" onClick={() => setAll(true)}>Show all {passage.items.length} lines<ChevronDown className="ml-1.5 h-4 w-4" /></Button>}
     </div>
   );

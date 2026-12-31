@@ -3,12 +3,13 @@ import { ArrowRight, Check, Ear, Hand, RotateCcw, Smartphone, Sparkles } from 'l
 import { Button } from '@/components/ui/button';
 import type { Passage, PassageItem } from '@/content/course-passages';
 import type { Posture } from '@/content/salah-walk';
+import { ArabicLine, Words } from './Ayah';
 import { PostureMark } from './CourseArt';
 import { Confetti, ResultScreen, Stars, TILE_COLOURS, mistakeStars, shuffled, wrongTile } from './games';
 import { meaningPicks, nextOptions, orderSets } from './heartActivities';
 import { Arabic, CoveredWord, HiddenLine } from './HiddenLine';
 import { Listen } from './Listen';
-import { canHide, wordsOf } from './memoriseLevels';
+import { arabicSize, canHide, placesOf } from './memoriseLevels';
 import { Sound } from './Sounds';
 
 // The memorising activities. None of them are timed, and Arabic text never shakes or turns red.
@@ -75,9 +76,9 @@ export const GoldenBeads = ({ passage, isGold, onGold, onBack }: { passage: Pass
       <LinePicker items={items} at={at} isDone={isGold} onPick={open} />
       {items.length > 1 && <p className="font-bold text-amber-800">{item.name}</p>}
       <div className="min-h-[7rem]">
-        {phase === 0 ? <Arabic>{item.line.ar}</Arabic> : <HiddenLine key={`${item.id}-${phase}`} line={item.line} level={phase === 1 ? 0 : 2} />}
-        {phase === 0 && <Sound>{item.line.tr}</Sound>}
-        <p className="mb-3 mt-1 text-lg text-slate-800">{item.line.en}</p>
+        {phase === 0 ? <ArabicLine line={item.whole} /> : <HiddenLine key={`${item.id}-${phase}`} line={item.whole} level={phase === 1 ? 0 : 2} />}
+        {phase === 0 && <Sound><Words line={item.whole} of="tr" /></Sound>}
+        <p className="mb-3 mt-1 text-lg text-slate-800"><Words line={item.whole} of="en" /></p>
         <Listen line={item.line} />
       </div>
       <Beads gold={count} />
@@ -93,7 +94,7 @@ export const GoldenBeads = ({ passage, isGold, onGold, onBack }: { passage: Pass
         </div>
       ) : (
         <>
-          <p className="text-slate-700">{['Say it aloud, then tap. Each time, one bead turns gold.', 'Some words are hiding now. Keep saying it! Tap a word to peek.', 'Now say it from your heart. Tap a word to peek.'][phase]}</p>
+          <p className="text-slate-700">{[`Say ${item.whole.golden ? 'the golden part' : 'it'} aloud, then tap. Each time, one bead turns gold.`, 'Some words are hiding now. Keep saying it! Tap a word to peek.', 'Now say it from your heart. Tap a word to peek.'][phase]}</p>
           <Button size="lg" className="h-14 rounded-full bg-amber-400 px-8 text-lg font-extrabold text-amber-950 hover:bg-amber-300" onClick={say}>I said it ({count} of {BEADS})</Button>
         </>
       )}
@@ -213,9 +214,11 @@ export const WhatNext = ({ passage, others, seed, onEnd }: { passage: Passage; o
 };
 
 export const MatchMeaning = ({ passage, seed, onEnd }: { passage: Passage; seed: string; onEnd: (mistakes: number) => void }) => {
-  const questions = useMemo<Question[]>(() => meaningPicks(passage, seed).map(({ prompt, answer, options, arabic }) => ({
-    prompt: typeof prompt === 'string' ? <p className="text-xl font-bold text-slate-900">{prompt}</p> : <><Arabic>{prompt.ar}</Arabic><Sound>{prompt.tr}</Sound></>,
-    ask: arabic ? 'Which one says this?' : 'What does it mean?',
+  const questions = useMemo<Question[]>(() => meaningPicks(passage, seed).map(({ line, answer, options, arabic }) => ({
+    prompt: arabic
+      ? <p className={`text-slate-900 ${line.golden ? 'text-lg' : 'text-xl font-bold'}`}><Words line={line} of="en" /></p>
+      : <><ArabicLine line={line} /><Sound><Words line={line} of="tr" /></Sound></>,
+    ask: arabic ? `Which one says ${line.golden ? 'the golden part' : 'this'}?` : `What does ${line.golden ? 'the golden part' : 'it'} mean?`,
     options: options.map((o) => ({ id: o, [arabic ? 'ar' : 'en']: o })),
     answer,
   })), [passage, seed]);
@@ -293,6 +296,9 @@ export const PutInOrder = ({ passage, seed, onEnd }: { passage: Passage; seed: s
   );
 };
 
+/** Around the golden part of an ayah, the words stay on the screen. */
+const GreyNote = () => <p className="text-sm text-slate-600">The grey words are the rest of the ayah. You do not have to know them by heart.</p>;
+
 // ---------------------------------------------------------------------------
 // Vanishing words
 // ---------------------------------------------------------------------------
@@ -343,15 +349,17 @@ export const VanishingWords = ({ passage, onStars, onBack }: { passage: Passage;
         ))}
       </ol>
       <p className="text-slate-700">{ROUNDS[round].help} Tap a word to peek.</p>
+      {passage.items.some((i) => i.whole.golden) && <GreyNote />}
       <ol className="space-y-2">
         {passage.items.map((item, row) => (
           <li key={item.id} className="flex items-center gap-2 rounded-2xl bg-white/70 px-2">
             {passage.list && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-100 text-sm font-bold text-amber-950">{row + 1}</span>}
-            <Arabic className="flex-1">
-              {wordsOf(item.line).map((w, i) => {
+            <Arabic className={`flex-1 ${arabicSize(item.whole)}`}>
+              {placesOf(item.whole).map(({ word: w, n: at }, i) => {
+                if (at < 0) return <span key={i} className="text-slate-500">{w} </span>;
                 n += 1;
-                const id = `${item.id}|${i}`;
-                return <span key={id}>{isGone(round, n) && canHide(w) && !peeks.includes(id) ? <CoveredWord word={w} letter={round === 2} onPeek={() => setPeeks((p) => [...p, id])} /> : w}{' '}</span>;
+                const id = `${item.id}|${at}`;
+                return <span key={i}>{isGone(round, n) && canHide(w) && !peeks.includes(id) ? <CoveredWord word={w} letter={round === 2} onPeek={() => setPeeks((p) => [...p, id])} /> : w}{' '}</span>;
               })}
             </Arabic>
           </li>
@@ -414,7 +422,7 @@ export const SayToSomeone = ({ passage, onSaid, onPractise, onBack }: {
             <p className="font-bold text-amber-950">Say {needHelp.length === 1 ? 'this line' : 'these lines'} a few more times:</p>
             {needHelp.map((i) => (
               <Arabic key={i.id} className="!text-2xl">
-                {wordsOf(i.line).map((w, k) => <span key={k} className={taps.includes(`${i.id}|${k}`) ? 'rounded-lg bg-amber-300 px-1' : ''}>{w}{' '}</span>)}
+                {placesOf(i.whole).map(({ word, n }, k) => <span key={k} className={taps.includes(`${i.id}|${n}`) ? 'rounded-lg bg-amber-300 px-1' : n < 0 ? 'text-slate-500' : ''}>{word}{' '}</span>)}
               </Arabic>
             ))}
           </div>
@@ -432,17 +440,19 @@ export const SayToSomeone = ({ passage, onSaid, onPractise, onBack }: {
   return (
     <div className="space-y-5 text-center">
       <p className="rounded-2xl bg-sky-50 px-4 py-3 font-semibold text-sky-950">For the listener: tap a word when they need help with it. Tap again to undo.</p>
+      {passage.items.some((i) => i.whole.golden) && <GreyNote />}
       <ol className="space-y-3">
         {passage.items.map((item) => (
           <li key={item.id} className="rounded-2xl bg-white p-3 shadow-sm">
-            <Arabic>
-              {wordsOf(item.line).map((w, k) => {
-                const id = `${item.id}|${k}`;
+            <Arabic className={arabicSize(item.whole)}>
+              {placesOf(item.whole).map(({ word: w, n }, k) => {
+                if (n < 0) return <span key={k} className="text-slate-500">{w} </span>;
+                const id = `${item.id}|${n}`;
                 const on = taps.includes(id);
-                return <span key={id}><button type="button" aria-pressed={on} onClick={() => setTaps(on ? taps.filter((t) => t !== id) : [...taps, id])} className={`rounded-lg px-1 transition ${on ? 'bg-amber-300' : 'hover:bg-amber-100'}`}>{w}</button>{' '}</span>;
+                return <span key={k}><button type="button" aria-pressed={on} onClick={() => setTaps(on ? taps.filter((t) => t !== id) : [...taps, id])} className={`rounded-lg px-1 transition ${on ? 'bg-amber-300' : 'hover:bg-amber-100'}`}>{w}</button>{' '}</span>;
               })}
             </Arabic>
-            <Sound>{item.line.tr}</Sound>
+            <Sound><Words line={item.whole} of="tr" /></Sound>
           </li>
         ))}
       </ol>

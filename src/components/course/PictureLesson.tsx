@@ -1,10 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Droplet, Repeat, ScrollText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { MatnLine, PicturePoint, TopicLesson } from '@/content/course-topics';
-import { Arabic } from './HiddenLine';
+import type { MatnLine, PicturePoint } from '@/content/course-topics';
+import { ArabicLine, AyahHint, usePart, Words } from './Ayah';
 import { Listen } from './Listen';
-import { keyOf, soundTime, useNow } from './player';
 import { Sound } from './Sounds';
 
 // What a lesson can show with drawings: one big picture at a time, a text whose parts light up as they are read,
@@ -62,30 +61,23 @@ export const PictureSteps = ({ points, picture, onSeen }: { points: PicturePoint
   );
 };
 
-const ALOUD = 2; // how many times a long text is read before the lesson goes on
-
-/** A text in parts, each with its picture. The part being read lights up. */
-export const FollowAlong = ({ line, parts, picture, onDone }: { line: MatnLine; parts: NonNullable<TopicLesson['follow']>; picture?: Picture; onDone: () => void }) => {
-  const now = useNow();
-  const reading = now.line === keyOf(line);
-  const [part, setPart] = useState(-1);
+/** An ayah in its parts, each with its picture. The part being recited lights up, and the golden part has a gold border. */
+export const FollowAlong = ({ line, pictures, picture, onDone }: { line: MatnLine; pictures: string[]; picture?: Picture; onDone: () => void }) => {
+  const reading = usePart(line);
   const [reps, setReps] = useState(0);
-  useEffect(() => {
-    if (!reading) return setPart(-1);
-    const timer = window.setInterval(() => setPart(parts.filter((p) => p.at <= soundTime()).length - 1), 150);
-    return () => window.clearInterval(timer);
-  }, [reading, parts]);
+  const { parts = [], golden = [0, parts.length] } = line;
+  const aloud = parts.length > 5 ? 1 : 2; // a long ayah is read once
   const read = () => {
     setReps(reps + 1);
-    if (reps + 1 === ALOUD) onDone();
+    if (reps + 1 === aloud) onDone();
   };
   return (
     <div className="space-y-4">
       <div className="text-center"><Listen line={line} /></div>
       <ol className="space-y-2.5">
-        {parts.map(({ art, ar, en }, i) => (
-          <li key={ar} aria-current={i === part ? 'true' : undefined} className={`flex items-center gap-3 rounded-3xl border-[3px] p-2 transition-colors duration-300 sm:gap-5 sm:p-3 ${i === part ? 'border-amber-500 bg-amber-100 shadow-lg' : 'border-amber-200 bg-white'}`}>
-            <span className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-2xl sm:w-36">{picture?.(art)}</span>
+        {parts.map(({ at, ar, en }, i) => (
+          <li key={at} aria-current={i === reading ? 'true' : undefined} className={`flex items-center gap-3 rounded-3xl border-[3px] p-2 transition-colors duration-300 sm:gap-5 sm:p-3 ${i === reading ? 'border-emerald-600 bg-emerald-100 shadow-lg' : i >= golden[0] && i <= golden[1] ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'}`}>
+            <span className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-2xl sm:w-36">{picture?.(pictures[i])}</span>
             <span className="min-w-0 flex-1 text-center">
               <span dir="rtl" lang="ar" className="block font-arabic text-2xl leading-[1.9] text-emerald-950 sm:text-3xl sm:leading-[1.9]">{ar}</span>
               <span className="block font-semibold text-slate-800">{en}</span>
@@ -95,9 +87,9 @@ export const FollowAlong = ({ line, parts, picture, onDone }: { line: MatnLine; 
       </ol>
       <p className="text-center text-sm text-slate-600"><ScrollText aria-hidden className="mr-1 inline h-4 w-4" />{line.source}</p>
       <div className="text-center">
-        {reps < ALOUD
-          ? <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={read}><Repeat className="mr-2 h-5 w-5" />I read it aloud ({reps} of {ALOUD})</Button>
-          : <p className="font-bold text-emerald-800">Masha’Allah! You read it {ALOUD} times.</p>}
+        {reps < aloud
+          ? <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={read}><Repeat className="mr-2 h-5 w-5" />I read it aloud{aloud > 1 && ` (${reps} of ${aloud})`}</Button>
+          : <p className="font-bold text-emerald-800">Masha’Allah! You read the whole ayah.</p>}
       </div>
     </div>
   );
@@ -107,11 +99,12 @@ export const FollowAlong = ({ line, parts, picture, onDone }: { line: MatnLine; 
 export const Proof = ({ line }: { line: MatnLine }) => (
   <figure className="rounded-3xl border-[3px] border-amber-200 bg-gradient-to-b from-amber-50 to-white p-5 text-center">
     <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800 px-3.5 py-1 text-sm font-bold text-white"><ScrollText aria-hidden className="h-4 w-4 text-amber-300" />{line.source.startsWith('Qur’an') ? 'The ayah' : 'The hadith'}</p>
-    <Arabic className="!text-[1.7rem] md:!text-[1.9rem]">{line.ar}</Arabic>
-    <Sound>{line.tr}</Sound>
-    <blockquote className="mt-1 text-lg font-semibold text-slate-900">{line.en}</blockquote>
+    <ArabicLine line={line} tap size="!text-[1.7rem] md:!text-[1.9rem]" />
+    <Sound><Words line={line} of="tr" /></Sound>
+    <blockquote className={`mt-1 text-lg text-slate-900 ${line.golden ? '' : 'font-semibold'}`}><Words line={line} of="en" /></blockquote>
     <figcaption className="mt-1 text-sm text-slate-600">{line.source}</figcaption>
     {line.audio && <div className="mt-3"><Listen line={line} /></div>}
+    <AyahHint line={line} className="mt-3" />
   </figure>
 );
 

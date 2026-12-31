@@ -50,6 +50,8 @@ export interface ExamStory {
 /** Six of these are in each examination. Every answer is taught in a lesson. */
 export const EXAM_STORIES: ExamStory[] = [
   { id: 'first-tashahhud', topic: 'wajibat', text: 'Yusuf is praying Maghrib. He forgets the first tashahhud and stands up.', options: ['Make two extra sujuds for it', 'Leave the salah and start a new one', 'Nothing. It does not matter'] },
+  { id: 'talking', topic: 'breaks', text: 'Ahmad is in his salah. His brother asks him, “Where is my bag?” Ahmad knows that he may not talk now.', options: ['Say nothing, and tell him after the salam', 'Answer quickly, and carry on', 'Whisper the answer, because a whisper is fine'] },
+  { id: 'laughing', topic: 'breaks', text: 'Two friends are praying. Something funny happens, and Musa laughs out loud.', options: ['Start his salah again', 'Carry on, and make two extra sujuds', 'Carry on, because laughing is only a small thing'] },
   { id: 'opening-dua', topic: 'sunan', text: 'Hawa is reciting al-Fatihah. She remembers that she did not say the opening du‘a.', options: ['Carry on. Her salah counts', 'Stop, and start again from the takbir', 'Go and make wudu again'] },
   { id: 'one-sujud', topic: 'wajibat', text: 'Ibrahim made only one sujud in this rak‘ah. He remembers it while he is still in his salah.', options: ['Go back, do the sujud, then make two extra sujuds', 'Carry on, because one sujud is enough for a rak‘ah', 'Carry on, and say “Rabbighfir li” one more time'] },
   { id: 'no-surah', topic: 'sunan', text: 'Zahra has recited al-Fatihah. Now she cannot remember any surah to recite after it.', options: ['Go into ruku‘. The surah is a sunnah', 'Leave the salah until she remembers', 'Say at-Tahiyyat while she is standing'] },

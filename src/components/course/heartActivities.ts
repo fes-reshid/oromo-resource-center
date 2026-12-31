@@ -1,4 +1,5 @@
 import { CloudFog, Ear, Footprints, Forward, Gem, Languages, ListOrdered, PenLine, type LucideIcon } from 'lucide-react';
+import { pieceOf } from '@/content/ayat';
 import type { Game } from '@/content/course-january-2027';
 import { PASSAGES, chunksOf, type Chunk, type Passage, type PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
@@ -66,23 +67,24 @@ export function nextOptions(passage: Passage, others: Passage[], at: number, see
 export interface Blank { text: string; answer: string; options: string[] }
 
 export function blankOf(passage: Passage, [line, word, ...others]: Gap): Blank {
-  const words = wordsOf(passage.items[line].line);
+  const item = passage.items[line];
+  const words = wordsOf(item.line);
   const answer = words[word].replace('،', '');
-  return { text: words.map((w, i) => (i === word ? w.replace(answer, '___') : w)).join(' '), answer, options: [answer, ...others] };
+  return { text: pieceOf(item, words.map((w, i) => (i === word ? w.replace(answer, '___') : w)).join(' ')), answer, options: [answer, ...others] };
 }
 
 /** The gaps chosen for this text, up to eight at a time. */
 export const blanksFor = (passage: Passage, seed: string): Blank[] => shuffled(GAPS[passage.id] ?? [], `${seed}:gaps`).slice(0, 8).map((g) => blankOf(passage, g));
 
-export interface Pick { prompt: MatnLine | string; answer: string; options: string[]; arabic: boolean } // arabic: the choices are Arabic
+export interface Pick { line: MatnLine; answer: string; options: string[]; arabic: boolean } // arabic: the choices are Arabic, and the line is shown in English
 
 /** Arabic to meaning, then meaning to Arabic, one after the other. */
 export function meaningPicks(passage: Passage, seed: string): Pick[] {
   return shuffled(passage.items, seed).slice(0, 8).map((item, n) => {
     const others = shuffled(passage.items.filter((i) => bare(i.line.ar) !== bare(item.line.ar) && i.line.en !== item.line.en), `${seed}:${item.id}`).slice(0, 2);
     const arabic = n % 2 === 1;
-    const text = (i: PassageItem) => (arabic ? i.line.ar : i.line.en);
-    return { prompt: arabic ? item.line.en : item.line, answer: text(item), options: shuffled([item, ...others].map(text), `${seed}:${n}`), arabic };
+    const text = (i: PassageItem) => pieceOf(i, arabic ? i.line.ar : i.line.en);
+    return { line: item.whole, answer: text(item), options: shuffled([item, ...others].map(text), `${seed}:${n}`), arabic };
   });
 }
 

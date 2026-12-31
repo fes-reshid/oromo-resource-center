@@ -13,7 +13,7 @@ const text = (id: string): ListenPart[] => PASSAGES.filter((p) => p.id === id).m
   title,
   when,
   // “Seeking refuge” ends with the Bismillah that al-Fatihah starts with: once is enough when the whole salah is played
-  lines: items.map((i) => i.line).filter((l) => id === 'fatihah' || l.audio !== 'fatihah-1'),
+  lines: items.map((i) => i.line).filter((l) => id === 'fatihah' || l.audio !== 'ayah-1-1'),
 }));
 
 export const LISTEN_PARTS: ListenPart[] = [

@@ -25,7 +25,7 @@ export const SoundsProvider = ({ children }: { children: ReactNode }) => {
   return <Sounds.Provider value={{ on, flip }}>{children}</Sounds.Provider>;
 };
 
-export const Sound = ({ children, className = 'text-slate-600' }: { children: string; className?: string }) => {
+export const Sound = ({ children, className = 'text-slate-600' }: { children: ReactNode; className?: string }) => {
   const { on } = useContext(Sounds);
   return on && children ? <span dir="ltr" className={`block font-sans italic ${className}`}>{children}</span> : null;
 };

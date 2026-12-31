@@ -1,13 +1,15 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clapperboard, Gamepad2, Info, Layers, Lightbulb, Lock, Puzzle, Repeat, ScrollText, Volume2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { heartOf } from '@/content/ayat';
 import type { Game } from '@/content/course-january-2027';
 import type { MatnLine, TopicLesson as Lesson } from '@/content/course-topics';
+import { ArabicLine, AyahHint, HeartSwitch, Words } from './Ayah';
 import { Confetti, GamePlayer } from './games';
-import { Arabic, HiddenLine } from './HiddenLine';
+import { HiddenLine } from './HiddenLine';
 import { LinePhoto, PhotoLines } from './LinePhoto';
 import { Listen, ListenAll, Reading, Watch } from './Listen';
-import { LEVELS, wordsOf } from './memoriseLevels';
+import { LEVELS, readsFor, wordsOf } from './memoriseLevels';
 import { FollowAlong, PicturePoints, PictureSteps, Proof } from './PictureLesson';
 import { lessonDone } from './topicProgress';
 import type { GameProgress } from './useCourseProgress';
@@ -29,7 +31,7 @@ const STEP_INFO: Record<StepKey, { label: string; icon: LucideIcon }> = {
  */
 function stepsFor(lesson: Lesson): { steps: StepKey[]; buildLine?: MatnLine } {
   if (!lesson.lines.length) return { steps: ['learn', 'play'] };
-  const buildLine = lesson.activity.kind === 'build' ? undefined : lesson.lines.find((l) => wordsOf(l).length >= 3 && wordsOf(l).length <= 8);
+  const buildLine = lesson.activity.kind === 'build' ? undefined : lesson.lines.map(heartOf).find((l) => wordsOf(l).length >= 3 && wordsOf(l).length <= 8);
   const steps: StepKey[] = lesson.video ? ['watch'] : [];
   if (!mustSee(lesson)) steps.push('read');
   steps.push('learn');
@@ -52,10 +54,10 @@ const Dots = ({ count, at }: { count: number; at: number }) => (
 interface StepProps { lesson: Lesson; onDone: () => void }
 
 const ReadStep = ({ lesson, onDone }: StepProps) => {
-  const need = lesson.lines.length > 3 ? 1 : 3;
   const [at, setAt] = useState(0);
   const [reps, setReps] = useState(0);
   const line = lesson.lines[at];
+  const need = lesson.lines.length > 3 ? 1 : readsFor(line);
   const last = at === lesson.lines.length - 1;
   const readIt = () => {
     const n = reps + 1;
@@ -69,10 +71,11 @@ const ReadStep = ({ lesson, onDone }: StepProps) => {
         <LinePhoto line={line} className="mx-auto w-40 shrink-0 sm:w-60" medal="h-14 w-14 text-xl" />
         <div className={line.photo ? 'flex-1 space-y-2.5' : 'space-y-3'}>
           {line.label && <p className={`text-sm font-bold text-amber-700 ${line.photo ? 'sr-only sm:not-sr-only' : ''}`}>{line.label}</p>}
-          <Arabic>{line.ar}</Arabic>
+          <ArabicLine line={line} tap />
           <Listen line={line} />
-          <p className="italic text-slate-600">{line.tr}</p>
-          <p className={line.how ? 'text-xl font-bold text-emerald-950' : 'text-lg text-slate-800'}>{line.en}</p>
+          <p className="italic text-slate-600"><Words line={line} of="tr" /></p>
+          <p className={line.how ? 'text-xl font-bold text-emerald-950' : 'text-lg text-slate-800'}><Words line={line} of="en" /></p>
+          <AyahHint line={line} />
           {line.how && <p className="mx-auto max-w-sm text-lg leading-relaxed text-slate-800">{line.how}</p>}
           {!line.photo && <p className="text-xs text-slate-500 inline-flex items-center gap-1"><ScrollText className="h-3.5 w-3.5" />{line.source}</p>}
         </div>
@@ -88,7 +91,7 @@ const ReadStep = ({ lesson, onDone }: StepProps) => {
       ) : (
         <p className="font-bold text-emerald-700">You read every line.</p>
       )}
-      {at > 0 && <button type="button" className="block mx-auto text-sm font-semibold text-slate-500 underline" onClick={() => { setAt(at - 1); setReps(need); }}>Go back a line</button>}
+      {at > 0 && <button type="button" className="block mx-auto text-sm font-semibold text-slate-500 underline" onClick={() => { setAt(at - 1); setReps(3); }}>Go back a line</button>}
     </div>
   );
 };
@@ -122,11 +125,11 @@ const LearnStep = ({ lesson, picture, onDone }: StepProps & { picture?: (id: str
       <p className="text-xl leading-relaxed text-center">{lesson.intro}</p>
       {photos.length > 0 && <PhotoLines lines={photos} />}
       {lesson.pictures && <PictureSteps points={lesson.pictures} picture={picture} onSeen={onDone} />}
-      {lesson.follow && <FollowAlong line={lesson.lines[0]} parts={lesson.follow} picture={picture} onDone={onDone} />}
+      {lesson.follow && <FollowAlong line={lesson.lines[0]} pictures={lesson.follow} picture={picture} onDone={onDone} />}
       {drawn.length ? <PicturePoints points={drawn} picture={picture} /> : points.length ? <Points id={`${lesson.id}-learn`} points={points} /> : !mustSee(lesson) && (
         <ul className="space-y-2">
           {lesson.lines.filter((l) => !l.photo).map((l) => (
-            <li key={l.ar} className="rounded-2xl bg-emerald-50 px-4 py-3"><span className="font-bold text-emerald-800">{l.label ? `${l.label}: ` : ''}</span>{l.en}</li>
+            <li key={l.ar} className="rounded-2xl bg-emerald-50 px-4 py-3"><span className="font-bold text-emerald-800">{l.label ? `${l.label}: ` : ''}</span><Words line={l} of="en" /></li>
           ))}
         </ul>
       )}
@@ -156,7 +159,7 @@ const CardsStep = ({ lesson, onDone }: StepProps) => {
         onClick={flip}
         className={`w-full min-h-[14rem] rounded-3xl border-4 p-6 grid place-items-center shadow-lg motion-safe:animate-pop ${flipped ? 'bg-emerald-700 border-emerald-500 text-white' : 'bg-white border-amber-300'}`}
       >
-        {flipped ? <span className="text-xl md:text-2xl font-bold"><LinePhoto line={line} className="mx-auto mb-4 w-36" />{line.en}</span> : <Arabic>{line.ar}</Arabic>}
+        {flipped ? <span className={`font-bold ${line.parts ? 'text-lg md:text-xl' : 'text-xl md:text-2xl'}`}><LinePhoto line={line} className="mx-auto mb-4 w-36" /><Words line={line} of="en" dark /></span> : <ArabicLine line={line} />}
       </button>
       <Listen line={line} />
       <p className="text-slate-600">{flipped ? 'Did you get it right?' : 'What does it mean? Say it, then tap the card to check.'}</p>
@@ -169,6 +172,8 @@ const CardsStep = ({ lesson, onDone }: StepProps) => {
 
 const MemoriseStep = ({ lesson, onDone, onMemorised }: StepProps & { onMemorised: () => void }) => {
   const [level, setLevel] = useState(0);
+  const [all, setAll] = useState(false);
+  const heard = lesson.lines.map((l) => (all ? { ...l, golden: undefined } : heartOf(l)));
   const finished = level === LEVELS.length;
   const shown = Math.min(level, LEVELS.length - 1);
   const pass = () => {
@@ -190,12 +195,13 @@ const MemoriseStep = ({ lesson, onDone, onMemorised }: StepProps & { onMemorised
       ) : (
         <>
           <p className="text-center text-slate-600">{LEVELS[shown].help} Tap a word to peek.</p>
-          <ListenAll id={`${lesson.id}-memorise`} lines={lesson.lines} />
+          {lesson.lines.some((l) => l.golden) && <HeartSwitch all={all} onChange={setAll} />}
+          <ListenAll id={`${lesson.id}-memorise`} lines={heard} />
           <div className="divide-y divide-amber-200">
-            {lesson.lines.map((l) => (
-              <Reading key={`${l.ar}-${shown}`} line={l} className="flex items-center gap-2 py-3">
-                <Listen small line={l} />
-                <div className="min-w-0 flex-1"><HiddenLine line={l} level={shown} /></div>
+            {lesson.lines.map((l, i) => (
+              <Reading key={`${l.ar}-${shown}-${all}`} line={l} className="flex items-center gap-2 py-3">
+                <Listen small line={heard[i]} />
+                <div className="min-w-0 flex-1"><HiddenLine line={l} level={shown} all={all} /></div>
               </Reading>
             ))}
           </div>
@@ -256,13 +262,13 @@ const TopicLesson = ({ lesson, number, total, topicTitle, important, progress, u
           </div>
         </header>
 
-        <nav aria-label="Steps of this lesson" className={`flex justify-center border-b-2 border-amber-200 bg-amber-50 py-3 sm:gap-3 sm:px-2 ${steps.length > 6 ? 'gap-0.5' : 'gap-1 px-2'}`}>
+        <nav aria-label="Steps of this lesson" className={`flex justify-center border-b-2 border-amber-200 bg-amber-50 py-3 sm:gap-3 sm:px-2 ${steps.length > 6 ? 'gap-0.5' : 'gap-1 px-2 max-[359px]:gap-0.5 max-[359px]:px-1'}`}>
           {steps.map((s, i) => {
             const { label, icon: Icon } = STEP_INFO[s];
             const isOpen = open(i);
             return (
               <button key={s} type="button" disabled={!isOpen} aria-current={s === step ? 'step' : undefined} onClick={() => go(s)} className="flex-1 max-w-[5.5rem] text-center disabled:cursor-not-allowed">
-                <span className={`mx-auto rounded-full grid place-items-center shadow sm:h-11 sm:w-11 ${steps.length > 6 ? 'h-9 w-9' : 'h-11 w-11'} ${s === step ? 'bg-amber-500 text-white ring-4 ring-amber-200' : done.has(s) ? 'bg-emerald-600 text-white' : isOpen ? 'bg-white text-emerald-800' : 'bg-slate-200 text-slate-500 shadow-none'}`}>
+                <span className={`mx-auto rounded-full grid place-items-center shadow sm:h-11 sm:w-11 ${steps.length > 6 ? 'h-9 w-9' : steps.length > 5 ? 'h-11 w-11 max-[359px]:h-9 max-[359px]:w-9' : 'h-11 w-11'} ${s === step ? 'bg-amber-500 text-white ring-4 ring-amber-200' : done.has(s) ? 'bg-emerald-600 text-white' : isOpen ? 'bg-white text-emerald-800' : 'bg-slate-200 text-slate-500 shadow-none'}`}>
                   {s !== step && done.has(s) ? <Check className="h-5 w-5" /> : !isOpen ? <Lock className="h-4 w-4" /> : <Icon className="h-5 w-5" />}
                 </span>
                 <span className={`mt-1 block text-[11px] sm:text-sm font-bold ${isOpen ? 'text-slate-800' : 'text-slate-500'}`}>{label}</span>

@@ -6,6 +6,7 @@
 // schools of fiqh differ on a detail, the lesson says to follow the teacher.
 
 import type { Game, QuizQuestion } from './course-january-2027';
+import { ayah } from './ayat';
 import { wholeDua } from './salah-duas';
 
 export interface MatnLine {
@@ -20,6 +21,10 @@ export interface MatnLine {
   number?: number; // its place in a list that is learned in order
   photo?: string; // its picture in public, standing upright: 5 wide and 7 high
   how?: string; // what we do
+  parts?: { at: number; to?: number; ar: string; tr: string; en: string }[]; // an ayah in its parts, each with the seconds of the recording where it begins and ends
+  golden?: [number, number]; // the parts a lesson is about, from one to another. The ayah is always shown whole
+  ayah?: number; // its number in the surah, for the sign at its end
+  memory?: string; // its own key in a student’s memory, when another line had its place before
 }
 
 export interface LessonVideo { src: string; poster: string; title: string }
@@ -44,14 +49,14 @@ export interface TopicLesson {
   video?: LessonVideo; // watched before the lesson starts
   lines: MatnLine[]; // learned by heart. A lesson can have none
   pictures?: PicturePoint[]; // shown one at a time
-  follow?: { at: number; art: string; ar: string; en: string }[]; // the parts of the first line, and the second of its recording where each one starts
+  follow?: string[]; // the first line is an ayah to follow as it is recited: a picture for each of its parts
   points?: (string | { ar?: string; en: string; art?: string })[];
   proof?: MatnLine; // where the lesson comes from, to read together
   note?: string;
   activity: Game;
 }
 
-export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake' | 'sunrise' | 'library' | 'makkah' | 'madinah' | 'lamps' | 'tree' | 'pavilion';
+export type Scene = 'garden' | 'dawn' | 'gate' | 'mountains' | 'sea' | 'oasis' | 'orchard' | 'fountain' | 'rain' | 'waterfall' | 'river' | 'well' | 'lake' | 'sunrise' | 'library' | 'makkah' | 'madinah' | 'lamps' | 'tree' | 'pavilion' | 'bridge';
 
 export interface Topic {
   scene: Scene;
@@ -62,6 +67,7 @@ export interface Topic {
   important?: string; // shown at the top of every lesson in this topic
   lessons: TopicLesson[];
   reviewKey: string; // progress key for the challenge
+  added?: boolean; // it came later: it stays open, and closes nothing, for a student who had already gone past it
   before?: string; // this topic was once part of a bigger one, with this key: who finished that one has finished this one too
   review: QuizQuestion[];
 }
@@ -103,6 +109,18 @@ export const CONDITIONS_VIDEO: LessonVideo = {
   title: 'The 9 conditions of salah',
 };
 
+/** The eight things that break the salah, in the order of Shaykh Ibn Baz’s book, each with its picture. */
+const BREAKS: MatnLine[] = [
+  ['talking', 'الْكَلَامُ الْعَمْدُ مَعَ الذِّكْرِ وَالْعِلْمِ', 'Al-kalāmul-‘amdu ma‘adh-dhikri wal-‘ilm', 'Talking on purpose, when we remember and know the rule.', 'In salah we talk only to Allah.'],
+  ['laughing', 'الضَّحِكُ', 'Aḍ-ḍaḥik', 'Laughing.', 'We are standing before Allah, so we do not laugh.'],
+  ['eating', 'الْأَكْلُ', 'Al-akl', 'Eating.', 'Finish your food first. Then come to the salah.'],
+  ['drinking', 'الشُّرْبُ', 'Ash-shurb', 'Drinking.', 'Drink before you start, or after the salam.'],
+  ['covering', 'انْكِشَافُ الْعَوْرَةِ', 'Inkishāful-‘awrah', 'Uncovering what has to be covered.', 'Wear clothes that stay in place when you bow.'],
+  ['turning', 'الِانْحِرَافُ الْكَثِيرُ عَنْ جِهَةِ الْقِبْلَةِ', 'Al-inḥirāful-kathīru ‘an jihatil-Qiblah', 'Turning far away from the Qiblah.', 'Keep your body facing the Ka‘bah.'],
+  ['fidgeting', 'الْعَبَثُ الْكَثِيرُ الْمُتَوَالِي فِي الصَّلَاةِ', 'Al-‘abathul-kathīrul-mutawālī fiṣ-ṣalāh', 'A lot of fidgeting, one movement after another.', 'Leave the phone and the toys away, and be still.'],
+  ['wudu', 'انْتِقَاضُ الطَّهَارَةِ', 'Intiqāḍuṭ-ṭahārah', 'Losing our purity.', 'When your wudu is gone, make wudu and start again.'],
+].map(([photo, ar, tr, en, how], i) => ({ label: `Number ${i + 1}`, number: i + 1, ar, tr, en, how, photo: `/breaks/${photo}.svg`, source: 'Shaykh Ibn Baz, the book of the conditions, the pillars and the wajibat of salah', name: true }));
+
 export const TOPICS: Topic[] = [
   {
     id: 'purity',
@@ -124,13 +142,9 @@ export const TOPICS: Topic[] = [
             en: 'Purity is half of faith.',
             source: 'Sahih Muslim 223',
           },
-          {
-            ar: 'إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ وَيُحِبُّ الْمُتَطَهِّرِينَ',
-            tr: 'Innallāha yuḥibbut-tawwābīna wa yuḥibbul-mutaṭahhirīn',
-            en: 'Indeed, Allah loves those who turn back to Him, and He loves those who keep themselves pure.',
-            source: 'Qur’an 2:222',
-          },
+          { ...ayah('9:108'), memory: 'w1d1-memo-taharah:9-108' },
         ],
+        note: 'The men in this ayah are the people of Quba, near Madinah. They loved to be clean (Sunan Abi Dawud 44).',
         activity: {
           id: 'w1d1-taharah',
           kind: 'match',
@@ -174,14 +188,9 @@ export const TOPICS: Topic[] = [
         memo: 'w1d1-memo-how-wudu',
         title: 'How to make wudu',
         arabicTitle: 'صِفَةُ الْوُضُوء',
-        intro: 'Allah tells us the parts of wudu in Surah al-Ma’idah. The Prophet ﷺ showed us how to do it, step by step.',
+        intro: 'Allah tells us the parts of wudu in Surah al-Ma’idah: that is the golden part of the ayah. The rest is about washing the whole body, and about clean earth when there is no water. The Prophet ﷺ showed us how to make wudu, step by step.',
         lines: [
-          {
-            ar: 'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ وَامْسَحُوا بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ',
-            tr: 'Yā ayyuhal-ladhīna āmanū idhā qumtum ilaṣ-ṣalāti faghsilū wujūhakum wa aydiyakum ilal-marāfiqi wamsaḥū bi-ru’ūsikum wa arjulakum ilal-ka‘bayn',
-            en: 'O you who believe, when you stand up for the prayer, wash your faces and your arms up to the elbows, wipe over your heads, and wash your feet up to the ankles.',
-            source: 'Qur’an 5:6',
-          },
+          ayah('5:6'),
         ],
         points: [
           'Make the intention in your heart.',
@@ -348,18 +357,8 @@ export const TOPICS: Topic[] = [
         arabicTitle: 'لِمَاذَا نُصَلِّي',
         intro: 'Allah tells us salah is for remembering Him, and that it keeps us away from bad deeds.',
         lines: [
-          {
-            ar: 'إِنَّنِي أَنَا اللَّهُ لَا إِلَٰهَ إِلَّا أَنَا فَاعْبُدْنِي وَأَقِمِ الصَّلَاةَ لِذِكْرِي',
-            tr: 'Innanī Anallāhu lā ilāha illā Anā fa‘budnī wa aqimiṣ-ṣalāta lidhikrī',
-            en: 'Indeed, I am Allah; there is no god but Me, so worship Me and establish prayer for My remembrance.',
-            source: 'Qur’an 20:14',
-          },
-          {
-            ar: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ',
-            tr: 'Innaṣ-ṣalāta tanhā ‘anil-faḥshā’i wal-munkar',
-            en: 'Indeed, prayer keeps away from shameful and wrong deeds.',
-            source: 'Qur’an 29:45',
-          },
+          ayah('20:14'),
+          ayah('29:45'),
         ],
         activity: {
           id: 'w1d2-why-we-pray',
@@ -430,7 +429,7 @@ export const TOPICS: Topic[] = [
       { question: 'What is a rak‘ah?', options: ['One full unit of standing, bowing and two prostrations', 'A type of du‘a', 'A name for wudu'], answer: 0 },
       { question: 'The first thing judged on the Day of Judgement is…', options: ['Our prayer', 'Our wealth', 'Our food'], answer: 0 },
       { question: 'Qur’an 20:14 says we worship Allah and pray for…', options: ['His remembrance', 'A reward only', 'Other people to see'], answer: 0 },
-      { question: 'What does salah keep us away from?', options: ['Shameful and wrong deeds', 'Eating and drinking', 'Speaking'], answer: 0 },
+      { question: 'What does salah keep us away from?', options: ['Immorality and wrongdoing', 'Eating and drinking', 'Speaking'], answer: 0 },
       { question: 'The Prophet ﷺ told us to pray…', options: ['As we have seen him pray', 'However we like', 'Only on Fridays'], answer: 0 },
       { question: 'How do we start the prayer?', options: ['Allāhu akbar', 'As-salāmu ‘alaykum', 'Amin'], answer: 0 },
       { question: 'What comes straight after standing and reciting?', options: ['Bowing (ruku‘)', 'Sujud', 'The salam'], answer: 0 },
@@ -457,12 +456,7 @@ export const TOPICS: Topic[] = [
             en: 'No prayer is accepted without purification.',
             source: 'Sahih Muslim 224',
           },
-          {
-            ar: 'فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ',
-            tr: 'Fawalli wajhaka shaṭral-masjidil-ḥarām',
-            en: 'So turn your face toward al-Masjid al-Haram.',
-            source: 'Qur’an 2:144',
-          },
+          ayah('2:144'),
           {
             ar: 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',
             tr: 'Innamal-a‘mālu bin-niyyāt',
@@ -1003,6 +997,110 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'breaks',
+    scene: 'bridge',
+    title: 'What breaks the salah',
+    arabicTitle: 'مُبْطِلَاتُ الصَّلَاة',
+    blurb: 'Mubxilaatu salaati: eight things to keep away from',
+    added: true,
+    lessons: [
+      {
+        id: 'breaks-1-4',
+        memo: 'memo-breaks-1-4',
+        title: 'Numbers 1 to 4',
+        arabicTitle: 'مُبْطِلَاتُ الصَّلَاة',
+        intro: 'In Oromo we say “Mubxilaatu salaati”: the things that break the salah. When one of them happens, that salah does not count, and we start it again. There are eight. The first four are about our mouth.',
+        lines: BREAKS.slice(0, 4),
+        proof: {
+          ar: 'إِنَّ هَذِهِ الصَّلَاةَ لَا يَصْلُحُ فِيهَا شَيْءٌ مِنْ كَلَامِ النَّاسِ، إِنَّمَا هُوَ التَّسْبِيحُ وَالتَّكْبِيرُ وَقِرَاءَةُ الْقُرْآنِ',
+          tr: 'Inna hādhihiṣ-ṣalāta lā yaṣluḥu fīhā shay’um-min kalāmin-nās, innamā huwat-tasbīḥu wat-takbīru wa qirā’atul-Qur’ān',
+          en: 'People’s talk has no place in this salah. It is only for glorifying Allah, saying that He is the Greatest, and reciting the Qur’an.',
+          source: 'Sahih Muslim 537',
+        },
+        note: 'Did someone talk because they forgot that they were praying, or because they did not know the rule yet? Then their salah is not broken. A smile does not break it either, but laughing aloud does.',
+        activity: {
+          id: 'play-breaks-1-4',
+          module: 'topics',
+          kind: 'blanks',
+          title: 'Finish the story',
+          intro: 'What happens to the salah?',
+          items: [
+            { text: 'Ali talks to his friend on purpose while he prays. His salah is ___.', answer: 'broken', options: ['broken', 'still good', 'only shorter'] },
+            { text: 'Hana answered her mum, because she forgot that she was praying. Her salah is ___.', answer: 'not broken', options: ['not broken', 'broken'] },
+            { text: 'Umar laughs out loud in ruku‘. He has to ___.', answer: 'start the salah again', options: ['start the salah again', 'carry on', 'say Ameen'] },
+            { text: 'Sara is thirsty while she prays. She drinks ___.', answer: 'after the salam', options: ['after the salam', 'between two rak‘ahs', 'while she stands'] },
+          ],
+        },
+      },
+      {
+        id: 'breaks-5-8',
+        memo: 'memo-breaks-5-8',
+        title: 'Numbers 5 to 8',
+        arabicTitle: 'تَمَامُ الْمُبْطِلَات',
+        intro: 'You know three of these already. Being covered, facing the Qiblah and having wudu are conditions of salah. When we lose one of them in the middle, the salah breaks.',
+        lines: BREAKS.slice(4),
+        note: 'A small movement that we need does not break the salah. The Prophet ﷺ once carried his little granddaughter Umamah while he prayed (Sahih al-Bukhari 516).',
+        activity: {
+          id: 'play-breaks-5-8',
+          module: 'topics',
+          kind: 'match',
+          title: 'Keep my salah safe',
+          intro: 'Tap what breaks the salah, then tap what keeps it safe.',
+          pairs: [
+            { left: 'The clothes slip open', right: 'Wear clothes that cover well' },
+            { left: 'Turning far away from the Qiblah', right: 'Stay facing the Ka‘bah' },
+            { left: 'Playing with my things again and again', right: 'Be still, and leave the phone away' },
+            { left: 'Losing my wudu', right: 'Go to the toilet before I make wudu' },
+          ],
+        },
+      },
+      {
+        id: 'breaks-or-not',
+        memo: 'memo-breaks-or-not',
+        title: 'Is it broken, or not?',
+        arabicTitle: 'هَلْ بَطَلَتِ الصَّلَاة',
+        intro: 'Now you know what breaks the salah. It is just as good to know what does not break it, so that we do not worry.',
+        lines: [],
+        points: [
+          'If it breaks: stop, put right what is missing, and start again from the opening takbir.',
+          'If you forgot a wajib: carry on, and make two extra sujuds.',
+          'If you forgot a sunnah: carry on. Your salah counts.',
+          'If you only think “maybe my wudu has gone”: carry on, until you are sure (Sahih al-Bukhari 177).',
+        ],
+        note: 'The eight things are in the order of the little book of Shaykh Ibn Baz about the conditions, the pillars and the wajibat of salah. When you are not sure about something, ask your teacher.',
+        activity: {
+          id: 'play-breaks-or-not',
+          module: 'topics',
+          kind: 'sort',
+          title: 'Broken, or not?',
+          intro: 'Does it break the salah?',
+          buckets: ['It breaks the salah', 'It does not break it'],
+          items: [
+            { text: 'Eating a date', bucket: 0 },
+            { text: 'Forgetting the opening du‘a', bucket: 1 },
+            { text: 'Laughing aloud', bucket: 0 },
+            { text: 'Moving one step to fill the row', bucket: 1 },
+            { text: 'Losing wudu', bucket: 0 },
+            { text: 'Talking because I forgot that I was praying', bucket: 1 },
+            { text: 'Turning my back to the Qiblah', bucket: 0 },
+            { text: 'A smile', bucket: 1 },
+          ],
+        },
+      },
+    ],
+    reviewKey: 'breaks-review',
+    review: [
+      { question: 'What does “Mubxilaatu salaati” mean?', options: ['The things that break the salah', 'The things we say in the salah', 'The times of the salah'], answer: 0 },
+      { question: 'How many things break the salah in our list?', options: ['Eight', 'Nine', 'Fourteen'], answer: 0 },
+      { question: 'Which of these breaks the salah?', options: ['Laughing aloud', 'Forgetting a sunnah', 'A smile'], answer: 0 },
+      { question: 'Someone talked because they forgot that they were praying. What about their salah?', options: ['It is not broken', 'It is broken', 'They have to pray it twice'], answer: 0 },
+      { question: 'You lose your wudu in the middle of the salah. What do you do?', options: ['Stop, make wudu and start again', 'Carry on until the salam', 'Only wash your hands'], answer: 0 },
+      { question: 'What is “al-‘abath”?', options: ['Moving and fidgeting a lot', 'Reciting slowly', 'Standing in a row'], answer: 0 },
+      { question: 'You are not sure if your wudu has gone. What do you do?', options: ['Carry on, until you are sure', 'Leave the salah at once', 'Pray faster'], answer: 0 },
+      { question: 'What did the Prophet ﷺ say has no place in the salah?', options: ['People’s talk', 'The Qur’an', 'Saying Allahu akbar'], answer: 0 },
+    ],
+  },
+  {
     id: 'standing',
     scene: 'oasis',
     title: 'Standing before Allah',
@@ -1040,14 +1138,7 @@ export const TOPICS: Topic[] = [
             source: 'Hisnul Muslim; Qur’an 16:98',
             audio: 'refuge',
           },
-          {
-            label: 'Bismillah',
-            ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-            tr: 'Bismillāhir-raḥmānir-raḥīm',
-            en: 'In the name of Allah, the Most Merciful, the Most Kind.',
-            source: 'Qur’an 1:1',
-            audio: 'fatihah-1',
-          },
+          { ...ayah('1:1'), label: 'Bismillah' },
         ],
         note: 'The Prophet ﷺ also used other opening du‘as (for example Sahih al-Bukhari 744). Follow your teacher on which one to use and how to say it.',
         activity: {
@@ -1123,69 +1214,12 @@ export const TOPICS: Topic[] = [
         title: 'Surah al-Fatihah',
         arabicTitle: 'سُورَةُ الْفَاتِحَة',
         intro: 'This is the greatest surah in the Qur’an. We recite it in every rak‘ah, and it is a pillar of salah. Allah answers you as you recite it:',
-        lines: [
-          {
-            label: 'Ayah 1',
-            ar: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-            tr: 'Bismillāhir-raḥmānir-raḥīm',
-            en: 'In the name of Allah, the Most Merciful, the Most Kind.',
-            source: 'Qur’an 1:1',
-            audio: 'fatihah-1',
-          },
-          {
-            label: 'Ayah 2',
-            ar: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
-            tr: 'Al-ḥamdu lillāhi Rabbil-‘ālamīn',
-            en: 'All praise is for Allah, the Lord of all the worlds.',
-            source: 'Qur’an 1:2',
-            audio: 'fatihah-2',
-          },
-          {
-            label: 'Ayah 3',
-            ar: 'الرَّحْمَٰنِ الرَّحِيمِ',
-            tr: 'Ar-raḥmānir-raḥīm',
-            en: 'The Most Merciful, the Most Kind.',
-            source: 'Qur’an 1:3',
-            audio: 'fatihah-3',
-          },
-          {
-            label: 'Ayah 4',
-            ar: 'مَالِكِ يَوْمِ الدِّينِ',
-            tr: 'Māliki yawmid-dīn',
-            en: 'Master of the Day of Judgement.',
-            source: 'Qur’an 1:4',
-            audio: 'fatihah-4',
-          },
-          {
-            label: 'Ayah 5',
-            ar: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
-            tr: 'Iyyāka na‘budu wa iyyāka nasta‘īn',
-            en: 'You alone we worship, and You alone we ask for help.',
-            source: 'Qur’an 1:5',
-            audio: 'fatihah-5',
-          },
-          {
-            label: 'Ayah 6',
-            ar: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
-            tr: 'Ihdinaṣ-ṣirāṭal-mustaqīm',
-            en: 'Guide us along the straight path,',
-            source: 'Qur’an 1:6',
-            audio: 'fatihah-6',
-          },
-          {
-            label: 'Ayah 7',
-            ar: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
-            tr: 'Ṣirāṭalladhīna an‘amta ‘alayhim, ghayril-maghḍūbi ‘alayhim wa laḍ-ḍāllīn',
-            en: 'the path of those You have blessed, not of those who earned anger, nor of those who went astray.',
-            source: 'Qur’an 1:7',
-            audio: 'fatihah-7',
-          },
-        ],
+        lines: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ ...ayah(`1:${n}`), label: `Ayah ${n}` })),
         points: [
-          'You praise Allah, the Lord of all the worlds. He says: “My servant has praised Me.”',
-          'You say He is the Most Merciful, the Most Kind. He says: “My servant has spoken highly of Me.”',
-          'You say He is Master of the Day of Judgement. He says: “My servant has glorified Me.”',
-          'You say “You alone we worship, and You alone we ask for help.” He says: “This is between Me and My servant, and My servant will have what he asked for.”',
+          'You praise Allah, Lord of the worlds. He says: “My servant has praised Me.”',
+          'You call Him the Entirely Merciful, the Especially Merciful. He says: “My servant has spoken highly of Me.”',
+          'You call Him Sovereign of the Day of Recompense: the King of the Day of Judgement. He says: “My servant has glorified Me.”',
+          'You say, “It is You we worship and You we ask for help.” He says: “This is between Me and My servant, and My servant will have what he asked for.”',
           'You ask for the straight path. He says: “This is for My servant, and My servant will have what he asked for.”',
         ],
         note: 'Allah’s answers are in Sahih Muslim 395, and the greatest surah is in Sahih al-Bukhari 4474. When you finish, say “Ameen”. It is a sunnah, and it means “O Allah, answer us.”',
@@ -1210,41 +1244,8 @@ export const TOPICS: Topic[] = [
         title: 'A short surah: al-Ikhlas',
         arabicTitle: 'سُورَةُ الْإِخْلَاص',
         intro: 'After al-Fatihah we recite more Qur’an in the first two rak‘ahs. It is a sunnah. Al-Ikhlas is short, and the Prophet ﷺ said that it equals a third of the Qur’an.',
-        lines: [
-          {
-            label: 'Ayah 1',
-            ar: 'قُلْ هُوَ اللَّهُ أَحَدٌ',
-            tr: 'Qul huwallāhu aḥad',
-            en: 'Say: He is Allah, the One.',
-            source: 'Qur’an 112:1',
-            audio: 'ikhlas-1',
-          },
-          {
-            label: 'Ayah 2',
-            ar: 'اللَّهُ الصَّمَدُ',
-            tr: 'Allāhuṣ-ṣamad',
-            en: 'Allah, the One everyone needs.',
-            source: 'Qur’an 112:2',
-            audio: 'ikhlas-2',
-          },
-          {
-            label: 'Ayah 3',
-            ar: 'لَمْ يَلِدْ وَلَمْ يُولَدْ',
-            tr: 'Lam yalid wa lam yūlad',
-            en: 'He has no children, and He was not born.',
-            source: 'Qur’an 112:3',
-            audio: 'ikhlas-3',
-          },
-          {
-            label: 'Ayah 4',
-            ar: 'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
-            tr: 'Wa lam yakul-lahū kufuwan aḥad',
-            en: 'And no one is equal to Him.',
-            source: 'Qur’an 112:4',
-            audio: 'ikhlas-4',
-          },
-        ],
-        note: 'Say “Bismillahir-rahmanir-rahim” before you start. You can recite any surah you know. The reward of al-Ikhlas is in Sahih al-Bukhari 5013.',
+        lines: [1, 2, 3, 4].map((n) => ({ ...ayah(`112:${n}`), label: `Ayah ${n}` })),
+        note: 'Say “Bismillahir-rahmanir-rahim” before you start. “The Eternal Refuge” means that everyone needs Allah, and He needs no one. You can recite any surah you know. The reward of al-Ikhlas is in Sahih al-Bukhari 5013.',
         activity: {
           id: 'play-say-ikhlas',
           module: 'topics',
@@ -1252,10 +1253,10 @@ export const TOPICS: Topic[] = [
           title: 'What does it mean?',
           intro: 'Tap an ayah, then tap its meaning.',
           pairs: [
-            { left: 'قُلْ هُوَ اللَّهُ أَحَدٌ', right: 'Say: He is Allah, the One' },
-            { left: 'اللَّهُ الصَّمَدُ', right: 'Allah, the One everyone needs' },
-            { left: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', right: 'He has no children, and He was not born' },
-            { left: 'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ', right: 'And no one is equal to Him' },
+            { left: 'قُلْ هُوَ اللَّهُ أَحَدٌ', right: 'Say, “He is Allāh, [who is] One”' },
+            { left: 'اللَّهُ الصَّمَدُ', right: 'Allāh, the Eternal Refuge' },
+            { left: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', right: 'He neither begets nor is born' },
+            { left: 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', right: 'Nor is there to Him any equivalent' },
           ],
         },
       },
@@ -1265,11 +1266,11 @@ export const TOPICS: Topic[] = [
       { question: 'When do we say “Subhanaka Allahumma…”?', options: ['After the opening takbir', 'In sujud', 'After the salam'], answer: 0 },
       { question: 'What do we say before we start to recite?', options: ['A‘udhu billahi minash-shaytanir-rajim', 'Rabbighfir li', 'As-salamu ‘alaykum'], answer: 0 },
       { question: 'How many ayat are in al-Fatihah?', options: ['Seven', 'Three', 'Ten'], answer: 0 },
-      { question: 'What does “Iyyaka na‘budu” mean?', options: ['You alone we worship', 'Guide us', 'All praise is for Allah'], answer: 0 },
+      { question: 'What does “Iyyaka na‘budu” mean?', options: ['It is You we worship', 'Guide us', '[All] praise is [due] to Allāh'], answer: 0 },
       { question: 'You say “Al-hamdu lillahi Rabbil-‘alamin”. What does Allah say?', options: ['My servant has praised Me', 'This is between Me and My servant', 'My servant has glorified Me'], answer: 0 },
       { question: 'What do we ask for when we say “Ihdinas-siratal-mustaqim”?', options: ['The straight path', 'Rain', 'A long life'], answer: 0 },
       { question: 'What do we say after al-Fatihah?', options: ['Ameen', 'Subhana Rabbiyal-A‘la', 'Rabbighfir li'], answer: 0 },
-      { question: 'What does “Qul huwallahu ahad” mean?', options: ['Say: He is Allah, the One', 'Say: I seek refuge with Allah', 'Say: all praise is for Allah'], answer: 0 },
+      { question: 'What does “Qul huwallahu ahad” mean?', options: ['Say, “He is Allāh, [who is] One”', 'Say, “I seek refuge in the Lord of mankind”', '[All] praise is [due] to Allāh'], answer: 0 },
       { question: 'When do we recite a surah after al-Fatihah?', options: ['In the first two rak‘ahs', 'In sujud', 'After the salam'], answer: 0 },
     ],
   },

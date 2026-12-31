@@ -4,6 +4,7 @@
 // ‘Uthman showed the Prophet’s ﷺ wudu (Sahih al-Bukhari 159). Where the schools of fiqh differ, the lesson says to follow
 // the teacher. Every Arabic text and reference here should be checked by the workshop's teachers before it is relied on.
 
+import { itemOf } from './ayat';
 import { PASSAGES, chunksOf, type Passage, type PassageItem } from './course-passages';
 import type { CoursePart } from './course-plan';
 import type { MatnLine, PicturePoint, Topic, TopicLesson } from './course-topics';
@@ -121,8 +122,6 @@ export const SCHOOLS = 'The steps follow how ‘Uthman showed the Prophet’s �
 // ---------------------------------------------------------------------------
 // The lessons
 // ---------------------------------------------------------------------------
-
-const ayahParts = chunksOf(AYAH.items[0]).map((c) => c.ar);
 
 /** What we must do in wudu, as the book lists it. */
 const FARD: MatnLine[] = [
@@ -453,15 +452,9 @@ export const WUDU_TOPICS: Topic[] = [
         memo: 'wd-memo-ayah',
         title: 'The ayah of wudu',
         arabicTitle: 'آيَةُ الْوُضُوء',
-        intro: 'Allah Himself teaches us wudu in Surah al-Ma’idah. Listen, and watch each part light up as it is read.',
-        lines: [{ ...AYAH.items[0].line, audio: 'ayah-of-wudu' }],
-        follow: [
-          { at: 0, art: 'mat', ar: ayahParts[0], en: 'O you who believe, when you stand up for the prayer,' },
-          { at: 11.7, art: 'face', ar: ayahParts[1], en: 'wash your faces' },
-          { at: 15.2, art: 'right-arm', ar: ayahParts[2], en: 'and your arms up to the elbows,' },
-          { at: 19.8, art: 'head-ears', ar: ayahParts[3], en: 'wipe over your heads,' },
-          { at: 23.5, art: 'right-foot', ar: ayahParts[4], en: 'and wash your feet up to the ankles.' },
-        ],
+        intro: 'Allah Himself teaches us wudu in Surah al-Ma’idah. Listen, and watch each part light up as it is read. The golden part is about wudu. The rest is about washing the whole body, and about clean earth when there is no water.',
+        lines: [AYAH.items[0].whole],
+        follow: ['mat', 'face', 'right-arm', 'head-ears', 'right-foot', 'rain', 'no-water', 'earth', 'light-hands', 'clean-heart'],
         activity: {
           id: 'wd-play-ayah', kind: 'order', module: 'wudu', title: 'The order of the ayah', intro: 'Tap the parts in the order Allah tells us.',
           items: ['Wash the face', 'Wash the arms to the elbows', 'Wipe the head', 'Wash the feet to the ankles'],
@@ -564,7 +557,7 @@ export const WUDU_PARTS: CoursePart[] = [
   { number: 4, title: 'Do it all', blurb: 'Make a whole wudu, light the lamps, and show what you know.', topics: [] },
 ];
 
-const itemsOf = ({ memo, title, lines }: TopicLesson): PassageItem[] => lines.map((line, i) => ({ id: `${memo}:${i}`, name: line.label ?? title, line }));
+const itemsOf = ({ memo, title, lines }: TopicLesson): PassageItem[] => lines.map((line, i) => itemOf(line.memory ?? `${memo}:${i}`, line.label ?? title, line));
 const lessonItems = (id: string) => itemsOf(WUDU_TOPICS.flatMap((t) => t.lessons).find((l) => l.id === id)!);
 const hadith = (id: string, topic: string, title: string, when: string): Passage => {
   const items = lessonItems(id);
@@ -578,7 +571,7 @@ export const WUDU_PASSAGES: Passage[] = [
   hadith('wd-sins', 'wd-gifts', 'Sins wash away', 'A hadith about the gift of wudu'),
   hadith('wd-cold', 'wd-gifts', 'Even when it is hard', 'What raises us higher'),
   hadith('wd-spots', 'wd-best', 'Make it fully', 'What the Prophet ﷺ told us about washing well'),
-  { ...AYAH, topic: 'wd-quran', items: AYAH.items.map((i) => ({ ...i, line: { ...i.line, audio: 'ayah-of-wudu' } })) },
+  { ...AYAH, topic: 'wd-quran' },
   { id: 'wd-fard', topic: 'wd-quran', title: 'The 6 must-dos', when: 'What wudu cannot be without', list: true, items: lessonItems('wd-fard'), chunks: FARD.map(({ ar, tr, en }) => ({ ar, tr, en })) },
   hadith('wd-breaks', 'wd-keep', 'No salah without purity', 'A hadith about wudu and salah'),
 ];

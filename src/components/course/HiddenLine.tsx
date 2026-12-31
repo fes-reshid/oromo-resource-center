@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MatnLine } from '@/content/course-topics';
-import { canHide, firstLetter, wordsOf } from './memoriseLevels';
+import { arabicSize, canHide, firstLetter, placesOf } from './memoriseLevels';
 
 export const Arabic = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <p dir="rtl" lang="ar" className={`font-arabic text-3xl md:text-4xl leading-[2] md:leading-[2] text-slate-900 text-center ${className}`}>{children}</p>
@@ -13,14 +13,15 @@ export const CoveredWord = ({ word, letter, onPeek }: { word: string; letter?: b
   </button>
 );
 
-/** A line with some or all of its words covered. Level 0 hides half, 1 leaves the first letters, 2 hides everything. */
-export const HiddenLine = ({ line, level, className }: { line: MatnLine; level: number; className?: string }) => {
+/** A line with some or all of its words covered. Level 0 hides half, 1 leaves the first letters, 2 hides everything.
+ *  An ayah stays whole: only its golden part is covered, or all of it when a student learns it all. */
+export const HiddenLine = ({ line, level, all }: { line: MatnLine; level: number; all?: boolean }) => {
   const [peek, setPeek] = useState<number[]>([]);
   return (
-    <Arabic className={className}>
-      {wordsOf(line).map((w, i) => (
-        <span key={i}>
-          {(level > 0 || i % 2 === 1) && canHide(w) && !peek.includes(i) ? <CoveredWord word={w} letter={level === 1} onPeek={() => setPeek((p) => [...p, i])} /> : w}{' '}
+    <Arabic className={arabicSize(line)}>
+      {placesOf(line, all).map(({ word, n }, i) => (
+        <span key={i} className={n < 0 ? 'text-slate-500' : undefined}>
+          {(level > 0 ? n >= 0 : n % 2 === 1) && canHide(word) && !peek.includes(i) ? <CoveredWord word={word} letter={level === 1} onPeek={() => setPeek((p) => [...p, i])} /> : word}{' '}
         </span>
       ))}
     </Arabic>

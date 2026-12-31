@@ -186,10 +186,10 @@ export const COURSE: CourseModule[] = [
           },
           {
             arabic:
-              'قَالَتِ الْأَعْرَابُ آمَنَّا ۖ قُل لَّمْ تُؤْمِنُوا وَلَٰكِن قُولُوا أَسْلَمْنَا وَلَمَّا يَدْخُلِ الْإِيمَانُ فِي قُلُوبِكُمْ',
+              'قَالَتِ الْأَعْرَابُ آمَنَّا ۖ قُل لَّمْ تُؤْمِنُوا وَلَٰكِن قُولُوا أَسْلَمْنَا وَلَمَّا يَدْخُلِ الْإِيمَانُ فِي قُلُوبِكُمْ ۖ وَإِن تُطِيعُوا اللَّهَ وَرَسُولَهُ لَا يَلِتْكُم مِّنْ أَعْمَالِكُمْ شَيْئًا ۚ إِنَّ اللَّهَ غَفُورٌ رَّحِيمٌ',
             english:
-              'The Bedouins say, “We have believed.” Say: “You have not yet believed; rather say, ‘We have submitted (accepted Islam),’ for faith has not yet entered your hearts.”',
-            source: 'Qur’an, al-Hujurat 49:14',
+              'The bedouins say, “We have believed.” Say, “You have not [yet] believed; but say [instead], ‘We have submitted,’ for faith has not yet entered your hearts. And if you obey Allāh and His Messenger, He will not deprive you from your deeds of anything. Indeed, Allāh is Forgiving and Merciful.”',
+            source: 'Qur’an, al-Hujurat 49:14, Saheeh International',
           },
         ],
         remember: 'Iman = six pillars in the heart. It is the level above Islam.',
@@ -233,9 +233,11 @@ export const COURSE: CourseModule[] = [
             source: 'Sahih Muslim 8 · Sahih al-Bukhari 50',
           },
           {
-            arabic: 'وَأَحْسِنُوا ۛ إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ',
-            english: 'And do good (with excellence). Indeed, Allah loves those who do good.',
-            source: 'Qur’an, al-Baqarah 2:195',
+            arabic:
+              'وَأَنفِقُوا فِي سَبِيلِ اللَّهِ وَلَا تُلْقُوا بِأَيْدِيكُمْ إِلَى التَّهْلُكَةِ ۛ وَأَحْسِنُوا ۛ إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ',
+            english:
+              'And spend in the way of Allāh and do not throw [yourselves] with your [own] hands into destruction [by refraining]. And do good; indeed, Allāh loves the doers of good.',
+            source: 'Qur’an, al-Baqarah 2:195, Saheeh International',
           },
         ],
         remember: 'Ihsan = worship Allah as if you see Him. If not, know that He sees you.',
@@ -296,9 +298,11 @@ export const COURSE: CourseModule[] = [
             source: 'Sahih al-Bukhari 135 · Sahih Muslim 225',
           },
           {
-            arabic: 'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
-            english: 'Indeed, the prayer has been prescribed for the believers at fixed times.',
-            source: 'Qur’an, an-Nisa 4:103',
+            arabic:
+              'فَإِذَا قَضَيْتُمُ الصَّلَاةَ فَاذْكُرُوا اللَّهَ قِيَامًا وَقُعُودًا وَعَلَىٰ جُنُوبِكُمْ ۚ فَإِذَا اطْمَأْنَنتُمْ فَأَقِيمُوا الصَّلَاةَ ۚ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
+            english:
+              'And when you have completed the prayer, remember Allāh standing, sitting, or [lying] on your sides. But when you become secure, re-establish [regular] prayer. Indeed, prayer has been decreed upon the believers a decree of specified times.',
+            source: 'Qur’an, an-Nisa 4:103, Saheeh International',
           },
         ],
         remember: 'Before Allahu akbar: wudu, clean, covered, on time, facing the qiblah, with intention.',
@@ -566,9 +570,11 @@ export const COURSE: CourseModule[] = [
             source: 'From the same hadith · Sahih al-Bukhari 757',
           },
           {
-            arabic: 'قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ',
-            english: 'Successful indeed are the believers, those who are humble in their prayer.',
-            source: 'Qur’an, al-Mu’minun 23:1–2',
+            arabic:
+              'قَدْ أَفْلَحَ الْمُؤْمِنُونَ ۝ الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ',
+            english:
+              'Certainly will the believers have succeeded: They who are during their prayer humbly intent',
+            source: 'Qur’an, al-Mu’minun 23:1–2, Saheeh International',
           },
         ],
         remember: 'Be still in every position. Pray as if it is your last prayer, with a present heart.',
@@ -612,7 +618,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'aqeedah', title: 'Aqeedah: Belief and Faith', arabicTitle: 'العَقِيدَة',
     subtitle: 'Knowing Allah and the foundations of Iman',
     intro: 'Build a clear foundation in the beliefs every Muslim learns. Connect belief with gratitude, trust and worship.',
-    keyQuote: { english: 'So know that there is no deity except Allah.', source: 'Qur’an 47:19' },
+    keyQuote: { english: 'So know, [O Muḥammad], that there is no deity except Allāh and ask forgiveness for your sin and for the believing men and believing women. And Allāh knows of your movement and your resting place.', source: 'Qur’an 47:19, Saheeh International' },
     lessons: [
       academyLesson('aqeedah-1','Belief in Allah','Learn what it means to believe in Allah alone and worship Him.',['Allah is the Creator and Sustainer of everything.','Tawhid means singling Allah out in worship.','We learn about Allah through the Qur’an and authentic teachings of the Prophet ﷺ.','Belief should lead to gratitude, sincerity, hope and good actions.'],'Worship belongs to Allah alone. Learn about Him from the Qur’an and authentic Sunnah.','Who alone deserves acts of worship?',['Allah','Any created being','A famous person'],0,'Where do Muslims learn about Allah?',['Rumours','The Qur’an and authentic Sunnah','Dreams alone'],1,'Qur’an 4:36'),
       academyLesson('aqeedah-2','The six pillars of Iman','Name and understand the six foundations of faith.',['Believe in Allah.','Believe in His angels.','Believe in His revealed books.','Believe in His messengers.','Believe in the Last Day.','Believe in al-Qadar, the divine decree, its good and its bad.'],'The six pillars are Allah, angels, books, messengers, the Last Day and al-Qadar.','How many pillars of Iman are there?',['Five','Six','Seven'],1,'Which is a pillar of Iman?',['Belief in the angels','Giving zakah','Fasting Ramadan'],0,'Sahih Muslim 8'),
@@ -623,7 +629,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'worship', title: 'Fiqh of Worship', arabicTitle: 'فِقْهُ العِبَادَات',
     subtitle: 'Purification, prayer and everyday worship',
     intro: 'Learn the purpose and basic practice of worship. Practical details can differ between recognised schools of Islamic law, so follow your qualified teacher.',
-    keyQuote: { english: 'Indeed, prayer has been decreed upon the believers at specified times.', source: 'Qur’an 4:103' },
+    keyQuote: { english: 'And when you have completed the prayer, remember Allāh standing, sitting, or [lying] on your sides. But when you become secure, re-establish [regular] prayer. Indeed, prayer has been decreed upon the believers a decree of specified times.', source: 'Qur’an 4:103, Saheeh International' },
     lessons: [
       academyLesson('worship-1','Purification and cleanliness','Understand why cleanliness and purification matter before worship.',['Islam teaches care for personal cleanliness and a clean place of prayer.','Wudu is a prescribed purification before salah when it is required.','Learn the steps and conditions of wudu from a teacher.','If unsure about a situation that affects wudu, ask rather than guessing.'],'Purification prepares a Muslim for worship; learn its practical rulings with your teacher.','What is wudu?',['A form of purification','A type of charity','A daily meal'],0,'What should you do if unsure about a wudu ruling?',['Guess','Ask a knowledgeable teacher','Ignore every rule'],1,'Qur’an 2:222'),
       academyLesson('worship-2','The five daily prayers','Learn the names and importance of the five obligatory daily prayers.',['The five prayers are Fajr, Dhuhr, Asr, Maghrib and Isha.','Prayer is an important daily act of worship and remembrance of Allah.','Each prayer has its prescribed time.','Learn the movements, recitations and conditions carefully with a teacher.'],'Fajr, Dhuhr, Asr, Maghrib and Isha are the five daily prayers.','Which prayer is performed at dawn?',['Fajr','Maghrib','Isha'],0,'How many obligatory daily prayers are there?',['Three','Five','Seven'],1,'Qur’an 20:14'),
@@ -634,7 +640,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'tajweed-foundations', title: 'Tajweed Foundations', arabicTitle: 'مُقَدِّمَةٌ فِي التَّجْوِيد',
     subtitle: 'Correct pronunciation, articulation and letter qualities',
     intro: 'Begin Tajweed by learning why accurate pronunciation matters, where Arabic letters are articulated and how their characteristics affect recitation. Listening to a qualified teacher is essential.',
-    keyQuote: { english: 'And recite the Qur’an with measured recitation.', source: 'Qur’an 73:4' },
+    keyQuote: { english: 'Or add to it, and recite the Qur’ān with measured recitation.', source: 'Qur’an 73:4, Saheeh International' },
     lessons: [
       academyLesson('tajweed-1','What is Tajweed?','Understand the purpose of learning the rules of Qur’an recitation.',['Tajweed is learning to pronounce letters and sounds correctly during Qur’an recitation.','The goal is careful, respectful recitation, not rushing.','Rules on a page help recognition, but listening and correction build accurate pronunciation.','Practise with a teacher who can hear your recitation.'],'Tajweed combines knowledge of rules with listening, practice and teacher correction.','What is a key purpose of Tajweed?',['Correct Qur’an pronunciation','Reading as fast as possible','Avoiding all pauses'],0,'What helps a student improve pronunciation?',['Teacher listening and correction','Guessing sounds','Skipping practice'],0,'Qur’an 73:4'),
       academyLesson('tajweed-2','Makharij: articulation points','Explore how letters are formed from the throat, tongue, lips and other articulation areas.',['Makhraj means the point or place from which a letter sound emerges.','Arabic letters have distinct articulation points; confusing them can change the sound.','Learn throat letters, tongue letters and lip letters gradually.','Practise difficult letter pairs under teacher guidance.'],'Makhraj is where a letter is pronounced. Each letter deserves its correct sound.','What does makhraj mean?',['Articulation point','Verse number','A pause mark'],0,'Which areas help produce Arabic letter sounds?',['Throat, tongue and lips','Only the hands','Only the nose'],0,'Tajweed: articulation points (makharij)'),
@@ -667,7 +673,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'tajweed-madd', title: 'Madd, Stops & Recitation Practice', arabicTitle: 'أَحْكَامُ المَدِّ وَالوَقْف',
     subtitle: 'Lengthening, stopping and joining correctly',
     intro: 'Develop awareness of natural and secondary Madd, and learn to pause and resume recitation carefully. Counts and stopping details should be taught in the selected riwayah and route.',
-    keyQuote: { english: 'And recite the Qur’an with measured recitation.', source: 'Qur’an 73:4' },
+    keyQuote: { english: 'Or add to it, and recite the Qur’ān with measured recitation.', source: 'Qur’an 73:4, Saheeh International' },
     lessons: [
       academyLesson('madd-1','The letters of Madd','Recognise the three Madd letters and the conditions for natural lengthening.',['The Madd letters are ا و ي when their required vowel conditions are met.','Madd Tabee‘i (natural Madd) is commonly taught as two counts in Hafs.','Do not lengthen every vowel; identify the actual Madd letter and its condition.','Practise short examples slowly, keeping the length consistent.'],'Learn the Madd letters ا و ي and practise natural Madd evenly.','Which set contains the three Madd letters?',['ا و ي','ب ت ث','ج ح خ'],0,'How many counts is natural Madd commonly taught in Hafs?',['Two','Fourteen','One full minute'],0,'Tajweed: chapters of Madd'),
       academyLesson('madd-2','Hamzah and Sukoon: secondary Madd','Understand why some Madd sounds are longer than natural Madd.',['Secondary Madd occurs because of a hamzah or sukoon after the Madd letter.','Named topics include Madd Muttasil, Madd Munfasil and Madd Lazim.','Counts depend on the specific type and the recitation route being taught.','Follow one consistent teacher-approved Hafs pathway rather than mixing counts from different routes.'],'Identify the cause first; then learn the correct count from your teacher.','What can cause secondary Madd?',['Hamzah or sukoon','An English full stop','A page number'],0,'Should students mix counts from different recitation routes?',['No, follow the taught route','Yes, randomly','Only when reading quickly'],0,'Tajweed: chapters of Madd'),
@@ -678,7 +684,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'seerah', title: 'Seerah: Life of the Prophet ﷺ', arabicTitle: 'السِّيرَةُ النَّبَوِيَّة',
     subtitle: 'The life, mission and character of Muhammad ﷺ',
     intro: 'Study the life of the Messenger of Allah ﷺ in chronological order, using reliable Seerah works and authentic reports. Focus on understanding lessons and applying noble character.',
-    keyQuote: { english: 'Indeed, you are of a great moral character.', source: 'Qur’an 68:4' },
+    keyQuote: { english: 'And indeed, you are of a great moral character.', source: 'Qur’an 68:4, Saheeh International' },
     lessons: [
       academyLesson('seerah-1','Makkah before revelation','Learn about the setting of Arabia and the Prophet’s early life.',['The Prophet Muhammad ﷺ was born in Makkah, according to the well-known Seerah chronology.','He was from Quraysh and the clan of Banu Hashim.','He was known among his people for trustworthiness.','Study early-life reports carefully, distinguishing well-established narrations from disputed details.'],'The Prophet ﷺ was known for truthfulness and trustworthiness before revelation.','In which city was Prophet Muhammad ﷺ born?',['Makkah','Madinah','Taif'],0,'Which quality was he widely known for?',['Trustworthiness','Dishonesty','Arrogance'],0,'Seerah; see also Qur’an 68:4'),
       academyLesson('seerah-2','The first revelation','Discover the beginning of Prophethood and the first revealed verses.',['The first revelation came while the Prophet ﷺ was in the Cave of Hira.','Jibril came with the command to read or recite.','The opening verses of Surah al-‘Alaq are associated with the beginning of revelation.','Khadijah (may Allah be pleased with her) supported and comforted the Prophet ﷺ.'],'The first revealed verses begin with the command to read in the name of Allah.','Where was the Prophet ﷺ when the first revelation came?',['Cave of Hira','Masjid an-Nabawi','Mount Uhud'],0,'Which surah begins with “Iqra” (Read)?',['Al-‘Alaq','Al-Fatihah','Al-Fil'],0,'Qur’an 96:1'),
@@ -689,7 +695,7 @@ const ACADEMY_MODULES: CourseModule[] = [
     id: 'akhlaq', title: 'Adab, Akhlaq & Daily Du’a', arabicTitle: 'الآدَابُ وَالأَخْلَاق',
     subtitle: 'Good manners, family, community and remembrance',
     intro: 'Islamic learning should shape everyday behaviour. These lessons encourage respect, honesty, mercy and remembrance of Allah at home, school and in the community.',
-    keyQuote: { english: 'Indeed, Allah commands justice, good conduct and giving to relatives.', source: 'Qur’an 16:90' },
+    keyQuote: { english: 'Indeed, Allāh orders justice and good conduct and giving [help] to relatives and forbids immorality and bad conduct and oppression. He admonishes you that perhaps you will be reminded.', source: 'Qur’an 16:90, Saheeh International' },
     lessons: [
       academyLesson('akhlaq-1','Respecting parents and teachers','Practise gratitude, respectful speech and good conduct with parents and teachers.',['Speak kindly and listen respectfully to parents.','Show gratitude for the care and effort of parents and teachers.','Ask questions politely and accept correction with humility.','If you disagree, explain calmly and respectfully.'],'Respect is shown through kind words, listening and helpful actions.','How should we speak to parents?',['With kindness and respect','By shouting','By ignoring them'],0,'What is a good response to a teacher’s correction?',['Listen and learn respectfully','Laugh at the teacher','Refuse to listen'],0,'Qur’an 17:23'),
       academyLesson('akhlaq-2','Truthfulness and keeping promises','Understand why honesty and trust are central to Muslim character.',['Tell the truth even when it is difficult.','Keep promises and return things entrusted to you.','If you make a mistake, admit it and try to repair the harm.','Trustworthiness includes online behaviour and schoolwork.'],'A trustworthy Muslim is truthful in words and actions.','What should you do if you break something by accident?',['Tell the truth and take responsibility','Blame someone else','Hide it forever'],0,'What does trustworthiness include?',['Keeping promises and returning trusts','Only speaking loudly','Winning every game'],0,'Qur’an 9:119'),

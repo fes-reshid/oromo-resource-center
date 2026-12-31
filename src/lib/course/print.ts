@@ -3,8 +3,8 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { QRCodeSVG } from 'qrcode.react';
 import { CLASSES, CLASS_SHAPE, PARTS } from '@/content/course-plan';
-import { PASSAGES, type Passage } from '@/content/course-passages';
-import { TOPICS } from '@/content/course-topics';
+import { PASSAGES, startOf, type Passage } from '@/content/course-passages';
+import { TOPICS, type MatnLine } from '@/content/course-topics';
 import { DUAS_ID, LISTEN_PARTS, VIDEO_ID, listenAddress } from '@/content/listen';
 import { DUA_PASSAGES } from '@/content/salah-duas';
 import type { CourseBook } from '@/components/course/courseBook';
@@ -107,7 +107,7 @@ const LANTERN = '<svg viewBox="0 0 24 32" width="17" height="22" fill="#fff" str
 export function printChart(topicId?: string) {
   const topics = TOPICS.filter((t) => !topicId || t.id === topicId);
   const duas = DUA_PASSAGES.filter((p) => p.topic === topicId);
-  const rows = (texts: Passage[], marks: string[]) => texts.map((p) => `<tr><td><div class="what"><b>${esc(p.title)}</b>${arabic(esc((p.chunks[0] ?? p.items[0].line).ar))}</div></td>${marks.map((mark) => `<td class="c">${mark}</td>`).join('')}<td></td></tr>`).join('');
+  const rows = (texts: Passage[], marks: string[]) => texts.map((p) => `<tr><td><div class="what"><b>${esc(p.title)}</b>${arabic(esc(startOf(p)))}</div></td>${marks.map((mark) => `<td class="c">${mark}</td>`).join('')}<td></td></tr>`).join('');
   const table = (wide: number, marks: string[], body: string) => `<table><thead><tr><th style="width:${wide}%">What to learn</th>${marks.map((m) => `<th class="c">${m}</th>`).join('')}<th style="width:18%">I said it to</th></tr></thead><tbody>${body}</tbody></table>`;
   openPrint({
     title: 'My memorising chart',
@@ -119,6 +119,13 @@ export function printChart(topicId?: string) {
   });
 }
 
+/** A whole ayah, with its golden part marked. */
+function golden({ parts = [], golden, ...line }: MatnLine, of: 'ar' | 'en') {
+  if (!golden) return esc(line[of]);
+  const some = (from: number, to: number) => esc(parts.slice(from, to).map((p) => p[of]).join(' '));
+  return `${some(0, golden[0])} <mark>${some(golden[0], golden[1] + 1)}</mark> ${some(golden[1] + 1, parts.length)}`;
+}
+
 /** A practice sheet: read it, fill in the hidden words, say it from the first letters, then say it to someone. */
 export function printSheet(passage: Passage, book: CourseBook) {
   const { items, list } = passage;
@@ -127,7 +134,8 @@ export function printSheet(passage: Passage, book: CourseBook) {
   const onListen = book.id === 'salah' || LISTEN_PARTS.some((p) => p.id === passage.id);
   const row = (inner: string, i: number) => `<div class="line">${small ? `<b class="num">${i + 1}</b>` : ''}<div>${inner}</div></div>`;
   let n = -1; // counts the words across all the lines
-  const read = items.map(({ line }, i) => row(`${arabic(esc(line.ar))}<div class="en"><p>${line.times ? `<b>${line.times} times:</b> ` : ''}${esc(line.en)}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
+  const long = items.some(({ whole }) => whole.golden); // an ayah is read whole, and its golden part is learned
+  const read = items.map(({ whole: line }, i) => row(`${arabic(golden(line, 'ar'), line.parts && wordsOf(line).length > 12 ? 'long' : '')}<div class="en"><p>${line.times ? `<b>${line.times} times:</b> ` : ''}${golden(line, 'en')}</p><p class="tr">${esc(line.tr)}</p></div>`, i));
   const gaps = items.map(({ line }, i) => {
     const words = wordsOf(line);
     // A list loses one word from every line. Other texts lose every third word.
@@ -145,10 +153,11 @@ export function printSheet(passage: Passage, book: CourseBook) {
     css: `.line { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #eadfb8; padding: 3px 0; break-inside: avoid; } .line > div { flex: 1; text-align: center; }
       .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fbbf24; text-align: center; line-height: 24px; }
       .ar { font-size: ${letter}pt; line-height: ${small ? 1.75 : 1.95}; display: block; } .ar u { display: inline-block; width: ${small ? 20 : 26}mm; border-bottom: 1.6px dotted #0f766e; text-decoration: none; }
+      .ar.long { font-size: 18pt; line-height: 1.85; } mark { background: #fdeeb5; color: inherit; border-radius: 4px; padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
       .tr { font-style: italic; color: #475569; font-size: 10pt; } section { break-inside: avoid; }
       ${small ? '.read .line > div { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; } .read .ar { flex: 1; text-align: right; } .read .en { flex: 1; text-align: left; } .two { columns: 2; column-gap: 9mm; }' : ''}
       .sign { display: flex; gap: 10px; } .sign div { flex: 1; height: 17mm; border: 1.6px solid #d99a2b; border-radius: 9px; padding: 5px 8px; font-size: 9pt; }`,
-    body: `<section class="read"><h2>1. Read it aloud three times</h2>${read.join('')}</section>
+    body: `<section class="read"><h2>1. Read it aloud three times${long ? ', and learn the golden part' : ''}</h2>${read.join('')}</section>
       <section><h2>2. Fill in the missing words, or say them</h2><div class="two">${gaps.join('')}</div></section>
       <section><h2>3. Say it from the first letters</h2><div class="two">${letters.join('')}</div></section>
       <section><h2>4. Say it from your heart to three people</h2><div class="sign"><div>Name</div><div>Name</div><div>Name</div></div></section>`,

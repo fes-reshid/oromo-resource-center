@@ -3,14 +3,15 @@ import { ArrowRight, Check, CircleStop, Eye, Mic, Repeat, RotateCcw } from 'luci
 import { Button } from '@/components/ui/button';
 import type { PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
-import { Arabic, HiddenLine } from './HiddenLine';
+import { heartOf } from '@/content/ayat';
+import { ArabicLine, AyahHint, HeartSwitch, Words } from './Ayah';
+import { HiddenLine } from './HiddenLine';
 import { LinePhoto } from './LinePhoto';
 import { Listen } from './Listen';
-import { LEVELS } from './memoriseLevels';
+import { LEVELS, readsFor } from './memoriseLevels';
 import { stop } from './player';
 import { Sound } from './Sounds';
 
-const READS = 3;
 const STAGES = ['Read it', ...LEVELS.map((l) => l.name)];
 
 /** Record yourself and listen back. The sound stays in memory and is never sent or saved. */
@@ -70,16 +71,18 @@ export const Recorder = () => {
 
 const Meaning = ({ line }: { line: MatnLine }) => (
   <div className="space-y-1 text-center">
-    <Sound>{line.tr}</Sound>
-    <p className="text-lg text-slate-800">{line.en}</p>
+    <Sound><Words line={line} of="tr" /></Sound>
+    <p className="text-lg text-slate-800"><Words line={line} of="en" /></p>
   </div>
 );
 
-/** Learn one line: read it three times, then say it with more and more of it hidden. */
-export const LearnLine = ({ item, onLearned, onClose }: { item: PassageItem; onLearned: () => void; onClose: () => void }) => {
+/** Learn one line: read it aloud, then say it with more and more of it hidden. An ayah is read whole, and then its golden part is learned. */
+export const LearnLine = ({ item: { name, whole }, onLearned, onClose }: { item: PassageItem; onLearned: () => void; onClose: () => void }) => {
   const [stage, setStage] = useState(0); // 0 is reading, then one stage per level
   const [reads, setReads] = useState(0);
   const [help, setHelp] = useState(false);
+  const [all, setAll] = useState(false);
+  const need = readsFor(whole);
   const move = (to: number) => { setStage(to); setHelp(false); };
   const pass = () => (stage === LEVELS.length ? onLearned() : move(stage + 1));
 
@@ -90,17 +93,19 @@ export const LearnLine = ({ item, onLearned, onClose }: { item: PassageItem; onL
           <li key={s} aria-current={i === stage ? 'step' : undefined} className={`grid place-items-center rounded-xl px-1 py-2 ${i < stage ? 'bg-emerald-700 text-white' : i === stage ? 'bg-amber-400 text-amber-950' : 'bg-slate-100 text-slate-600'}`}>{s}</li>
         ))}
       </ol>
-      <p className="text-center font-bold text-amber-800">{item.name}</p>
-      <LinePhoto line={item.line} className="mx-auto w-32 sm:w-40" />
-      {stage === 0 ? <Arabic>{item.line.ar}</Arabic> : <HiddenLine key={stage} line={item.line} level={stage - 1} />}
-      {stage === 0 || help ? <Meaning line={item.line} /> : (
+      <p className="text-center font-bold text-amber-800">{name}</p>
+      <LinePhoto line={whole} className="mx-auto w-32 sm:w-40" />
+      {stage > 0 && whole.golden && <HeartSwitch all={all} onChange={setAll} />}
+      {stage === 0 ? <ArabicLine line={whole} tap /> : <HiddenLine key={`${stage}-${all}`} line={whole} level={stage - 1} all={all} />}
+      {stage === 0 && <AyahHint line={whole} className="text-center" />}
+      {stage === 0 || help ? <Meaning line={whole} /> : (
         <p className="text-center text-slate-700">{LEVELS[stage - 1].help} Tap a word to peek.</p>
       )}
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Listen line={item.line} />
+        <Listen line={stage === 0 ? whole : all ? { ...whole, golden: undefined } : heartOf(whole)} />
         {stage === 0 ? (
-          reads < READS ? (
-            <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => setReads(reads + 1)}><Repeat className="mr-2 h-5 w-5" />I said it aloud ({reads} of {READS})</Button>
+          reads < need ? (
+            <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => setReads(reads + 1)}><Repeat className="mr-2 h-5 w-5" />I said it aloud{need > 1 && ` (${reads} of ${need})`}</Button>
           ) : (
             <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={pass}>Hide some words<ArrowRight className="ml-2 h-5 w-5" /></Button>
           )
@@ -153,20 +158,20 @@ export const TestMe = ({ items, onKnew, onForgot, onFinish, onClose }: {
     <div className="space-y-6 text-center">
       <p className="text-sm font-semibold text-slate-700">{queue.length} left to say</p>
       <p className="font-bold text-amber-800">{item.name}</p>
-      <p className="text-xl text-slate-900">{item.line.en}</p>
+      <p className={`text-slate-900 ${item.whole.golden ? 'text-lg' : 'text-xl'}`}><Words line={item.whole} of="en" /></p>
       {shown ? (
         <>
-          <Arabic>{item.line.ar}</Arabic>
-          <Sound>{item.line.tr}</Sound>
+          <ArabicLine line={item.whole} tap />
+          <Sound><Words line={item.whole} of="tr" /></Sound>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <Listen line={item.line} />
+            <Listen line={item.whole} />
             <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={() => answer(true)}><Check className="mr-2 h-5 w-5" />I knew it</Button>
             <Button size="lg" variant="outline" className="rounded-full" onClick={() => answer(false)}><RotateCcw className="mr-2 h-5 w-5" />Not yet</Button>
           </div>
         </>
       ) : (
         <>
-          <p className="text-slate-700">Say it in Arabic from your heart, then check.</p>
+          <p className="text-slate-700">Say {item.whole.golden ? 'the golden part' : 'it'} in Arabic from your heart, then check.</p>
           <Button size="lg" className="rounded-full bg-amber-400 text-amber-950 hover:bg-amber-300" onClick={() => setShown(true)}><Eye className="mr-2 h-5 w-5" />Show the Arabic</Button>
         </>
       )}

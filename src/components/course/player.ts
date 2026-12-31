@@ -5,7 +5,7 @@ import type { MatnLine } from '@/content/course-topics';
 // Plays the lines of the course, one sound at a time on the whole site.
 // Du‘as and surahs are recordings of a real reader. Only names, such as the pillars, are said by the phone’s own Arabic voice.
 
-export type Heard = Pick<MatnLine, 'ar' | 'audio' | 'name'>;
+export type Heard = Pick<MatnLine, 'ar' | 'audio' | 'name' | 'parts' | 'golden'>;
 
 interface Now {
   line?: string; // the line being read
@@ -49,7 +49,7 @@ export const useArabicVoice = () => useSyncExternalStore(subscribe, () => voice)
 export const keyOf = (line: Heard) => line.audio ?? line.ar;
 
 /** ‘dua-16-1’ is a whole recording. ‘dua-16-1#3.41-6.93’ is the part between these two seconds, and ‘#6.93-’ goes on to the end. */
-const cutOf = (name: string) => {
+export const cutOf = (name: string) => {
   const [file, part = ''] = name.split('#');
   const [from, to] = part.split('-').map(Number);
   return { src: `/sounds/${file}.mp3`, from: from || 0, to: to || Infinity };
@@ -69,6 +69,10 @@ export const soundTime = () => audio?.currentTime ?? 0;
 
 /** Stops only if this line, or this text, is what is playing. */
 export const stopLine = (line: string) => { if (now.line === line) stop(); };
+/** Is this line being read, or a part of this ayah? */
+export const isReading = (playing: string | undefined, line: Heard) =>
+  playing === keyOf(line) || Boolean(line.parts && playing?.split('#')[0] === line.audio?.split('#')[0]);
+export const stopAyah = (line: Heard) => { if (line.parts && isReading(now.line, line)) stop(); };
 export const stopList = (list: string) => { if (now.list === list) stop(); };
 
 /** Reads one line, or a whole text line by line. With repeat, it waits after each line for the student to say it.
