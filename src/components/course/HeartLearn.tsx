@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { PassageItem } from '@/content/course-passages';
 import type { MatnLine } from '@/content/course-topics';
 import { Arabic, HiddenLine } from './HiddenLine';
+import { LinePhoto } from './LinePhoto';
 import { Listen } from './Listen';
 import { LEVELS } from './memoriseLevels';
 import { stop } from './player';
@@ -90,6 +91,7 @@ export const LearnLine = ({ item, onLearned, onClose }: { item: PassageItem; onL
         ))}
       </ol>
       <p className="text-center font-bold text-amber-800">{item.name}</p>
+      <LinePhoto line={item.line} className="mx-auto w-32 sm:w-40" />
       {stage === 0 ? <Arabic>{item.line.ar}</Arabic> : <HiddenLine key={stage} line={item.line} level={stage - 1} />}
       {stage === 0 || help ? <Meaning line={item.line} /> : (
         <p className="text-center text-slate-700">{LEVELS[stage - 1].help} Tap a word to peek.</p>

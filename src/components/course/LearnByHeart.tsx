@@ -15,6 +15,7 @@ import { ACTIVITIES, WHEN_ID, activitiesFor, beadKey, blanksFor, starKey, starsF
 import { GoldenBeads, LinePicker, MatchMeaning, PutInOrder, Rounds, SayToSomeone, VanishingWords, WhatNext } from './HeartGames';
 import { LearnLine, TestMe } from './HeartLearn';
 import MoreBand from './MoreBand';
+import { LinePhoto } from './LinePhoto';
 import { Listen, ListenAll, Reading } from './Listen';
 import { Sound, SoundSwitch } from './Sounds';
 import type { GameProgress } from './useCourseProgress';
@@ -147,7 +148,7 @@ const FullText = ({ passage, memory }: { passage: Passage; memory: Memory }) => 
       <ol className="divide-y-2 divide-amber-100">
         {passage.items.slice(0, all ? undefined : SHOWN).map((item, i) => (
           <li key={item.id}>
-            <Reading line={item.line} className="flex gap-3 py-3">
+            <Reading line={item.line} className={`flex gap-3 py-3 ${item.line.photo ? 'items-center' : ''}`}>
               {passage.items.length > 1 && (
                 <span className="flex shrink-0 flex-col items-center gap-2">
                   <span className={`mt-2 grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold ${memory[item.id] ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-950'}`}>
@@ -156,6 +157,7 @@ const FullText = ({ passage, memory }: { passage: Passage; memory: Memory }) => 
                   <Listen small line={item.line} />
                 </span>
               )}
+              <LinePhoto line={item.line} className="w-20 shrink-0 sm:w-28" medal="" />
               <div className="min-w-0 flex-1 text-center">
                 <p dir="rtl" lang="ar" className="font-arabic text-[1.7rem] leading-[2] text-slate-900 md:text-3xl md:leading-[2]">{item.line.ar}</p>
                 <Sound>{item.line.tr}</Sound>

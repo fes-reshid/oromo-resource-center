@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookHeart, Download, Droplets, Footprints, Lamp, Maximize2, MoonStar, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookHeart, Droplets, Footprints, Lamp, MoonStar, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Passage } from '@/content/course-passages';
 import type { Topic } from '@/content/course-topics';
@@ -70,6 +70,7 @@ interface Props extends CourseProps {
   Home: ComponentType<HomeProps>;
   pages: Record<string, (tools: PageTools) => ReactNode>;
   picture?: (id: string) => ReactNode; // the course’s own drawings, for its lessons and games
+  under?: Record<string, ReactNode>; // what stands under the lessons of a topic
   progress: GameProgress;
   onGame: (id: string, stars: number) => void;
   onCorrect: (key: string, i: number) => void;
@@ -107,24 +108,6 @@ const TopicTabs = ({ active, more, onOpen }: { active: string; more?: More; onOp
     </nav>
   );
 };
-
-const Poster = ({ src, title }: { src: string; title: string }) => (
-  <section aria-label="Poster" className="flex items-center gap-4 rounded-[1.6rem] border-[3px] border-amber-300 bg-[#fffdf6] p-4 shadow-md md:gap-6 md:p-5">
-    <a href={src} target="_blank" rel="noreferrer" className="shrink-0">
-      <img src={src} alt={`Open the poster: ${title}`} width={1192} height={1718} className="h-auto w-24 rounded-lg shadow-lg transition hover:-translate-y-0.5 md:w-36" />
-    </a>
-    <div className="space-y-3">
-      <div>
-        <h3 className="font-marcellus text-xl text-emerald-950 md:text-2xl">{title}</h3>
-        <p className="text-sm text-slate-700">The whole lesson on one poster, to read together or print for the wall.</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild size="sm" className="rounded-full"><a href={src} target="_blank" rel="noreferrer"><Maximize2 className="mr-1.5 h-4 w-4" />Open poster</a></Button>
-        <Button asChild size="sm" variant="outline" className="rounded-full"><a href={src} download><Download className="mr-1.5 h-4 w-4" />Download</a></Button>
-      </div>
-    </div>
-  </section>
-);
 
 const FinalChallenge = ({ final, onCorrect, onFinish, onHome }: { final: CourseBook['final']; onCorrect: (key: string, i: number) => void; onFinish: (stars: number) => void; onHome: () => void }) => {
   const [seed, setSeed] = useState(() => `${Date.now()}`);
@@ -166,7 +149,7 @@ const TopicChallenge = ({ topic, next, onNext, onCorrect, onFinish, onBack }: {
   );
 };
 
-const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, onQuiz, ...person }: Props) => {
+const CourseFrame = ({ book, Home, pages, picture, under, progress, onGame, onCorrect, onQuiz, ...person }: Props) => {
   const { progressKey, isAdmin } = person;
   const [params, setParams] = useSearchParams();
   const { memory, learned, recalled } = useMemory(progressKey); // a line known in one course is known in the others
@@ -306,7 +289,7 @@ const CourseFrame = ({ book, Home, pages, picture, progress, onGame, onCorrect, 
         {book.passages.some((p) => p.topic === topic.id) && tabsOf(topic, 'lessons')}
         {after && <div className="rounded-2xl border-2 border-amber-300 bg-[#fffdf6] px-5 py-3 shadow"><ClosedNote after={after} />You can still open the lessons you have finished.</div>}
         <Road key={topic.id} topic={topic} next={next.title} progress={progress} closed={Boolean(after)} unlockAll={isAdmin} onOpen={(id) => open({ topic: topic.id, part: id })} onNext={next.go} />
-        {topic.poster && <Poster {...topic.poster} />}
+        {!after && under?.[topic.id]}
         {book.more?.near.includes(topic.id) && !after && <MoreBand progress={progress} onOpen={() => open({ topic: book.more!.topic, part: book.more!.page })} />}
       </div>
     );

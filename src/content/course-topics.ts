@@ -17,6 +17,9 @@ export interface MatnLine {
   audio?: string; // a recording in public/sounds, without “.mp3”. ‘name#2-5.5’ is only a part of it, in seconds
   name?: boolean; // the name of something, such as a pillar. Nobody has recorded these, so the phone’s own Arabic voice may say them
   times?: number; // said more than once
+  number?: number; // its place in a list that is learned in order
+  photo?: string; // its picture in public, standing upright: 5 wide and 7 high
+  how?: string; // what we do
 }
 
 export interface LessonVideo { src: string; poster: string; title: string }
@@ -57,12 +60,29 @@ export interface Topic {
   arabicTitle: string;
   blurb: string;
   important?: string; // shown at the top of every lesson in this topic
-  poster?: { src: string; title: string };
   lessons: TopicLesson[];
   reviewKey: string; // progress key for the challenge
   before?: string; // this topic was once part of a bigger one, with this key: who finished that one has finished this one too
   review: QuizQuestion[];
 }
+
+/** The 14 pillars of salah, in the order of the poster of the Oromo Resource Centre, each with its photo from it. */
+export const PILLARS: (MatnLine & { photo: string })[] = [
+  ['standing', 'الْقِيَامُ مَعَ الْقُدْرَةِ', 'Al-qiyāmu ma‘al-qudrah', 'Standing, if you are able.', 'Stand up straight. If you are not able, pray sitting, and if you cannot sit, pray lying down.'],
+  ['takbir', 'تَكْبِيرَةُ الْإِحْرَامِ', 'Takbīratul-iḥrām', 'The opening takbir: Allahu akbar.', 'Say “Allahu akbar”. Now your salah has begun.'],
+  ['fatihah', 'قِرَاءَةُ الْفَاتِحَةِ', 'Qirā’atul-Fātiḥah', 'Reciting al-Fatihah.', 'Recite it in every rak‘ah.'],
+  ['ruku', 'الرُّكُوعُ', 'Ar-rukū‘', 'Bowing.', 'Bow with a flat back and your hands on your knees, until you are still.'],
+  ['rising', 'الرَّفْعُ مِنَ الرُّكُوعِ', 'Ar-raf‘u minar-rukū‘', 'Rising up from the bowing.', 'Stand up straight again, until you are still.'],
+  ['sujud', 'السُّجُودُ عَلَى الْأَعْضَاءِ السَّبْعَةِ', 'As-sujūdu ‘alal-a‘ḍā’is-sab‘ah', 'Sujud on the seven body parts.', 'Seven parts touch the ground: the forehead with the nose, both hands, both knees and the toes of both feet.'],
+  ['from-sujud', 'الِاعْتِدَالُ مِنَ السُّجُودِ', 'Al-i‘tidālu minas-sujūd', 'Rising up from the sujud.', 'Lift your head from the ground and sit up straight.'],
+  ['between', 'الْجَلْسَةُ بَيْنَ السَّجْدَتَيْنِ', 'Al-jalsatu baynas-sajdatayn', 'Sitting between the two sujuds.', 'Sit until you are still. Then go down in sujud again.'],
+  ['stillness', 'الطُّمَأْنِينَةُ فِي جَمِيعِ الْأَرْكَانِ', 'Aṭ-ṭuma’nīnatu fī jamī‘il-arkān', 'Being still in every pillar.', 'Every part has its moment of calm. Never rush.'],
+  ['order', 'التَّرْتِيبُ', 'At-tartīb', 'Doing the pillars in order.', 'First stand, then bow, then go down in sujud, then sit.'],
+  ['tashahhud', 'التَّشَهُّدُ الْأَخِيرُ', 'At-tashahhudul-akhīr', 'The last tashahhud.', 'Say at-Tahiyyat. Your hands rest on your thighs, and the finger beside your right thumb points.'],
+  ['sitting', 'الْجُلُوسُ لِلتَّشَهُّدِ الْأَخِيرِ', 'Al-julūsu lit-tashahhudil-akhīr', 'Sitting for the last tashahhud.', 'Stay sitting until you have said it all.'],
+  ['salawat', 'الصَّلَاةُ عَلَى النَّبِيِّ ﷺ', 'Aṣ-ṣalātu ‘alan-nabiyy', 'Sending salawat on the Prophet ﷺ.', 'Say it after at-Tahiyyat: “Allahumma ṣalli ‘alā Muḥammad…”'],
+  ['salam', 'التَّسْلِيمَتَانِ', 'At-taslīmatān', 'The two salams.', 'Turn your head to the right, then to the left. Say “As-salāmu ‘alaykum wa raḥmatullāh” both times.'],
+].map(([photo, ar, tr, en, how], i) => ({ label: `Pillar ${i + 1}`, number: i + 1, photo: `/pillars/${photo}.webp`, ar, tr, en, how, source: 'The 14 pillars of salah', name: true }));
 
 /** The nine conditions of salah, in order: listed in “What is a condition?”, then learned in the two lessons after it. */
 const CONDITIONS: MatnLine[] = [
@@ -573,30 +593,7 @@ export const TOPICS: Topic[] = [
         arabicTitle: 'الْقِيَام',
         intro: 'The salah begins. We stand, say the opening takbir and recite al-Fatihah.',
         lines: [
-          {
-            label: 'Pillar 1',
-            ar: 'الْقِيَامُ مَعَ الْقُدْرَةِ',
-            tr: 'Al-qiyāmu ma‘al-qudrah',
-            en: 'Standing, if you are able.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 2',
-            ar: 'تَكْبِيرَةُ الْإِحْرَامِ',
-            tr: 'Takbīratul-iḥrām',
-            en: 'The opening takbir: Allahu akbar.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 3',
-            ar: 'قِرَاءَةُ الْفَاتِحَةِ',
-            tr: 'Qirā’atul-Fātiḥah',
-            en: 'Reciting al-Fatihah.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
+          ...PILLARS.slice(0, 3),
           {
             label: 'The proof',
             ar: 'لَا صَلَاةَ لِمَنْ لَمْ يَقْرَأْ بِفَاتِحَةِ الْكِتَابِ',
@@ -620,48 +617,7 @@ export const TOPICS: Topic[] = [
         title: 'Pillars 4 to 8: bowing and sujud',
         arabicTitle: 'الرُّكُوعُ وَالسُّجُود',
         intro: 'Now we bow, rise and go down in sujud. Never rush: be still each time.',
-        lines: [
-          {
-            label: 'Pillar 4',
-            ar: 'الرُّكُوعُ',
-            tr: 'Ar-rukū‘',
-            en: 'Bowing.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 5',
-            ar: 'الرَّفْعُ مِنَ الرُّكُوعِ',
-            tr: 'Ar-raf‘u minar-rukū‘',
-            en: 'Rising up from the bowing.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 6',
-            ar: 'السُّجُودُ عَلَى الْأَعْضَاءِ السَّبْعَةِ',
-            tr: 'As-sujūdu ‘alal-a‘ḍā’is-sab‘ah',
-            en: 'Sujud on the seven body parts.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 7',
-            ar: 'الِاعْتِدَالُ مِنَ السُّجُودِ',
-            tr: 'Al-i‘tidālu minas-sujūd',
-            en: 'Rising up from the sujud.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 8',
-            ar: 'الْجَلْسَةُ بَيْنَ السَّجْدَتَيْنِ',
-            tr: 'Al-jalsatu baynas-sajdatayn',
-            en: 'Sitting between the two sujuds.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-        ],
+        lines: PILLARS.slice(3, 8),
         note: 'The seven body parts: the forehead with the nose, both hands, both knees and the toes of both feet (Sahih al-Bukhari 812).',
         activity: {
           id: 'play-pillars-bow',
@@ -670,6 +626,7 @@ export const TOPICS: Topic[] = [
           title: 'What comes next?',
           intro: 'Tap these pillars in the order we pray them.',
           items: ['Bowing', 'Rising from the bowing', 'Sujud on seven body parts', 'Rising from the sujud', 'Sitting between the two sujuds'],
+          photos: PILLARS.slice(3, 8).map((p) => p.photo),
         },
       },
       {
@@ -678,56 +635,7 @@ export const TOPICS: Topic[] = [
         title: 'Pillars 9 to 14: finishing well',
         arabicTitle: 'خِتَامُ الصَّلَاة',
         intro: 'Two pillars run through the whole prayer: stillness and order. The last four bring the prayer to its end.',
-        lines: [
-          {
-            label: 'Pillar 9',
-            ar: 'الطُّمَأْنِينَةُ فِي جَمِيعِ الْأَرْكَانِ',
-            tr: 'Aṭ-ṭuma’nīnatu fī jamī‘il-arkān',
-            en: 'Being still in every pillar.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 10',
-            ar: 'التَّرْتِيبُ',
-            tr: 'At-tartīb',
-            en: 'Doing the pillars in order.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 11',
-            ar: 'التَّشَهُّدُ الْأَخِيرُ',
-            tr: 'At-tashahhudul-akhīr',
-            en: 'The last tashahhud.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 12',
-            ar: 'الْجُلُوسُ لِلتَّشَهُّدِ الْأَخِيرِ',
-            tr: 'Al-julūsu lit-tashahhudil-akhīr',
-            en: 'Sitting for the last tashahhud.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 13',
-            ar: 'الصَّلَاةُ عَلَى النَّبِيِّ ﷺ',
-            tr: 'Aṣ-ṣalātu ‘alan-nabiyy',
-            en: 'Sending salawat on the Prophet ﷺ.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-          {
-            label: 'Pillar 14',
-            ar: 'التَّسْلِيمَتَانِ',
-            tr: 'At-taslīmatān',
-            en: 'The two salams.',
-            source: 'The 14 pillars of salah',
-            name: true,
-          },
-        ],
+        lines: PILLARS.slice(8),
         note: 'Scholars count the pillars in slightly different ways. Follow the way your teacher teaches you.',
         activity: {
           id: 'play-pillars-finish',

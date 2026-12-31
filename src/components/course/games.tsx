@@ -295,6 +295,34 @@ function OrderGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'order'
     }
   };
 
+  const photoOf = (item: string) => game.photos?.[game.items.indexOf(item)];
+  const mark = <p role="status" className="min-h-[1.5rem] text-rose-700 font-semibold">{wrong && 'Not that one yet. Think about what comes next.'}</p>;
+  if (game.photos) {
+    return (
+      <div className="space-y-5">
+        <Confetti burst={burst} />
+        <ol className="flex justify-center gap-1.5 sm:gap-3">
+          {game.items.map((_, i) => (
+            <li key={i} className={`relative aspect-[5/7] max-w-[6.5rem] flex-1 rounded-xl border-[3px] ${placed[i] ? 'border-amber-400' : 'border-dashed border-slate-300 bg-slate-50'}`}>
+              {placed[i] && <img src={photoOf(placed[i])} alt={placed[i]} className="h-full w-full rounded-lg object-cover motion-safe:animate-pop" />}
+              <span className={`absolute -top-3 left-1/2 grid h-7 w-7 -translate-x-1/2 place-items-center rounded-full text-sm font-extrabold ${placed[i] ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'}`}>{i + 1}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-center font-bold text-emerald-900">{placed.length < game.items.length ? `Which one is number ${placed.length + 1}?` : 'All in order!'}</p>
+        <div className="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
+          {tiles.map((item) => placed.includes(item) ? null : (
+            <button key={item} type="button" onClick={() => tap(item)} className={`flex w-[calc(33.3%-.5rem)] flex-col overflow-hidden rounded-2xl border-[3px] bg-white shadow-md transition active:scale-95 ${wrong === item ? 'border-rose-500 motion-safe:animate-shake' : 'border-amber-300 hover:border-emerald-600'}`}>
+              <img src={photoOf(item)} alt="" className="aspect-[5/6] w-full object-cover" />
+              <span className="grid w-full flex-1 place-items-center px-1.5 py-2 text-sm font-extrabold leading-tight text-emerald-950 sm:text-base">{item}</span>
+            </button>
+          ))}
+        </div>
+        <div className="text-center">{mark}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <Confetti burst={burst} />
@@ -324,7 +352,7 @@ function OrderGame({ game, round, onEnd }: { game: Extract<Game, { kind: 'order'
           ),
         )}
       </div>
-      {wrong && <p className="text-rose-700 font-semibold">Not that one yet. Think about what comes next.</p>}
+      {mark}
     </div>
   );
 }

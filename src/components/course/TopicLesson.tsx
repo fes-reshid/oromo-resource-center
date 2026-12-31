@@ -5,6 +5,7 @@ import type { Game } from '@/content/course-january-2027';
 import type { MatnLine, TopicLesson as Lesson } from '@/content/course-topics';
 import { Confetti, GamePlayer } from './games';
 import { Arabic, HiddenLine } from './HiddenLine';
+import { LinePhoto, PhotoLines } from './LinePhoto';
 import { Listen, ListenAll, Reading, Watch } from './Listen';
 import { LEVELS, wordsOf } from './memoriseLevels';
 import { FollowAlong, PicturePoints, PictureSteps, Proof } from './PictureLesson';
@@ -64,13 +65,17 @@ const ReadStep = ({ lesson, onDone }: StepProps) => {
   return (
     <div className="space-y-5 text-center">
       <Dots count={lesson.lines.length} at={at} />
-      <div key={at} className="space-y-3 motion-safe:animate-pop">
-        {line.label && <p className="text-sm font-bold text-amber-700">{line.label}</p>}
-        <Arabic>{line.ar}</Arabic>
-        <Listen line={line} />
-        <p className="italic text-slate-600">{line.tr}</p>
-        <p className="text-lg text-slate-800">{line.en}</p>
-        <p className="text-xs text-slate-500 inline-flex items-center gap-1"><ScrollText className="h-3.5 w-3.5" />{line.source}</p>
+      <div key={at} className={`motion-safe:animate-pop ${line.photo ? 'space-y-3 sm:flex sm:items-center sm:gap-7 sm:space-y-0' : ''}`}>
+        <LinePhoto line={line} className="mx-auto w-40 shrink-0 sm:w-60" medal="h-14 w-14 text-xl" />
+        <div className={line.photo ? 'flex-1 space-y-2.5' : 'space-y-3'}>
+          {line.label && <p className={`text-sm font-bold text-amber-700 ${line.photo ? 'sr-only sm:not-sr-only' : ''}`}>{line.label}</p>}
+          <Arabic>{line.ar}</Arabic>
+          <Listen line={line} />
+          <p className="italic text-slate-600">{line.tr}</p>
+          <p className={line.how ? 'text-xl font-bold text-emerald-950' : 'text-lg text-slate-800'}>{line.en}</p>
+          {line.how && <p className="mx-auto max-w-sm text-lg leading-relaxed text-slate-800">{line.how}</p>}
+          {!line.photo && <p className="text-xs text-slate-500 inline-flex items-center gap-1"><ScrollText className="h-3.5 w-3.5" />{line.source}</p>}
+        </div>
       </div>
       {reps < need ? (
         <Button size="lg" className="rounded-full bg-emerald-700 hover:bg-emerald-800" onClick={readIt}>
@@ -111,14 +116,16 @@ const Points = ({ id, points }: { id: string; points: { ar?: string; en: string 
 const LearnStep = ({ lesson, picture, onDone }: StepProps & { picture?: (id: string) => ReactNode }) => {
   const points = lesson.points?.map((p) => (typeof p === 'string' ? { en: p } : p)) ?? [];
   const drawn = points.flatMap(({ en, art }) => (art ? [{ en, art }] : []));
+  const photos = lesson.lines.filter((l) => l.photo);
   return (
     <div className="space-y-5">
       <p className="text-xl leading-relaxed text-center">{lesson.intro}</p>
+      {photos.length > 0 && <PhotoLines lines={photos} />}
       {lesson.pictures && <PictureSteps points={lesson.pictures} picture={picture} onSeen={onDone} />}
       {lesson.follow && <FollowAlong line={lesson.lines[0]} parts={lesson.follow} picture={picture} onDone={onDone} />}
       {drawn.length ? <PicturePoints points={drawn} picture={picture} /> : points.length ? <Points id={`${lesson.id}-learn`} points={points} /> : !mustSee(lesson) && (
         <ul className="space-y-2">
-          {lesson.lines.map((l) => (
+          {lesson.lines.filter((l) => !l.photo).map((l) => (
             <li key={l.ar} className="rounded-2xl bg-emerald-50 px-4 py-3"><span className="font-bold text-emerald-800">{l.label ? `${l.label}: ` : ''}</span>{l.en}</li>
           ))}
         </ul>
@@ -149,7 +156,7 @@ const CardsStep = ({ lesson, onDone }: StepProps) => {
         onClick={flip}
         className={`w-full min-h-[14rem] rounded-3xl border-4 p-6 grid place-items-center shadow-lg motion-safe:animate-pop ${flipped ? 'bg-emerald-700 border-emerald-500 text-white' : 'bg-white border-amber-300'}`}
       >
-        {flipped ? <span className="text-xl md:text-2xl font-bold">{line.en}</span> : <Arabic>{line.ar}</Arabic>}
+        {flipped ? <span className="text-xl md:text-2xl font-bold"><LinePhoto line={line} className="mx-auto mb-4 w-36" />{line.en}</span> : <Arabic>{line.ar}</Arabic>}
       </button>
       <Listen line={line} />
       <p className="text-slate-600">{flipped ? 'Did you get it right?' : 'What does it mean? Say it, then tap the card to check.'}</p>

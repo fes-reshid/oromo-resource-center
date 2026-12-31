@@ -761,7 +761,7 @@ for (const mod of COURSE) {
 // ---------------------------------------------------------------------------
 
 export type Game =
-  | { id: string; kind: 'order'; title: string; intro: string; module: string; items: string[] }
+  | { id: string; kind: 'order'; title: string; intro: string; module: string; items: string[]; photos?: string[] } // the photos stand upright
   | { id: string; kind: 'match'; title: string; intro: string; module: string; pairs: { left: string; right: string }[] }
   | { id: string; kind: 'sort'; title: string; intro: string; module: string; buckets: [string, string]; items: { text: string; bucket: 0 | 1 }[] }
   | { id: string; kind: 'speed'; title: string; intro: string; module: string; seconds: number; statements: { text: string; isTrue: boolean }[] }
