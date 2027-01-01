@@ -109,7 +109,7 @@ const WorkshopRegistration = () => {
           <h1 className="text-3xl md:text-5xl font-bold mt-1" style={fredoka}>Special One-Month Islamic Workshop</h1>
           <p className="text-white/85 text-lg md:text-xl mt-3 max-w-2xl">Parents register each child online. The form goes straight to the centre.</p>
           <span className="inline-block mt-5 rounded-full px-4 py-1 text-sm md:text-base font-extrabold" style={{ background: '#fff3d6', color: '#8a5a00' }}>
-            Registration: now – 24 December · places are limited
+            New students can still join · places are limited
           </span>
         </div>
       </section>
