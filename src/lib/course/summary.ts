@@ -26,6 +26,7 @@ export interface CourseSummary {
 
 export interface Practice {
   courses: CourseSummary[];
+  lessons: number; // finished, in all the courses together
   stars: number;
   lines: number;
   started: boolean;
@@ -51,9 +52,19 @@ const summaryOf = (book: CourseBook, progress: GameProgress, memory: Memory, lev
   };
 };
 
+const BOOKS = { salah: SALAH, wudu: WUDU, islam: ISLAM };
+const ALL_LESSONS = Object.values(BOOKS).flatMap(lessonsOf).length;
+
+/** What counts on the leader board: the lessons finished and the stars won, in all the courses together. */
+export function workFrom(record: Pick<CourseRecord, keyof typeof BOOKS>) {
+  const lessons = (Object.keys(BOOKS) as (keyof typeof BOOKS)[]).flatMap((id) => lessonsOf(BOOKS[id]).filter((l) => lessonDone(l, record[id]))).length;
+  return { lessons, stars: totalStars(record.salah) + totalStars(record.wudu) + totalStars(record.islam), allLessons: ALL_LESSONS };
+}
+
 export function practiceFrom({ salah, wudu, islam, byHeart, exam }: CourseRecord, lastOn?: string): Practice {
   const courses = [summaryOf(SALAH, salah, byHeart, LEVELS), summaryOf(WUDU, wudu, byHeart, WUDU_LEVELS), summaryOf(ISLAM, islam, byHeart, ISLAM_LEVELS)];
+  const lessons = courses.reduce((n, c) => n + c.lessons, 0);
   const stars = courses.reduce((n, c) => n + c.stars, 0);
   const lines = new Set([SALAH, WUDU, ISLAM].flatMap(textsOf).flatMap((p) => p.items).filter((i) => byHeart[i.id]).map((i) => i.id)).size;
-  return { courses, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, exam, lastOn };
+  return { courses, lessons, stars, lines, started: totalXp(salah) + totalXp(wudu) + totalXp(islam) + Object.keys(byHeart).length > 0, exam, lastOn };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, ClipboardCheck, Clock, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, X } from 'lucide-react';
+import { AlertTriangle, BookHeart, BookOpen, CalendarCheck, Check, ClipboardCheck, Clock, HeartHandshake, LayoutGrid, Link2, List, LogIn, Plus, RefreshCw, Search, Sprout, Star, Trophy, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -208,9 +208,10 @@ interface Props {
   openId: string | null;
   onOpenStudent: (id: string, at: StudentTab | 'record') => void;
   onParentLink: (s: Student) => void;
+  onLeaderBoard: () => void;
 }
 
-const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onParentLink }: Props) => {
+const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onParentLink, onLeaderBoard }: Props) => {
   const { toast } = useToast();
   const [summaries, setSummaries] = useState<Record<string, Summary>>({});
   const [practices, setPractices] = useState<Record<string, Practice> | null>(null); // by username; null: not known
@@ -309,6 +310,7 @@ const ProgressPanel = ({ session, students, version, openId, onOpenStudent, onPa
           <CardDescription>The lessons teachers record, and what each student does in the courses. Only teachers see this page. “Parent link” gives a family their own page about their child.</CardDescription>
         </div>
         <div className="flex gap-2 flex-wrap">
+          <Button onClick={onLeaderBoard}><Trophy className="h-4 w-4 mr-2" />Leader board</Button>
           <Button variant="outline" onClick={() => copy(PARENTS_PAGE, 'The parents page link is copied.')}><Link2 className="h-4 w-4 mr-2" />Copy parents page link</Button>
           <Button variant="ghost" onClick={load} disabled={loading}><RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />Refresh</Button>
         </div>

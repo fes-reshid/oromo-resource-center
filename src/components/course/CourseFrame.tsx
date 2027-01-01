@@ -6,6 +6,7 @@ import type { Passage } from '@/content/course-passages';
 import type { Topic } from '@/content/course-topics';
 import { storeOf } from '@/lib/course/record';
 import type { ExamMark } from '@/lib/students/api';
+import type { Board, Work } from '@/lib/students/board';
 import { ClosedNote, ClosedPage } from './Closed';
 import { textsOf, type CourseBook, type More } from './courseBook';
 import { BackButton, CoursePanel } from './CoursePanel';
@@ -31,6 +32,7 @@ export interface CourseProps {
   studentName: string; // first and last name, for a message to the teacher
   isAdmin: boolean; // teachers can open any lesson
   findMark?: () => Promise<ExamMark | null>; // what the teacher gave in the final examination
+  readBoard?: (own: Work) => Promise<Board>; // the leader board, after this student’s own line is up to date
   onBackToPortal: () => void;
   onSignOut: () => void;
 }

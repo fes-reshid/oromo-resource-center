@@ -27,6 +27,7 @@ import FamilyEmailPanel from './FamilyEmailPanel';
 import { FamilyLinkDialog } from './FamilyLink';
 import Minimisable from '@/components/Minimisable';
 import ProgressPanel from './ProgressPanel';
+import LeaderBoardWindow from './LeaderBoardWindow';
 import RulesNotice from './RulesNotice';
 import StudentSheet, { type StudentTab } from './StudentSheet';
 import TeachersPanel from './TeachersPanel';
@@ -65,6 +66,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
   const [bulkFailed, setBulkFailed] = useState<string[]>([]);
   const [tab, setTab] = useState<string | null>(null);
   const [version, setVersion] = useState(0); // goes up when everything is read again
+  const [boardOpen, setBoardOpen] = useState(false);
   const [linkFor, setLinkFor] = useState<Student[][]>([]); // families to send a parent link to: the first one is open, the others come after it
 
   const load = useCallback(async () => {
@@ -392,7 +394,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
 
         <TabsContent value="progress">
           <Minimisable id="admin-progress" title="Student progress">
-            <ProgressPanel session={session} students={students} version={version} openId={openStudent?.id ?? null} onOpenStudent={(id, at) => setOpenStudent({ id, at })} onParentLink={(s) => setLinkFor([[s]])} />
+            <ProgressPanel session={session} students={students} version={version} openId={openStudent?.id ?? null} onOpenStudent={(id, at) => setOpenStudent({ id, at })} onParentLink={(s) => setLinkFor([[s]])} onLeaderBoard={() => setBoardOpen(true)} />
           </Minimisable>
         </TabsContent>
 
@@ -540,6 +542,7 @@ const AdminDashboard = ({ session, onSignOut, onOpenCourse, onChangePassword, ro
           onClose={() => setLinkFor([])}
         />
       )}
+      {boardOpen && <LeaderBoardWindow session={session} lead={lead} students={students} onChanged={load} onClose={() => setBoardOpen(false)} />}
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { Session } from '@/lib/students/auth';
 import { courseSavingIsOn } from '@/lib/students/api';
+import { boardIsOn } from '@/lib/students/board';
 import { FIREBASE_CONFIG } from '@/lib/students/config';
 
 const RULES_PAGE = `https://console.firebase.google.com/project/${FIREBASE_CONFIG.projectId}/firestore/rules`;
@@ -51,17 +52,34 @@ export const RulesSteps = ({ check, works, onWorks }: { check: () => Promise<boo
   );
 };
 
-/** For the lead admin. Shown until the database saves what students do in the courses. */
+const MISSING = {
+  saving: {
+    title: 'One step is left: let students save to their accounts',
+    text: 'The website is ready, but your database (Firebase) still has its old rules. Until it has the new ones, stars stay on each student’s own device, and the class check-in page can’t open.',
+    works: 'What students do in the courses is now saved to their accounts.',
+  },
+  board: {
+    title: 'One step is left: open the leader board',
+    text: 'The leader board is ready, but your database (Firebase) needs its newest rules. Until then, students don’t see the leader board. Everything else works as before.',
+    works: 'Students see the leader board on their course page now.',
+  },
+};
+
+/** For the lead admin. Shown until the database has the newest rules. */
 const RulesNotice = ({ session }: { session: Session }) => {
-  const [isOn, setIsOn] = useState(true);
-  const check = useCallback(() => courseSavingIsOn(session), [session]);
-  useEffect(() => { check().then(setIsOn).catch(() => undefined); }, [check]);
-  if (isOn) return null;
+  const [missing, setMissing] = useState<keyof typeof MISSING | null>(null);
+  const look = useCallback(async () => {
+    if (!(await courseSavingIsOn(session))) return 'saving';
+    return (await boardIsOn(session)) ? null : 'board';
+  }, [session]);
+  useEffect(() => { look().then(setMissing).catch(() => undefined); }, [look]);
+  if (!missing) return null;
+  const { title, text, works } = MISSING[missing];
   return (
     <section aria-label="One step is left" className="rounded-[1.6rem] border-[3px] border-amber-400 bg-amber-50 p-5 text-slate-900 md:p-7">
-      <h3 className="fd text-xl font-bold">One step is left: let students save to their accounts</h3>
-      <p className="mt-1 text-slate-800">The website is ready, but your database (Firebase) still has its old rules. Until it has the new ones, stars stay on each student’s own device, and the class check-in page can’t open. This is easiest on a computer.</p>
-      <RulesSteps check={check} works="What students do in the courses is now saved to their accounts." onWorks={() => setIsOn(true)} />
+      <h3 className="fd text-xl font-bold">{title}</h3>
+      <p className="mt-1 text-slate-800">{text} This is easiest on a computer.</p>
+      <RulesSteps check={async () => !(await look())} works={works} onWorks={() => setMissing(null)} />
     </section>
   );
 };

@@ -11,7 +11,8 @@ rules_version = '2';
 //    exposed this way (not their real name, class, or any other record).
 //  - A student: read only their own record and their own progress, save what
 //    they do in the courses (stars, lessons, lines by heart), mark their own
-//    password as changed, and make the link for their family once. Nothing else.
+//    password as changed, and make the link for their family once. They also see
+//    the leader board, and write their own line of it. Nothing else.
 //  - A family, with that link: look at what their own child has learnt (the
 //    progress and the courses). The link signs in by itself, can change
 //    nothing, and shows no other details of the child. A teacher can also make
@@ -41,6 +42,18 @@ service cloud.firestore {
       return signedIn()
         && get(/databases/$(database)/documents/students/$(username)).data.familyUid == request.auth.uid
         && get(/databases/$(database)/documents/students/$(username)).data.active == true;
+    }
+    function upTo(field, max) {
+      return request.resource.data[field] is int && request.resource.data[field] >= 0 && request.resource.data[field] <= max;
+    }
+    // A student signs in as username@… or, after a new password, as username.more@…
+    function ownUsername() { return request.auth.token.email.split('[.@]')[0]; }
+    function isOwnLine() {
+      let student = get(/databases/$(database)/documents/students/$(ownUsername())).data;
+      return student.get('offBoard', false) != true
+        && request.resource.data.name == (student.lastName.size() > 0
+          ? student.firstName + ' ' + student.lastName[0:1] + '.'
+          : student.firstName);
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function shortText(field, max) {
@@ -120,6 +133,22 @@ service cloud.firestore {
         allow create, update: if ownsStudent(username) && isCourseRecord(id);
         allow write: if isAdmin();
       }
+    }
+
+    // The leader board of the courses: for each student a first name, one letter
+    // of the last name, the lessons finished, and the stars. The score puts them in
+    // order: first by lessons, then by stars. Only students and teachers see it.
+    // A line is stored under the uid of the student, because a username shows more
+    // of the last name. A student the teachers leave out (offBoard) cannot put it back.
+    match /board/{uid} {
+      allow read: if isAdmin() || ownsStudent(ownUsername());
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'lessons', 'stars', 'score'])
+        && shortText('name', 70)
+        && upTo('lessons', 200) && upTo('stars', 1000)
+        && request.resource.data.score == request.resource.data.lessons * 10000 + request.resource.data.stars
+        && request.resource.data.score > 0
+        && (isAdmin() || (request.auth.uid == uid && ownsStudent(ownUsername()) && isOwnLine()));
+      allow delete: if isAdmin();
     }
 
     // A same-day board of who has checked in to class. The document id is the

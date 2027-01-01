@@ -4,7 +4,7 @@ import { useKept } from '@/lib/course/device';
 import { progressAt, progressFrom, type GameProgress } from '@/lib/course/record';
 
 // Stars, points and badges. They are kept on the device and in the student’s own account (lib/course/account.ts).
-// Other students never see them.
+// Other students see only how many lessons and stars someone has, on the leader board (LeaderBoard.tsx).
 
 export type { GameProgress };
 

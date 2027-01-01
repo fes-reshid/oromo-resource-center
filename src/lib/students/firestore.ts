@@ -111,6 +111,21 @@ export async function listDocs<T = DocData>(collectionPath: string, idToken?: st
   return out;
 }
 
+/** The documents with the highest ‘field’ in a collection, the highest first. */
+export async function topDocs<T = DocData>(collection: string, field: string, limit: number, idToken: string): Promise<Doc<T>[]> {
+  const structuredQuery = { from: [{ collectionId: collection }], orderBy: [{ field: { fieldPath: field }, direction: 'DESCENDING' }], limit };
+  const rows = (await call(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) }, idToken)) as { document?: RawDoc }[];
+  return rows.flatMap(({ document }) => (document ? [toDoc<T>(document)] : []));
+}
+
+/** How many documents of a collection have more than ‘value’ in ‘field’. */
+export async function countAbove(collection: string, field: string, value: number, idToken: string): Promise<number> {
+  const structuredQuery = { from: [{ collectionId: collection }], where: { fieldFilter: { field: { fieldPath: field }, op: 'GREATER_THAN', value: encode(value) } } };
+  const body = JSON.stringify({ structuredAggregationQuery: { structuredQuery, aggregations: [{ alias: 'n', count: {} }] } });
+  const rows = (await call(':runAggregationQuery', { method: 'POST', body }, idToken)) as { result?: { aggregateFields: { n: Record<string, unknown> } } }[];
+  return Number(decode(rows.find((r) => r.result)?.result?.aggregateFields.n ?? {}) ?? 0);
+}
+
 // Creates a document. With an id, fails (409) if it already exists.
 export async function createDoc(
   collectionPath: string,
@@ -147,6 +162,11 @@ export async function replaceDoc(path: string, data: DocData, idToken: string, v
   const saved = (await call(':commit', { ...init, method: 'POST', body: JSON.stringify({ writes: [write] }) }, idToken)) as { writeResults: { updateTime: string }[] } | null;
   if (!saved) throw new FirestoreError(404, 'That record is gone.');
   return saved.writeResults[0].updateTime;
+}
+
+/** Writes a whole document, whether it exists already or not. */
+export async function putDoc(path: string, data: DocData, idToken: string): Promise<void> {
+  await call(`/${path}`, { method: 'PATCH', body: JSON.stringify({ fields: encodeFields(data) }) }, idToken);
 }
 
 export async function deleteDoc(path: string, idToken: string): Promise<void> {

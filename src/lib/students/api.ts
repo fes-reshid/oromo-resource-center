@@ -63,6 +63,7 @@ export interface Student {
   familyUid?: string; // the sign-in inside the family link, see family.ts
   familyKey?: string;
   familySentAt?: string; // when a teacher last sent the link
+  offBoard?: boolean; // a teacher leaves them out of the leader board
 }
 
 export interface ProgressEntry {
@@ -344,11 +345,19 @@ export async function resetStudentPassword(s: Session, student: Student): Promis
   const uid = await createLogin(authEmail, password);
   await updateDoc(`logins/${student.username}`, { authEmail }, t);
   await updateDoc(`students/${student.username}`, { uid, mustChangePassword: true }, t);
+  await leaveBoard(s, student.uid); // it comes back under the new sign-in
   return { username: student.username, password, name: `${student.firstName} ${student.lastName}` };
 }
 
+/** Takes a student’s line off the leader board (board.ts). Before the newest rules are published there is none. */
+const leaveBoard = async (s: Session, uid: string) => deleteDoc(`board/${uid}`, await token(s)).catch(() => undefined);
+
 export async function updateStudent(s: Session, username: string, data: Partial<Student>) {
   await updateDoc(`students/${username}`, data as Record<string, string | boolean>, await token(s));
+  if (data.active === false || data.offBoard) {
+    const student = await getStudent(s, username);
+    if (student) await leaveBoard(s, student.uid);
+  }
 }
 
 export async function addProgress(s: Session, username: string, e: Omit<ProgressEntry, 'createdAt'>) {

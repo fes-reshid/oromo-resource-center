@@ -13,6 +13,7 @@ import { LanternGarden } from './DuaArt';
 import { lanternsOf } from './duaProgress';
 import { ExamMasjid } from './ExamArt';
 import { ArabicTag, ByHeartBand, Go, HomeHero, PartSection, PictureCard, StarsAndBadges, TopicCard, type Stat, type Task } from './HomeParts';
+import { BoardBand } from './LeaderBoard';
 import { salahBadges } from './salahBadges';
 import { Horizon, SCENES } from './TopicScenery';
 import { SALAH_LESSONS, lessonDone, nextStop } from './topicProgress';
@@ -128,7 +129,8 @@ const ExamCard = ({ stage, marks, lit, after, onOpen }: { stage: ExamStage; mark
   />
 );
 
-const CourseHome = ({ progressKey, greetingName, isAdmin, progress, memory, today, closed, onOpen, onBackToPortal, onSignOut }: HomeProps) => {
+const CourseHome = ({ progress, memory, today, closed, onOpen, ...person }: HomeProps) => {
+  const { progressKey, greetingName, isAdmin, onBackToPortal, onSignOut } = person;
   const stats = statsOf(progress, memory);
   const { result, stage, lit } = useExam(progressKey);
   return (
@@ -147,6 +149,8 @@ const CourseHome = ({ progressKey, greetingName, isAdmin, progress, memory, toda
         tasks={tasksOf(progress, memory, closed, stage)}
         {...{ greetingName, isAdmin, today, onOpen, onBackToPortal, onSignOut }}
       />
+
+      <BoardBand {...person} progress={progress} onOpen={onOpen} />
 
       {PARTS.map((part) => {
         const more = part.number === 1 ? [<WuduCard key="wudu" onOpen={() => onOpen({ course: 'wudu' })} />] : [];

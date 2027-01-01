@@ -8,6 +8,7 @@ import { closeAccount, openAccount } from '@/lib/course/account';
 import { isPortalConfigured } from '@/lib/students/config';
 import { loadSession, saveSession, validSession, type Session } from '@/lib/students/auth';
 import { courseRecordOf, findExamMark, findMyStudent, isAdmin, type ExamMark } from '@/lib/students/api';
+import { readBoard, type Board, type Work } from '@/lib/students/board';
 
 // The lessons load only after the sign-in check below has passed.
 const loadLessons = () => import('@/components/course/CourseView');
@@ -52,7 +53,7 @@ type View =
   | { kind: 'signedOut' }
   | { kind: 'mustChangePassword' }
   | { kind: 'noAccess' }
-  | { kind: 'open'; progressKey: string; greetingName: string; studentName: string; admin: boolean; findMark?: () => Promise<ExamMark | null> };
+  | { kind: 'open'; progressKey: string; greetingName: string; studentName: string; admin: boolean; findMark?: () => Promise<ExamMark | null>; readBoard: (own: Work) => Promise<Board> };
 
 const COURSES = {
   course: { title: 'The Salah Course', line: 'From wudu to the final salam' },
@@ -89,7 +90,7 @@ const Course = () => {
     (async () => {
       try {
         const session = await validSession(stored);
-        if (await isAdmin(session)) return await open(session, courseRecordOf.teacher(session.uid), { progressKey: `admin-${session.uid}`, greetingName: '', studentName: '', admin: true });
+        if (await isAdmin(session)) return await open(session, courseRecordOf.teacher(session.uid), { progressKey: `admin-${session.uid}`, greetingName: '', studentName: '', admin: true, readBoard: (own) => readBoard(session, own) });
         const username = localStorage.getItem(USERNAME_KEY);
         const student = username ? await findMyStudent(session, username) : null;
         if (!student || !student.active) return setView({ kind: 'noAccess' });
@@ -100,6 +101,7 @@ const Course = () => {
           studentName: `${student.firstName} ${student.lastName}`,
           admin: false,
           findMark: () => findExamMark(session, student.username),
+          readBoard: (own) => readBoard(session, own, student),
         });
       } catch {
         setView({ kind: 'signedOut' });
@@ -178,6 +180,7 @@ const Course = () => {
               greetingName={view.greetingName}
               studentName={view.studentName}
               findMark={view.findMark}
+              readBoard={view.readBoard}
               isAdmin={view.admin}
               onSignOut={signOut}
               onBackToPortal={() => navigate('/students?show=portal')}
